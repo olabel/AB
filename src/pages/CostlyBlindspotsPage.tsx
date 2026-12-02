@@ -787,7 +787,7 @@ export const CostlyBlindspotsPage: React.FC = () => {
                             </Link>
                           )}
 
-                          {item.relatedPath && !item.calculatorTab && (
+                          {item.relatedPath && !item.relatedPath.startsWith("/calculators") && (
                             <Link
                               to={`${prefix}${item.relatedPath}`}
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#2e4a3b] text-[#f7f3eb] hover:bg-[#3d6350] rounded-[2px] transition-colors font-medium"
@@ -824,7 +824,7 @@ export const CostlyBlindspotsPage: React.FC = () => {
                         onClick={() => {
                           trackCtaClick("blindspots_midfeed", "jump_to_checklist_capture");
                         }}
-                        className="btn btn-primary text-xs py-2.5 px-4 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+                        className="btn btn-primary text-xs py-2.5 px-4 sm:whitespace-nowrap text-center shrink-0 inline-flex items-center justify-center gap-1.5"
                       >
                         <span>{isFr ? "Envoyer ma liste" : "Email My Action List"}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-[#d6c298]" />

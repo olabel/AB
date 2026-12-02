@@ -195,6 +195,19 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     try {
+      if (typeof window !== "undefined") {
+        const path = window.location.pathname;
+        if (path === "/fr" || path.startsWith("/fr/")) {
+          return "fr";
+        }
+        if (path && path !== "/") {
+          return "en";
+        }
+        // Only root "/" or non-path contexts check saved/browser preference
+        if (path === "/") {
+          return "en";
+        }
+      }
       const saved = localStorage.getItem("ahmed_bello_lang");
       if (saved === "fr" || saved === "en") return saved;
       if (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("fr")) {

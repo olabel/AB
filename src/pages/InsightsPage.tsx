@@ -541,7 +541,7 @@ export const InsightsPage: React.FC = () => {
               <Link
                 to={`${prefix}/calculators?tab=tfsa-rrsp#calculator-tool`}
                 onClick={() => trackCtaClick("insights_banner", "Model your tax-sheltered compound growth")}
-                className="btn btn-primary text-xs px-5 py-2.5 inline-flex items-center gap-2 whitespace-nowrap"
+                className="btn btn-primary text-xs px-5 py-2.5 inline-flex items-center justify-center gap-2 sm:whitespace-nowrap text-center"
               >
                 <span>
                   {isFr

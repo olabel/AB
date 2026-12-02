@@ -199,7 +199,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary text-xs sm:text-sm py-3 px-6 whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
+              className="btn btn-primary text-xs sm:text-sm py-3 px-6 sm:whitespace-nowrap text-center flex items-center justify-center gap-1.5 shadow-sm"
             >
               {submitting ? (
                 <span>{isFr ? "Inscription..." : "Subscribing..."}</span>

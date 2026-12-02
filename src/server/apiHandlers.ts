@@ -100,20 +100,26 @@ export async function verifyTurnstileToken(
     cleanHost === "intake.ahmedbello.com";
   const isProdRuntime = process.env.NODE_ENV === "production" || isProdDomain;
 
-  if (!secretKey) {
-    console.warn(
-      "[TURNSTILE CONFIG NOTICE]: TURNSTILE_SECRET_KEY is not configured; relying on origin, honeypot, fill-time, and IP rate-limit protections."
-    );
+  if (!secretKey || !siteKey) {
+    if (secretKey && !siteKey) {
+      console.warn(
+        "[TURNSTILE CONFIG NOTICE]: TURNSTILE_SECRET_KEY is configured without VITE_TURNSTILE_SITE_KEY; falling back to origin, honeypot, fill-time, and IP rate-limit checks."
+      );
+    } else {
+      console.warn(
+        "[TURNSTILE CONFIG NOTICE]: Turnstile keys are not configured; relying on origin, honeypot, fill-time, and IP rate-limit protections."
+      );
+    }
     return true;
   }
 
-  // Never accept sentinel bypass tokens in production when a secret key is active
+  // Never accept sentinel bypass tokens when Turnstile is fully configured in production
   if (isProdRuntime) {
     if (!token || token === "verified_live_client") {
       return false;
     }
-  } else if (token === "verified_live_client" && !siteKey) {
-    // Non-production local/preview fallback when client site key isn't injected
+  } else if (token === "verified_live_client") {
+    // Non-production local/preview fallback
     return true;
   }
 
@@ -135,7 +141,11 @@ export async function verifyTurnstileToken(
 
     if (outcome?.hostname && isProdDomain) {
       const verifiedHost = String(outcome.hostname).toLowerCase();
-      if (verifiedHost !== "ahmedbello.com" && verifiedHost !== "www.ahmedbello.com") {
+      if (
+        verifiedHost !== "ahmedbello.com" &&
+        verifiedHost !== "www.ahmedbello.com" &&
+        verifiedHost !== "intake.ahmedbello.com"
+      ) {
         return false;
       }
     }

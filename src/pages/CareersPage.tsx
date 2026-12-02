@@ -211,11 +211,11 @@ Candidate Application Details:
     ? [
         {
           q: "Que signifie « mentorat de pratique professionnelle » ? Y a-t-il des frais cachés ?",
-          a: "Aucun frais de scolarité ni frais de bureau n'est facturé par notre programme de mentorat. Notre programme d'études, nos guides de préparation et notre accompagnement 1-à-1 sur le terrain sont offerts sans aucun droit de franchise ni abonnement mensuel. Les seuls débours à prévoir sont les droits officiels d'inscription aux examens et d'immatriculation professionnelle payés directement aux régulateurs provinciaux (cours du PAAP/LLQP au Canada) ou aux départements d'assurance d'État (aux États-Unis).",
+          a: "Aucun frais de scolarité ni frais de bureau n'est facturé par notre programme de mentorat. Notre programme d'études, nos guides de préparation et notre accompagnement 1-à-1 sur le terrain sont offerts sans aucun droit de franchise ni abonnement mensuel. Les seuls débours à prévoir sont les droits officiels d'inscription aux examens et d'immatriculation professionnelle payés directement aux régulateurs provinciaux (cours du PQAP/LLQP au Canada) ou aux départements d'assurance d'État (aux États-Unis).",
         },
         {
           q: "Ce mentorat couvre-t-il à la fois le Canada et les États-Unis ?",
-          a: "Oui. Notre cabinet indépendant et notre infrastructure de mentorat professionnel opèrent dans les 10 provinces et 3 territoires canadiens ainsi qu'à travers les États-Unis. Que vous prépariez le PAAP/LLQP canadien ou les licences d'assurance vie et santé aux É.-U., nous assurons le parrainage réglementaire, les plans d'études et l'accès direct aux assureurs.",
+          a: "Oui. Notre cabinet indépendant et notre infrastructure de mentorat professionnel opèrent dans les 10 provinces et 3 territoires canadiens ainsi qu'à travers les États-Unis. Que vous prépariez le PQAP/LLQP canadien ou les licences d'assurance vie et santé aux É.-U., nous assurons le parrainage réglementaire, les plans d'études et l'accès direct aux assureurs.",
         },
         {
           q: "Faut-il détenir un diplôme préalable en finance, économie ou comptabilité ?",
@@ -231,7 +231,7 @@ Candidate Application Details:
         },
         {
           q: "Combien coûtent les examens réglementaires officiels ?",
-          a: "Les frais d'examen varient légèrement selon la province de résidence et sont réglés directement auprès du régulateur provincial ou de l'organisme agréé (environ 150 $ à 300 $ CA au total pour le PAAP). Notre mentorat vous fournit le cadre d'études, les révisions et les tests d'entraînement sans facturation supplémentaire.",
+          a: "Les frais d'examen varient légèrement selon la province de résidence et sont réglés directement auprès du régulateur provincial ou de l'organisme agréé (environ 150 $ à 300 $ CA au total pour le PQAP). Notre mentorat vous fournit le cadre d'études, les révisions et les tests d'entraînement sans facturation supplémentaire.",
         },
       ]
     : [
@@ -282,7 +282,7 @@ Candidate Application Details:
                 ? "Mentorat de Pratique Indépendante en Solutions Financières"
                 : "Independent Financial Solutions Practice Mentorship",
               description: isFr
-                ? "Accompagnement complet pour les examens provinciaux du PAAP/LLQP, co-planification pratique et mentorat de carrière avec Ahmed Bello."
+                ? "Accompagnement complet pour les examens provinciaux du PQAP/LLQP, co-planification pratique et mentorat de carrière avec Ahmed Bello."
                 : "Comprehensive study support for Canadian provincial LLQP exams, practical file co-planning, and career mentorship with Ahmed Bello.",
               provider: {
                 "@type": "Person",
@@ -405,7 +405,7 @@ Candidate Application Details:
 
             <p className="text-xs text-[#625d52] italic">
               {isFr
-                ? "*Transparence intégrale : Notre programme de mentorat n'exige aucun droit de franchise ni frais de scolarité. Les candidats acquittent directement leurs droits d'examen officiels auprès des régulateurs provinciaux (cours du PAAP/LLQP) ou d'État. Nous fournissons les plans d'études, les examens blancs et l'accompagnement complet."
+                ? "*Transparence intégrale : Notre programme de mentorat n'exige aucun droit de franchise ni frais de scolarité. Les candidats acquittent directement leurs droits d'examen officiels auprès des régulateurs provinciaux (cours du PQAP/LLQP) ou d'État. Nous fournissons les plans d'études, les examens blancs et l'accompagnement complet."
                 : "*Full transparency: No tuition or desk fees are charged by our mentorship program. Candidates pay their official provincial or state exam/registration fees directly to the regulatory body, and we provide study guides, mock tests, and mentorship support."}
             </p>
 
@@ -529,7 +529,7 @@ Candidate Application Details:
                     <span className="font-serif text-[#d6c298] font-bold text-sm">01</span>
                     <div>
                       <div className="font-semibold text-[#f7f3eb]">
-                        {isFr ? "Préparation à l'Agrément (PAAP / LLQP)" : "Licensing Preparation (LLQP)"}
+                        {isFr ? "Préparation à l'Agrément (PQAP / LLQP)" : "Licensing Preparation (LLQP)"}
                       </div>
                       <p className="text-[0.72rem] text-[#ece6da]/75 mt-0.5">
                         {isFr
@@ -611,7 +611,7 @@ Candidate Application Details:
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#d6c298]" />
-                  {isFr ? "Préparation au PAAP / LLQP" : "LLQP Exam Guidance"}
+                  {isFr ? "Préparation au PQAP / LLQP" : "LLQP Exam Guidance"}
                 </span>
               </div>
             </div>
@@ -800,7 +800,7 @@ Candidate Application Details:
                 </h3>
                 <p className="text-sm text-[#46423a] leading-relaxed">
                   {isFr
-                    ? "Nous parrainons votre admissibilité réglementaire et vous fournissons des plans de travail clairs, des révisions et des examens blancs pour réussir le PAAP/LLQP canadien avec assurance."
+                    ? "Nous parrainons votre admissibilité réglementaire et vous fournissons des plans de travail clairs, des révisions et des examens blancs pour réussir le PQAP/LLQP canadien avec assurance."
                     : "We sponsor your regulatory eligibility and provide comprehensive study guides, practice exams, and coaching so you pass your Canadian LLQP exam with confidence."}
                 </p>
               </div>
@@ -901,7 +901,7 @@ Candidate Application Details:
                   </label>
                   <div className="space-y-2">
                     {[
-                      { id: "Canada", label: isFr ? "Canada (Agrément PAAP / LLQP)" : "Canada (LLQP Licensing)" },
+                      { id: "Canada", label: isFr ? "Canada (Agrément PQAP / LLQP)" : "Canada (LLQP Licensing)" },
                       { id: "USA", label: isFr ? "États-Unis (Agrément d'État)" : "United States (State Licensing)" },
                     ].map((opt) => (
                       <button
@@ -929,7 +929,7 @@ Candidate Application Details:
                   <div className="space-y-2">
                     {[
                       { id: "not_licensed", label: isFr ? "Débutant (Besoin de formation)" : "Starting from Scratch" },
-                      { id: "studying", label: isFr ? "En cours d'étude (PAAP)" : "Currently Studying" },
+                      { id: "studying", label: isFr ? "En cours d'étude (PQAP)" : "Currently Studying" },
                       { id: "already_licensed", label: isFr ? "Déjà titulaire d'un permis" : "Already Licensed" },
                     ].map((opt) => (
                       <button
@@ -1010,7 +1010,7 @@ Candidate Application Details:
                 </div>
                 <a
                   href="#apply-form"
-                  className="btn bg-[#d6c298] text-[#14211a] hover:bg-white text-xs font-semibold px-4 py-2.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="btn bg-[#d6c298] text-[#14211a] hover:bg-white text-xs font-semibold px-4 py-2.5 sm:whitespace-nowrap text-center shrink-0 transition-colors"
                 >
                   {isFr ? "Activer ce parcours →" : "Start This Pathway →"}
                 </a>
@@ -1059,7 +1059,7 @@ Candidate Application Details:
               </h3>
               <p className="text-xs text-[#46423a] leading-relaxed">
                 {isFr
-                  ? "Fourniture du programme d'études, examens blancs et coaching pour réussir votre PAAP (Canada) ou examen d'État (É.-U.)."
+                  ? "Fourniture du programme d'études, examens blancs et coaching pour réussir votre PQAP (Canada) ou examen d'État (É.-U.)."
                   : "Free study materials, practice tests, and coaching to pass your provincial LLQP (Canada) or state exam (USA)."}
               </p>
             </div>
@@ -1118,7 +1118,7 @@ Candidate Application Details:
                 </p>
                 <p>
                   {isFr
-                    ? "Au Canada, les solutions d'assurance de personnes, de rentes et de fonds distincts ne peuvent être recommandées que par des professionnels ayant complété le Programme d'admissibilité de l'assurance de personnes (PAAP / LLQP) et détenant un agrément provincial actif (ex. : l'ARSF en Ontario, la FCSC au Nouveau-Brunswick, l'AIC en Alberta, ou l'AMF au Québec). Notre mentorat est strictement éducatif et préparatoire ; aucun conseil financier ne peut être prodigué avant l'obtention des permis d'exercice réglementaires. La rémunération repose sur les barèmes des courtiers indépendants agréés. Aucun revenu particulier n'est garanti."
+                    ? "Au Canada, les solutions d'assurance de personnes, de rentes et de fonds distincts ne peuvent être recommandées que par des professionnels ayant complété le Programme de qualification en assurance de personnes (PQAP / LLQP) et détenant un agrément provincial actif (ex. : l'ARSF en Ontario, la FCSC au Nouveau-Brunswick, l'AIC en Alberta, ou l'AMF au Québec). Notre mentorat est strictement éducatif et préparatoire ; aucun conseil financier ne peut être prodigué avant l'obtention des permis d'exercice réglementaires. La rémunération repose sur les barèmes des courtiers indépendants agréés. Aucun revenu particulier n'est garanti."
                     : "In Canada, life insurance, living benefits, and segregated funds may only be recommended by individuals who have completed the Life License Qualification Program (LLQP) and hold active provincial registration (e.g., FSRA in Ontario, FCNB in New Brunswick, AIC in Alberta). Mentorship is educational and preparatory; candidates cannot advise or solicit clients until all regulatory approvals are active. Compensation is based on an independent carrier compensation structure upon active licensing. No specific earnings are guaranteed."}
                 </p>
               </div>
@@ -1330,7 +1330,7 @@ Candidate Application Details:
                           {isFr ? "Non agréé (Besoin de formation)" : "Not Licensed (Need Training)"}
                         </option>
                         <option value="studying">
-                          {isFr ? "En cours d'étude (PAAP ou État)" : "Currently Studying (LLQP or State)"}
+                          {isFr ? "En cours d'étude (PQAP ou État)" : "Currently Studying (LLQP or State)"}
                         </option>
                         <option value="already_licensed">
                           {isFr ? "Déjà titulaire de permis" : "Already Licensed"}

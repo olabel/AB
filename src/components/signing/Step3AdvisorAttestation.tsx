@@ -214,7 +214,7 @@ export const Step3AdvisorAttestation: React.FC<Step3AdvisorAttestationProps> = (
           type="button"
           onClick={handleAssembleClick}
           disabled={isAssembling}
-          className="min-h-[48px] inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+          className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-50 transition-colors sm:whitespace-nowrap text-center cursor-pointer"
         >
           <span>
             {isAssembling

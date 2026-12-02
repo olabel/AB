@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext.tsx";
+import { RULE_CHANGES } from "../content/whatChangedData.ts";
 import { Newspaper, X, ChevronRight } from "lucide-react";
 
 export const FloatingNewsWidget: React.FC = () => {
@@ -53,7 +54,7 @@ export const FloatingNewsWidget: React.FC = () => {
           {/* Header */}
           <div className="px-3.5 py-2.5 bg-[#24392e] border-b border-[#2e4a3b] flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#d6c298]">
-              {isFr ? "Règles 2026 (Nov.)" : "2026 Money Rules (Nov)"}
+              {isFr ? "Règles 2026 (Déc.)" : "2026 Money Rules (Dec)"}
             </span>
 
             <button
@@ -70,9 +71,9 @@ export const FloatingNewsWidget: React.FC = () => {
           <div className="p-4 space-y-2">
             <div className="flex items-center justify-between text-[0.7rem] text-[#d6c298]">
               <span className="font-semibold uppercase tracking-wider">
-                {isFr ? "Budget 2026 & Banque du Canada" : "Budget 2026 & Bank of Canada"}
+                {isFr ? "Échéances 31 déc. & BdC 9 déc." : "Dec 31 Cutoffs & BoC Watch"}
               </span>
-              <span className="text-[#ece6da]/70">Nov 2026</span>
+              <span className="text-[#ece6da]/70">{isFr ? "Déc 2026" : "Dec 2026"}</span>
             </div>
 
             <h2 className="font-serif text-sm font-semibold text-[#f7f3eb] leading-snug">
@@ -82,14 +83,14 @@ export const FloatingNewsWidget: React.FC = () => {
                 className="hover:text-[#d6c298] transition-colors"
               >
                 {isFr
-                  ? "Budget 2026, CELI 2027 à 7 500 $, REER à 35 390 $ & taux directeur à 2,50 %"
-                  : "Budget 2026 Proposals, 2027 TFSA $7,500 & RRSP $35,390, BoC Rate 2.50%"}
+                  ? "Échéances CELIAPP/CELI/REER 31 déc., pertes T+1 (30 déc.) & CELI 2027 à 7 500 $"
+                  : "Dec 31 FHSA/TFSA/Age-71 Cutoffs, Dec 30 T+1 Losses & 2027 $7,500 TFSA"}
               </Link>
             </h2>
             <p className="text-xs text-[#d6cebd] line-clamp-2">
               {isFr
-                ? "Consultez les 8 mises à jour vérifiées de novembre : Budget 2026, rabais TPS 50 k$, REEI et règles hypothécaires."
-                : "Read all 8 verified November updates covering Budget 2026, T1135, new-home GST, RDSP, and OSFI rules."}
+                ? `Consultez les ${RULE_CHANGES.length} mises à jour vérifiées de décembre : échéances de fin d'année, BdC, Budget 2026 et BSIF.`
+                : `Read all ${RULE_CHANGES.length} verified December updates covering year-end deadlines, Dec 9 BoC, Budget 2026 & 2027 limits.`}
             </p>
           </div>
 

@@ -1170,11 +1170,28 @@ Dieppe, New Brunswick, Canada
 https://www.ahmedbello.com`;
           }
         } else {
+          const TOPIC_DISPLAY_LABELS: Record<string, { en: string; fr: string }> = {
+            general: { en: "general financial education", fr: "l'éducation financière générale" },
+            accounts: { en: "registered accounts (TFSA, RRSP, FHSA)", fr: "les comptes enregistrés (CELI, REER, CELIAPP)" },
+            investing: { en: "investments and risk management", fr: "les investissements et la gestion du risque" },
+            protection: { en: "income protection & life insurance", fr: "la protection du revenu et l'assurance vie" },
+            family: { en: "family planning & education savings (RESP)", fr: "la planification familiale et le REEE" },
+            retirement: { en: "retirement & public pensions (CPP/OAS)", fr: "la retraite et les rentes publiques (RPC/SV)" },
+            debt: { en: "debt strategy & mortgage structure", fr: "la stratégie d'endettement et l'hypothèque" },
+            newcomer: { en: "newcomer settlement finances", fr: "les finances des nouveaux arrivants" },
+            amt: { en: "Alternative Minimum Tax (AMT)", fr: "l'impôt minimum de remplacement (IMR)" },
+            "pension-checklist": { en: "pension commuted value review", fr: "l'analyse de valeur de rachat de pension" },
+            mentorship: { en: "independent practice mentorship", fr: "le mentorat de pratique indépendante" },
+            other: { en: "your financial question", fr: "votre question financière" },
+          };
+          const topicLabel =
+            TOPIC_DISPLAY_LABELS[topic]?.[lang === "fr" ? "fr" : "en"] || topic;
+
           if (lang === "fr") {
             confirmationSubject = `Confirmation : j'ai bien reçu votre message (#${referenceNo}) | Ahmed Bello`;
             confirmationBody = `Bonjour ${firstName},
 
-Merci d'avoir écrit via ahmedbello.com. Ce message confirme la bonne réception de votre question concernant « ${topic} ».
+Merci d'avoir écrit via ahmedbello.com. Ce message confirme la bonne réception de votre question concernant ${topicLabel}.
 
 Numéro de référence : #${referenceNo}
 
@@ -1195,7 +1212,7 @@ https://www.ahmedbello.com/fr`;
             confirmationSubject = `Confirmation: I received your enquiry (#${referenceNo}) | Ahmed Bello`;
             confirmationBody = `Hello ${firstName},
 
-Thank you for reaching out through ahmedbello.com. This confirms I have safely received your enquiry regarding ${topic}.
+Thank you for reaching out through ahmedbello.com. This confirms I have safely received your enquiry regarding ${topicLabel}.
 
 Reference Number: #${referenceNo}
 

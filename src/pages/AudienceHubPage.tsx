@@ -429,7 +429,7 @@ export const AudienceHubPage: React.FC = () => {
               <Link
                 to={isFr ? "/fr/calculators?tab=newcomer#calculator-tool" : "/calculators?tab=newcomer#calculator-tool"}
                 onClick={() => trackCtaClick("audience_newcomers", "Calculate your newcomer settlement runway")}
-                className="btn btn-primary text-xs px-5 py-2.5 whitespace-nowrap shrink-0 inline-flex items-center gap-2"
+                className="btn btn-primary text-xs px-5 py-2.5 sm:whitespace-nowrap text-center shrink-0 inline-flex items-center justify-center gap-2"
               >
                 <span>{isFr ? "Calculer votre réserve financière de nouvel arrivant →" : "Calculate your newcomer settlement runway →"}</span>
               </Link>
@@ -510,7 +510,7 @@ export const AudienceHubPage: React.FC = () => {
                 <Link
                   to={isFr ? "/fr/calculators?tab=ccpc-passive#calculator-tool" : "/calculators?tab=ccpc-passive#calculator-tool"}
                   onClick={() => trackCtaClick("audience_business_owners", "Analyze your corporate passive income limit")}
-                  className="btn btn-primary text-xs px-5 py-2.5 whitespace-nowrap inline-flex items-center gap-2"
+                  className="btn btn-primary text-xs px-5 py-2.5 sm:whitespace-nowrap text-center inline-flex items-center justify-center gap-2"
                 >
                   <span>{isFr ? "Analyser le plafond de revenu passif de votre société →" : "Analyze your corporate passive income limit →"}</span>
                 </Link>
@@ -539,7 +539,7 @@ export const AudienceHubPage: React.FC = () => {
               <Link
                 to={isFr ? "/fr/calculators?tab=newcomer#calculator-tool" : "/calculators?tab=newcomer#calculator-tool"}
                 onClick={() => trackCtaClick("audience_healthcare", "Calculate your transition emergency reserve")}
-                className="btn btn-primary text-xs px-5 py-2.5 whitespace-nowrap shrink-0 inline-flex items-center gap-2"
+                className="btn btn-primary text-xs px-5 py-2.5 sm:whitespace-nowrap text-center shrink-0 inline-flex items-center justify-center gap-2"
               >
                 <span>{isFr ? "Calculer votre réserve de transition professionnelle →" : "Calculate your transition emergency reserve →"}</span>
               </Link>
@@ -567,7 +567,7 @@ export const AudienceHubPage: React.FC = () => {
               <Link
                 to={isFr ? "/fr/calculators?tab=tfsa-rrsp#calculator-tool" : "/calculators?tab=tfsa-rrsp#calculator-tool"}
                 onClick={() => trackCtaClick("audience_families", "Compare TFSA versus RRSP tax benefits")}
-                className="btn btn-primary text-xs px-5 py-2.5 whitespace-nowrap shrink-0 inline-flex items-center gap-2"
+                className="btn btn-primary text-xs px-5 py-2.5 sm:whitespace-nowrap text-center shrink-0 inline-flex items-center justify-center gap-2"
               >
                 <span>{isFr ? "Comparer les avantages fiscaux CELI et REER →" : "Compare TFSA versus RRSP tax benefits →"}</span>
               </Link>

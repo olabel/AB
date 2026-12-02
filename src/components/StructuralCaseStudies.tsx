@@ -234,7 +234,7 @@ export const StructuralCaseStudies: React.FC = () => {
           </div>
           <Link
             to={`${isFr ? "/fr" : ""}/contact?topic=${activeCase.contactTopic}`}
-            className="btn btn-primary text-xs py-2 px-4 whitespace-nowrap shrink-0"
+            className="btn btn-primary text-xs py-2 px-4 sm:whitespace-nowrap text-center shrink-0"
           >
             {isFr ? "Poser une question →" : "Ask about this approach →"}
           </Link>

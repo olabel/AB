@@ -566,7 +566,7 @@ Notes: ${formData.notes || "None"}`;
             </div>
             <Link
               to={`${isFr ? "/fr" : ""}/education/halal-tfsa-rrsp-fhsa-investing-canada`}
-              className="arrow-link text-sm whitespace-nowrap shrink-0"
+              className="arrow-link text-sm sm:whitespace-nowrap text-center shrink-0"
             >
               <span>{isFr ? "Lire le guide Halal CELI/REER" : "Read the Halal TFSA & Zakah guide"}</span>
               <span aria-hidden="true">→</span>
@@ -596,10 +596,11 @@ Notes: ${formData.notes || "None"}`;
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <div>
               <div className="flex justify-between text-xs font-semibold mb-2">
-                <span className="text-[#1c1b18]">{isFr ? "Capital Initial :" : "Initial Capital:"}</span>
+                <label htmlFor="islamic-sim-capital" className="text-[#1c1b18]">{isFr ? "Capital Initial :" : "Initial Capital:"}</label>
                 <span className="text-[#2e4a3b] tabular-nums">${initialCapital.toLocaleString()} CAD</span>
               </div>
               <input
+                id="islamic-sim-capital"
                 type="range"
                 min="5000"
                 max="250000"
@@ -616,10 +617,11 @@ Notes: ${formData.notes || "None"}`;
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-2">
-                <span className="text-[#1c1b18]">{isFr ? "Épargne Mensuelle :" : "Monthly Contribution:"}</span>
+                <label htmlFor="islamic-sim-monthly" className="text-[#1c1b18]">{isFr ? "Épargne Mensuelle :" : "Monthly Contribution:"}</label>
                 <span className="text-[#2e4a3b] tabular-nums">${monthlyContribution.toLocaleString()} / mo</span>
               </div>
               <input
+                id="islamic-sim-monthly"
                 type="range"
                 min="0"
                 max="3000"
@@ -636,10 +638,11 @@ Notes: ${formData.notes || "None"}`;
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-2">
-                <span className="text-[#1c1b18]">{isFr ? "Horizon Temporel :" : "Time Horizon:"}</span>
+                <label htmlFor="islamic-sim-years" className="text-[#1c1b18]">{isFr ? "Horizon Temporel :" : "Time Horizon:"}</label>
                 <span className="text-[#2e4a3b] tabular-nums">{years} {isFr ? "ans" : "years"}</span>
               </div>
               <input
+                id="islamic-sim-years"
                 type="range"
                 min="3"
                 max="25"
@@ -658,11 +661,12 @@ Notes: ${formData.notes || "None"}`;
           {/* Secondary Controls: Cash Rate & Equity Scenario */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-[#f2ecdf] border border-[#d6cebd] rounded-[2px] mb-8 text-xs">
             <div>
-              <label className="font-semibold text-[#1c1b18] block mb-1">
+              <label htmlFor="islamic-sim-cash-rate" className="font-semibold text-[#1c1b18] block mb-1">
                 {isFr ? "Taux d'Épargne Réel / CPG :" : "Savings / GIC Interest Rate:"}
               </label>
               <div className="flex items-center gap-2">
                 <input
+                  id="islamic-sim-cash-rate"
                   type="range"
                   min="0.0"
                   max="4.0"
@@ -681,10 +685,11 @@ Notes: ${formData.notes || "None"}`;
             </div>
 
             <div>
-              <label className="font-semibold text-[#1c1b18] block mb-1">
+              <label htmlFor="islamic-sim-scenario" className="font-semibold text-[#1c1b18] block mb-1">
                 {isFr ? "Scénario Actions Islamiques (Brut) :" : "Islamic Equity Scenario (Gross):"}
               </label>
               <select
+                id="islamic-sim-scenario"
                 value={equityScenario}
                 onChange={(e) => setEquityScenario(e.target.value as any)}
                 className="w-full py-1.5 px-2 bg-white border border-[#d6cebd] rounded-[2px] text-xs"
@@ -696,11 +701,12 @@ Notes: ${formData.notes || "None"}`;
             </div>
 
             <div>
-              <label className="font-semibold text-[#1c1b18] block mb-1">
+              <label htmlFor="islamic-sim-mer" className="font-semibold text-[#1c1b18] block mb-1">
                 {isFr ? "Frais de Gestion Estimés (RFG) :" : "Estimated Fund Fees (MER Drag):"}
               </label>
               <div className="flex items-center gap-2">
                 <input
+                  id="islamic-sim-mer"
                   type="range"
                   min="0.5"
                   max="2.5"

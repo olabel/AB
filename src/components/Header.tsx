@@ -197,12 +197,12 @@ export const Header: React.FC = () => {
         <div className="wrap py-2 flex items-center justify-between gap-3">
           <p className="text-[#ece6da] truncate">
             <span className="text-[#d6c298] font-semibold mr-2">
-              {isFr ? "Nov. 2026 | Règles financières :" : "Nov 2026 Money Rules:"}
+              {isFr ? "Déc. 2026 | Règles financières :" : "Dec 2026 Money Rules:"}
             </span>
             <span>
               {isFr
-                ? "Budget 2026, taux directeur à 2,50 %, CELI 2027 à 7 500 $ & REER à 35 390 $."
-                : "Budget 2026, BoC 2.50% rate, 2027 TFSA $7,500 & RRSP $35,390."}
+                ? "Échéances 31 déc. (CELIAPP, CELI, REEE, 71 ans), BdC 9 déc. & CELI 2027 à 7 500 $."
+                : "Dec 31 FHSA/TFSA/RESP & age-71 deadlines, Dec 9 BoC watch & 2027 $7,500 TFSA."}
             </span>
           </p>
           <Link
@@ -509,12 +509,12 @@ export const Header: React.FC = () => {
                 {/* Folded Briefing Strip (replaces FloatingNewsWidget on mobile) */}
                 <div className="p-4 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] space-y-1.5">
                   <span className="eyebrow block text-[#75581f]">
-                    {isFr ? "Règles financières (nov. 2026)" : "2026 Money Rules (Nov Update)"}
+                    {isFr ? "Règles financières (déc. 2026)" : "2026 Money Rules (Dec Update)"}
                   </span>
                   <p className="text-sm font-serif text-[#1c1b18]">
                     {isFr
-                      ? "Budget 2026, CELI 2027 à 7 500 $, REER à 35 390 $ et taux directeur à 2,50 %."
-                      : "Budget 2026 proposals, 2027 TFSA $7,500 / RRSP $35,390 & BoC 2.50% rate."}
+                      ? "Échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes T+1 (30 déc.), BdC 9 déc. & CELI 2027 à 7 500 $."
+                      : "Dec 31 FHSA/TFSA/RESP/age-71 deadlines, Dec 30 T+1 cutoff, Dec 9 BoC watch & 2027 $7,500 TFSA."}
                   </p>
                   <Link
                     to={`${prefix}/what-changed`}

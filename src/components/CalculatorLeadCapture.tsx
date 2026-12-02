@@ -309,7 +309,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary text-xs py-2.5 px-5 whitespace-nowrap flex items-center justify-center gap-2 shadow-xs cursor-pointer font-medium"
+              className="btn btn-primary text-xs py-2.5 px-5 sm:whitespace-nowrap text-center flex items-center justify-center gap-2 shadow-xs cursor-pointer font-medium"
             >
               {submitting ? (
                 <span>{isFr ? "Enregistrement et envoi..." : "Recording & Sending..."}</span>

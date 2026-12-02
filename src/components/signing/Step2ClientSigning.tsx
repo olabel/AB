@@ -287,7 +287,7 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
                 <button
                   type="button"
                   onClick={handleSkipOptional}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors sm:whitespace-nowrap text-center cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
                   <span>{isFr ? "Passer (facultatif)" : "Skip Optional Slot"}</span>
@@ -298,7 +298,7 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
                 type="button"
                 onClick={onFinishSigning}
                 disabled={!canProceed}
-                className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-45 disabled:pointer-events-none transition-colors sm:whitespace-nowrap text-center cursor-pointer"
               >
                 <span>
                   {setup.includeAdvisorAttestation

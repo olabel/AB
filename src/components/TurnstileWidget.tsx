@@ -42,7 +42,10 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, clas
   // Rendering a production site key on preview/dev hosts (localhost, *.run.app, *.vercel.app)
   // triggers Cloudflare Error 110200 (uncaught Script error). Skip external script outside production.
   const hostname = typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
-  const isAuthorizedHost = hostname === "ahmedbello.com" || hostname === "www.ahmedbello.com";
+  const isAuthorizedHost =
+    hostname === "ahmedbello.com" ||
+    hostname === "www.ahmedbello.com" ||
+    hostname === "intake.ahmedbello.com";
   const shouldMountWidget = !isTestKey && isAuthorizedHost;
 
   useEffect(() => {

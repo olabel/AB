@@ -837,7 +837,7 @@ export const BLINDSPOTS_DATA: BlindspotItem[] = [
     actionEn: "File T1 tax returns for eligible teens at ages 17 and 18, keep emergency cash in a TFSA, and read our complete RDSP 10-year catch-up playbook before withdrawing.",
     actionFr: "Produisez les déclarations T1 des jeunes admissibles à 17 et 18 ans, gardez l'épargne d'urgence dans un CELI et consultez notre guide complet sur le REEI avant tout retrait.",
     tagsEn: ["RDSP", "CDSG", "Age 19 Reset", "10-Year Holdback", "DTC"],
-    tagsFr: ["REEI", "SCEE", "Réinitialisation 19 ans", "Règle 10 ans", "CIPH"],
+    tagsFr: ["REEI", "SCEI", "Réinitialisation 19 ans", "Règle 10 ans", "CIPH"],
     relatedPath: "/education/rdsp-canada-disability-savings-grants-bonds-guide",
   },
   {

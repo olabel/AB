@@ -588,7 +588,7 @@ export const ArticlePage: React.FC = () => {
                 </div>
                 <Link
                   to={`${prefix}/calculators/amt`}
-                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0"
                 >
                   <Scale className="w-3.5 h-3.5 text-[#d6c298]" />
                   <span>{isFr ? "Ouvrir le simulateur" : "Open Calculator"}</span>
@@ -618,7 +618,7 @@ export const ArticlePage: React.FC = () => {
                 <a
                   href="#fhsa-estimator"
                   onClick={() => trackCtaClick("fhsa_top_banner", "jump_to_estimator")}
-                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0"
                 >
                   <span>{isFr ? "Calculer maintenant" : "Estimate My Refund"}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#d6c298]" />
@@ -647,7 +647,7 @@ export const ArticlePage: React.FC = () => {
                 <a
                   href="#tfsa-rrsp-widget"
                   onClick={() => trackCtaClick("tfsa_rrsp_top_banner", "jump_to_widget")}
-                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0"
                 >
                   <span>{isFr ? "Lancer le test 15 sec" : "Run 15-Sec Check"}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#d6c298]" />
@@ -676,7 +676,7 @@ export const ArticlePage: React.FC = () => {
                 <a
                   href="#resp-grant-widget"
                   onClick={() => trackCtaClick("resp_top_banner", "jump_to_widget")}
-                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0"
                 >
                   <span>{isFr ? "Calculer la subvention" : "Estimate Grant"}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#d6c298]" />
@@ -705,7 +705,7 @@ export const ArticlePage: React.FC = () => {
                 <a
                   href="#newcomer-calculator"
                   onClick={() => trackCtaClick("newcomer_top_banner", "jump_to_widget")}
-                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn btn-primary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0"
                 >
                   <span>{isFr ? "Calculer mon autonomie" : "Calculate Runway"}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#d6c298]" />
@@ -1070,7 +1070,7 @@ export const ArticlePage: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackBookingClick("commuted-value")}
-                    className="btn bg-[#d6c298] text-[#14211a] hover:bg-white text-xs py-2.5 px-4 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 font-semibold transition-colors"
+                    className="btn bg-[#d6c298] text-[#14211a] hover:bg-white text-xs py-2.5 px-4 inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap text-center shrink-0 font-semibold transition-colors"
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{getCtaLabel(isFr)}</span>
@@ -1120,7 +1120,7 @@ export const ArticlePage: React.FC = () => {
                 <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
                   <Link
                     to={`${prefix}/contact?topic=${article.contactTopic}`}
-                    className="btn btn-primary text-xs py-2.5 px-5 text-center whitespace-nowrap inline-flex items-center justify-center gap-1.5 w-full sm:w-auto"
+                    className="btn btn-primary text-xs py-2.5 px-5 text-center sm:whitespace-nowrap inline-flex items-center justify-center gap-1.5 w-full sm:w-auto"
                   >
                     <span>{isFr ? "Poser ma question à Ahmed" : "Ask Ahmed about this"}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

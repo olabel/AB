@@ -27,7 +27,7 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
     change: "+25 bps (Oct 28, 2026)",
     trend: "up",
     authority: "Bank of Canada",
-    lastUpdated: "Prime Rate 4.70%",
+    lastUpdated: "Prime 4.70% (Next Dec 9)",
   },
   {
     label: "US Fed Funds Target Range",
@@ -56,6 +56,18 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
 ];
 
 export const STATIC_NEWS: NewsItem[] = [
+  {
+    id: "cra-dec-2026-year-end-deadlines",
+    title: "CRA December 2026 Deadlines: Dec 30 T+1 Tax-Loss Cutoff, FHSA, TFSA Withdrawals & Age-71 RRSPs",
+    excerpt: "With T+1 equity settlement, December 30 is the final trading day for 2026 tax-loss selling, while FHSA openings/deposits, TFSA withdrawals ahead of January 1's $7,500 limit, age-15 RESPs, charitable donations, and age-71 RRSP conversions all face strict December 31 statutory deadlines.",
+    imageUrl: "/images/news/cra_tax.jpg",
+    link: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html",
+    pubDate: "2026-12-02T09:00:00Z",
+    source: "Canada Revenue Agency",
+    country: "CA",
+    category: "tax",
+    keyTakeaway: "Don't wait for Budget 2026's RRSP-for-life study (still only a consultation): age-71 RRSP conversions, FHSAs, and TFSA withdrawals still lock on December 31.",
+  },
   {
     id: "boc-policy-decision-nov-2026",
     title: "Bank of Canada Raises Overnight Policy Rate by 25 bps to 2.50%; Chartered Prime Moves to 4.70%",

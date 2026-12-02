@@ -1,3 +1,5 @@
+import { BLINDSPOTS_DATA } from "./blindspotsData.ts";
+
 export interface RuleChangeItem {
   id: string;
   month: string;
@@ -26,6 +28,44 @@ export interface RuleChangeItem {
 }
 
 export const RULE_CHANGES: RuleChangeItem[] = [
+  {
+    id: "dec-2026-year-end-deadlines-t1-settlement",
+    month: "December",
+    year: 2026,
+    category: "tax",
+    categoryLabelEn: "December Year-End Statutory Deadlines",
+    categoryLabelFr: "Échéances légales de fin d'année (Décembre)",
+    titleEn: "December 2026 Checklist: Dec 30 T+1 Tax-Loss Cutoff, FHSA, TFSA, Age-71 RRSP & RESP Dec 31 Deadlines",
+    titleFr: "Échéances de décembre 2026 : pertes fiscales T+1 (30 déc.), CELIAPP, CELI, REER 71 ans & REEE (31 déc.)",
+    summaryEn:
+      "Several strict Canadian tax and registered-account cutoffs cannot be backdated past December 31, 2026 (with T+1 settlement requiring equity tax-loss trades to execute by Wednesday, December 30, 2026). Key December 31 statutory deadlines include: opening or funding an FHSA (strict calendar-year cutoff; no 60-day extension), completing TFSA withdrawals so withdrawn room restores on January 1, 2027 alongside the confirmed $7,500 limit, funding RESPs for 2026 CESG (including the $2,000 rule for children turning 15 in 2026 with no prior RESP history), converting age-71 RRSPs to a RRIF or annuity (Budget 2026's RRSP-for-life study remains a consultation through January 8, 2027 and is not enacted law), finalizing charitable donations (remembering 80% AMT credit allowance), and utilizing the temporary RDSP Qualifying Family Member window expiring December 31.",
+    summaryFr:
+      "Plusieurs échéances fiscales et de régimes enregistrés canadiens expirent strictement le 31 décembre 2026 sans rétroactivité possible (avec un règlement T+1 exigeant l'exécution des ventes à perte fiscale au plus tard le mercredi 30 décembre 2026). Dates impératives au 31 décembre : ouvrir ou cotiser à un CELIAPP (année civile stricte, aucun délai de 60 jours), effectuer vos retraits CELI afin de régénérer les droits le 1er janvier 2027 en plus du nouveau plafond de 7 500 $, cotiser au REEE pour la SCEE 2026 (incluant la règle des 2 000 $ pour un enfant atteignant 15 ans en 2026 sans historique REEE), convertir votre REER en FERR ou rente si vous avez eu 71 ans en 2026 (l'étude REER à vie du Budget 2026 reste en consultation jusqu'au 8 janvier 2027), verser vos dons de bienfaisance (crédit IMR admis à 80 %) et recourir à la règle temporaire du membre de la famille admissible pour le REEI avant le 31 décembre.",
+    ahmedAnalysisEn:
+      "My Take: Two December mistakes cost Canadians thousands every year. First, assuming Budget 2026's \"RRSP-for-life\" consultation eliminates the age-71 RRSP-to-RRIF conversion on December 31—current law still requires conversion by year-end if you turned 71 in 2026, with severe tax consequences if missed. Second, harvesting December capital losses in a taxable account and rebuying the same ETF or stock inside a TFSA, RRSP, FHSA, or spouse's account within 30 calendar days permanently erases the capital loss under CRA's superficial loss rules.",
+    ahmedAnalysisFr:
+      "Mon analyse : Deux erreurs de décembre reviennent chaque année : croire que la consultation du Budget 2026 sur le REER à vie repousse l'échéance de conversion à 71 ans (la loi actuelle exige toujours la conversion en FERR ou rente au plus tard le 31 décembre), et racheter un titre vendu à perte dans les 30 jours via un CELI, REER, CELIAPP ou le compte du conjoint, ce qui détruit définitivement la perte fiscale selon la règle des pertes apparentes.",
+    actionItemsEn: [
+      "Execute 2026 non-registered tax-loss selling on or before Wednesday, December 30, 2026 for T+1 settlement by December 31, and wait at least 31 clear calendar days across personal, spousal, and registered accounts before repurchasing.",
+      "Open a no-fee FHSA with at least a starter deposit and finish 2026 FHSA, TFSA withdrawal, and RESP contributions before December 31 (including at least $2,000 if a child turned 15 in 2026 with no prior RESP deposits).",
+      "If turning 71 in 2026 (born 1955), convert your RRSP to a RRIF or annuity and make final personal RRSP contributions by December 31; also monitor the Bank of Canada rate announcement on December 9.",
+    ],
+    actionItemsFr: [
+      "Exécutez vos ventes à perte fiscale hors régime au plus tard le mercredi 30 décembre 2026 pour un règlement T+1 le 31 décembre, et attendez 31 jours civils avant tout rachat dans vos comptes (ou ceux de votre conjoint).",
+      "Ouvrez un CELIAPP avant le 31 décembre même avec un dépôt symbolique et finalisez vos retraits CELI ou cotisations REEE 2026 (dont le minimum de 2 000 $ si votre enfant a eu 15 ans en 2026 sans REEE antérieur).",
+      "Si vous êtes né en 1955 (71 ans en 2026), convertissez votre REER en FERR ou rente et complétez votre dernière cotisation REER personnelle avant le 31 décembre ; surveillez aussi l'annonce de la Banque du Canada du 9 décembre.",
+    ],
+    relatedLink: {
+      toEn: "/costly-blindspots",
+      toFr: "/fr/costly-blindspots",
+      labelEn: `Review ${BLINDSPOTS_DATA.length} Costly Canadian Blindspots`,
+      labelFr: `Consulter les ${BLINDSPOTS_DATA.length} pièges financiers`,
+    },
+    officialSource: {
+      label: "Canada Revenue Agency - Important Dates for Individuals",
+      url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html",
+    },
+  },
   {
     id: "nov-2026-budget-2026-t1135-may15-rrsp",
     month: "November",

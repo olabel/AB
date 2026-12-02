@@ -145,7 +145,7 @@ export const Step4FinalOutput: React.FC<Step4FinalOutputProps> = ({
               <a
                 href={result.blobUrl}
                 download={result.fileName}
-                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white transition-colors whitespace-nowrap no-underline"
+                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white transition-colors sm:whitespace-nowrap text-center no-underline"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{isFr ? "Télécharger le PDF signé" : "Download Signed PDF"}</span>

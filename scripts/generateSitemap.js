@@ -15,11 +15,11 @@ const __dirname = path.dirname(__filename);
 const sitemapPath = path.resolve(__dirname, "../public/sitemap.xml");
 
 const CORE_ROUTE_LASTMOD = {
-  "/": "2026-11-25",
-  "/what-changed": "2026-11-25",
+  "/": "2026-12-02",
+  "/what-changed": "2026-12-02",
   "/how-i-help": "2026-11-05",
   "/education": "2026-11-24",
-  "/costly-blindspots": "2026-11-25",
+  "/costly-blindspots": "2026-12-02",
   "/insights": "2026-11-05",
   "/for/healthcare": "2026-11-05",
   "/for/business-owners": "2026-11-24",

@@ -392,8 +392,8 @@ export const HomePage: React.FC = () => {
             </h2>
             <p className="body text-[#46423a] max-w-2xl">
               {isFr
-                ? "Recevez par courriel les plafonds 2026 (CELI, REER, CELIAPP), les points clés avant un renouvellement hypothécaire et les échéances fiscales à ne pas manquer."
-                : "Get a plain-language email breakdown of 2026 TFSA, RRSP, and FHSA limits, mortgage renewal checks, and missed CRA credit deadlines."}
+                ? "Recevez par courriel les plafonds 2026 (CELI, REER, CELIAPP), les échéances du 31 décembre, les points clés avant un renouvellement hypothécaire et les crédits ARC."
+                : "Get a plain-language email breakdown of 2026 TFSA, RRSP, and FHSA limits, Dec 31 year-end cutoffs, mortgage renewal checks, and missed CRA credit deadlines."}
             </p>
           </div>
 
@@ -406,16 +406,16 @@ export const HomePage: React.FC = () => {
             summaryText={
               isFr
                 ? [
-                    "Aide-mémoire financier canadien 2026 (demandé depuis l'accueil) :",
-                    "1. Plafonds : CELI 7 000 $ (7 500 $ en 2027), REER jusqu'à 33 810 $ (35 390 $ en 2027), CELIAPP 8 000 $/an.",
+                    "Aide-mémoire financier canadien — Édition décembre 2026 (demandé depuis l'accueil) :",
+                    "1. Plafonds & 31 déc. : ouvrir/cotiser au CELIAPP (8 000 $/an) d'ici le 31 déc., retraits CELI avant le 1er janv. (7 500 $ en 2027), REER jusqu'à 33 810 $ (35 390 $ en 2027).",
                     "2. Renouvellement hypothécaire : évaluation du choc de mensualité et comparaison avec la liquidité CELI.",
-                    "3. Pièges fréquents : subventions REEE inutilisées, remboursement SCHL écoénergétique (24 mois) et règle des 10 ans T1-ADJ.",
+                    "3. Échéances & pièges : ventes à perte T+1 au plus tard le 30 déc., subventions REEE (règle 15 ans), remboursement SCHL écoénergétique et règle des 10 ans T1-ADJ.",
                   ].join("\n")
                 : [
-                    "2026 Canadian Money & Tax Checklist (requested from homepage):",
-                    "1. Limits: TFSA $7,000 ($7,500 in 2027), RRSP up to $33,810 ($35,390 in 2027), FHSA $8,000/yr ($16,000 max with carry-forward once opened).",
+                    "2026 Canadian Money & Tax Checklist — December Edition (requested from homepage):",
+                    "1. Limits & Dec 31 Cutoffs: Open/fund FHSA ($8,000/yr) by Dec 31, finish TFSA withdrawals before Jan 1 ($7,500 2027 room), RRSP up to $33,810 ($35,390 in 2027).",
                     "2. Mortgage Renewal Check: Compare higher monthly payments vs. keeping liquid emergency savings in a TFSA.",
-                    "3. Missed Money Checks: Unused RESP grants, CMHC 25% energy-efficient refund (24-month window), and 10-year CRA T1-ADJ adjustments.",
+                    "3. Deadlines & Missed Checks: Dec 30 T+1 tax-loss cutoff, RESP grants (age-15 rule by Dec 31), CMHC 25% eco refund (24-month window), and 10-year CRA T1-ADJ adjustments.",
                   ].join("\n")
             }
             customSubheading={isFr ? "Envoi immédiat par courriel" : "Sent Directly to Your Inbox"}
@@ -429,12 +429,12 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. November 2026 Briefing Callout */}
+      {/* 4. December 2026 Briefing Callout */}
       <section className="section border-b border-[#d6cebd] bg-[#14211a] text-[#f7f3eb] on-dark">
         <div className="wrap max-w-6xl space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2e4a3b] pb-4">
             <span className="eyebrow">
-              {isFr ? "Veille réglementaire • Novembre 2026" : "2026 Money Rules • November Update"}
+              {isFr ? "Veille réglementaire • Décembre 2026" : "2026 Money Rules • December Update"}
             </span>
             <Link to={`${prefix}/what-changed`} className="arrow-link text-xs">
               <span>
@@ -448,43 +448,43 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Budget fédéral 2026" : "Federal Budget 2026"}
+                {isFr ? "Échéances du 31 décembre" : "Year-End Deadlines • Dec 31"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "Seuil T1135 à 200 000 $ & REER" : "T1135 $200k Threshold & RRSPs"}
+                {isFr ? "CELIAPP, CELI, REER 71 ans & T+1" : "FHSA, TFSA, Age-71 RRSP & T+1"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Propositions du 5 novembre : seuil T1135 porté à 200 000 $, date de cotisation au 15 mai (2027) et consultations REER à vie."
-                  : "Tabled Nov 5: proposes raising Form T1135 threshold to $200k, a unified May 15 date from 2027, and RRSP-for-life study."}
+                  ? "Ventes à perte d'ici le 30 déc. (T+1), ouverture CELIAPP avant le 31 déc., retraits CELI avant le 1er janv. (7 500 $) et conversion REER à 71 ans."
+                  : "Last day for 2026 T+1 tax-loss selling is Dec 30; open FHSAs, complete TFSA withdrawals, fund age-15 RESPs & convert age-71 RRSPs by Dec 31."}
               </p>
             </div>
 
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Banque du Canada" : "Bank of Canada"}
+                {isFr ? "Banque du Canada • 9 déc." : "Bank of Canada • Dec 9 Decision"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "Taux directeur relevé à 2,50 %" : "Overnight Rate at 2.50%"}
+                {isFr ? "Taux directeur à 2,50 % (Préf. 4,70 %)" : "Overnight Rate at 2.50% (Prime 4.70%)"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Hausse de 25 pb le 28 octobre (taux préférentiel à 4,70 %). Impact direct sur les hypothèques variables et marges."
-                  : "Raised 25 bps on Oct 28 (prime at 4.70%). Variable borrowing and HELOC servicing adjust accordingly."}
+                  ? "Après la hausse de 25 pb du 28 oct., la dernière décision 2026 aura lieu le 9 déc. Vérifiez votre prêt variable et vos soumissions fixes."
+                  : "Following Oct 28's 25 bps hike, the final 2026 decision lands Dec 9. Stress-test variable cash flow and compare written fixed renewal quotes."}
               </p>
             </div>
 
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Plafonds ARC 2027" : "CRA 2027 Limits"}
+                {isFr ? "Budget 2026 & Plafonds 2027" : "Budget 2026 & CRA 2027 Limits"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "CELI 7 500 $ & REER 35 390 $" : "2027 TFSA $7,500 & RRSP $35,390"}
+                {isFr ? "CELI 7 500 $, REER 35 390 $ & T1135" : "2027 TFSA $7,500, RRSP $35,390 & T1135"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "MGA du RPC à 76 700 $, taux prescrit T4 maintenu à 3 % pour les prêts familiaux et inclusion des gains à 50 %."
-                  : "2027 CPP YMPE reaches $76,700, Q4 prescribed rate holds at 3%, and 50% capital gains inclusion stays in force."}
+                  ? "Plafonds 2027 confirmés (MGA RPC 76 700 $), propositions T1135 à 200 000 $ & REER à vie (consultation au 8 janv.) et taux prescrit à 3 %."
+                  : "Confirmed 2027 limits (CPP YMPE $76,700), proposed $200k T1135 & RRSP-for-life study (to Jan 8), Q4 3% CRA rate & 50% gains inclusion."}
               </p>
             </div>
           </div>

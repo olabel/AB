@@ -45,7 +45,7 @@ const TOPIC_OPTIONS = [
   { id: "newcomer", labelEn: "New to Canada settlement finances", labelFr: "Finances de 1re année pour nouveaux arrivants" },
   { id: "amt", labelEn: "Alternative Minimum Tax (AMT) analysis", labelFr: "Impôt minimum de remplacement (IMR)" },
   { id: "pension-checklist", labelEn: "Pension commuted value decision review", labelFr: "Analyse de valeur de rachat de pension" },
-  { id: "mentorship", labelEn: "Independent practice mentorship (LLQP)", labelFr: "Mentorat de pratique indépendante (PAAP)" },
+  { id: "mentorship", labelEn: "Independent practice mentorship (LLQP)", labelFr: "Mentorat de pratique indépendante (PQAP)" },
   { id: "other", labelEn: "Other financial question", labelFr: "Autre question financière" },
 ];
 
@@ -663,7 +663,9 @@ export const ContactPage: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1-506-000-0000"
-                      className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                      className={`w-full text-xs p-2.5 bg-white border ${
+                        fieldErrors.phone ? "border-[#8b261d]" : "border-[#d6cebd]"
+                      } rounded-[2px] focus:outline-none focus:border-[#2e4a3b]`}
                     />
                   </div>
                 </div>

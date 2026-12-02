@@ -40,8 +40,8 @@ export const WhatChangedPage: React.FC = () => {
         }
         description={
           isFr
-            ? "Mises à jour nov. 2026 : Budget 2026, CELI 2027 à 7 500 $ et REER à 35 390 $, taux directeur à 2,50 %, taux prescrit à 3 % et BSIF B-20."
-            : "Nov 2026 Canadian money rules: Federal Budget 2026, 2027 $7,500 TFSA & $35,390 RRSP limits, BoC 2.50% rate, CRA 3% rate, and OSFI B-20 rules."
+            ? "Mises à jour déc. 2026 : échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes fiscales T+1, BdC 9 déc., Budget 2026 & CELI 2027."
+            : "Dec 2026 money rules: Dec 31 FHSA/TFSA/RESP & RRSP deadlines, Dec 30 T+1 tax-loss cutoff, Dec 9 BoC watch, Budget 2026 & 2027 $7,500 TFSA."
         }
         canonicalUrl={isFr ? "/fr/what-changed" : "/what-changed"}
       />
@@ -79,8 +79,8 @@ export const WhatChangedPage: React.FC = () => {
 
           <p className="lede measure font-serif italic">
             {isFr
-              ? "Chaque mois, la Banque du Canada, le ministère des Finances, le BSIF et l'ARC ajustent les taux d'intérêt, les règles hypothécaires et les plafonds fiscaux. Voici notre synthèse vérifiée de l'édition de novembre 2026 et des mesures concrètes à retenir."
-              : "Every month, federal regulators, the Bank of Canada, Department of Finance, OSFI, and the CRA adjust interest rates, mortgage guidelines, and tax limits. Here is a verified November 2026 assessment of what changed, what remains proposed, and practical steps to check."}
+              ? "Chaque mois, la Banque du Canada, le ministère des Finances, le BSIF et l'ARC ajustent les taux d'intérêt, les règles hypothécaires et les plafonds fiscaux. Voici notre synthèse vérifiée de décembre 2026, incluant les échéances légales du 31 décembre et les mesures concrètes à poser."
+              : "Every month, federal regulators, the Bank of Canada, Department of Finance, OSFI, and the CRA adjust interest rates, mortgage guidelines, and tax limits. Here is a verified December 2026 assessment covering year-end statutory deadlines, what changed, what remains proposed, and practical steps to check."}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#625d52]">
@@ -89,7 +89,7 @@ export const WhatChangedPage: React.FC = () => {
               {isFr ? "Vérifié par Ahmed Bello" : "Compiled & verified by Ahmed Bello"}
             </span>
             <span aria-hidden="true">&bull;</span>
-            <span>{isFr ? "Mis à jour : 24 novembre 2026" : "Updated: November 24, 2026"}</span>
+            <span>{isFr ? "Mis à jour : 2 décembre 2026" : "Updated: December 2, 2026"}</span>
             <span aria-hidden="true">&bull;</span>
             <span>
               {isFr

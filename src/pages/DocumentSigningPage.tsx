@@ -331,7 +331,10 @@ export const DocumentSigningPage: React.FC = () => {
     setBasePdfBytes(null);
     setAssemblyResult(null);
     setCapturedBySlot({});
-    setSetup(createInitialSetup());
+    setSetup({
+      ...createInitialSetup(),
+      signingMode: isClientLinkMode ? "client-link" : "in-person",
+    });
     setSlots(createDefaultSlots());
     setAttestation(createInitialAttestation());
     setAssemblyError(null);

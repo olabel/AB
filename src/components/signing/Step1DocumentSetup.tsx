@@ -760,7 +760,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
             <button
               type="button"
               onClick={handleContinueClick}
-              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white transition-colors sm:whitespace-nowrap text-center cursor-pointer"
             >
               <span>
                 {isFr ? "Passer à la signature en direct" : "Proceed to Hand-Signature Capture"}
