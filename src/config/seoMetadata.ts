@@ -130,14 +130,14 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     path: "/what-changed",
     basePath: "/what-changed",
     lang: "en-CA",
-    title: "2026 Money Rules & CRA Updates | Ahmed Bello",
+    title: "Canada New Laws & 2027 Money Rules | Ahmed Bello",
     description:
-      "Dec 2026 money rules: Dec 31 FHSA/TFSA/RESP & RRSP deadlines, Dec 30 T+1 tax-loss cutoff, Dec 9 BoC watch, Budget 2026 & 2027 $7,500 TFSA.",
-    heading: "2026 Canadian Money Rules & Official Updates",
+      "Dec 2026 Canadian law updates: Bill C-43, Jan 1 CPP cut to 5.75%, $7,500 TFSA, Dec 31 cutoffs, Open Banking, IRCC 2027–2029 plan & CRTC fee ban.",
+    heading: "2026–2027 Canadian New Laws & Money Rules",
     summary:
-      "Verified December 2026 briefing covering Dec 31 FHSA/TFSA/RESP & age-71 RRSP deadlines, Dec 30 T+1 tax-loss cutoff, Dec 9 BoC watch & 2027 limits.",
-    priority: "0.9",
-    changefreq: "monthly",
+      "Verified December 2026 briefing covering Bill C-43, Jan 1 2027 5.75% CPP rate, $7,500 TFSA, Dec 31 cutoffs, Open Banking & 2027–2029 immigration targets.",
+    priority: "0.95",
+    changefreq: "weekly",
   },
   {
     path: "/costly-blindspots",
@@ -442,14 +442,14 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     path: "/fr/what-changed",
     basePath: "/what-changed",
     lang: "fr-CA",
-    title: "Règles financières 2026 au Canada | Ahmed Bello",
+    title: "Lois & règles financières Canada 2026 | Ahmed Bello",
     description:
-      "Mises à jour déc. 2026 : échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes fiscales T+1, BdC 9 déc., Budget 2026 & CELI 2027.",
-    heading: "Règles financières canadiennes 2026 et mises à jour",
+      "Mises à jour déc. 2026 : projet C-43, baisse RPC à 5,75 %, CELI 7 500 $, échéances 31 déc., système bancaire ouvert, IRCC 2027-2029 et frais CRTC.",
+    heading: "Nouvelles lois canadiennes et règles financières 2026–2027",
     summary:
-      "Synthèse de décembre 2026 : échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), ventes à perte T+1 (30 déc.), BdC (9 déc.) et plafonds 2027.",
-    priority: "0.86",
-    changefreq: "monthly",
+      "Analyse de décembre 2026 sur le projet C-43, le taux RPC à 5,75 %, le CELI à 7 500 $, les échéances de fin d'année et le plan d'immigration 2027-2029.",
+    priority: "0.90",
+    changefreq: "weekly",
   },
   {
     path: "/fr/costly-blindspots",
@@ -948,6 +948,30 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     title: "Warren Buffett (1930–2026) : quatre leçons durables que la plupart oublient",
     description:
       "Après le décès de Warren Buffett le 1er déc. 2026, quatre leçons clés sur les intérêts composés, la liquidité, les indices et la relève au Canada.",
+  },
+  "canada-new-laws-december-2026-january-2027-guide": {
+    seoTitle: "Nouvelles lois Canada : déc. 2026–janv. 2027",
+    title: "Nouvelles lois au Canada (déc. 2026 – janv. 2027) : ce qui change pour votre budget",
+    description:
+      "Ce qui change au Canada en déc. 2026 et janv. 2027 : projet C-43, baisse RPC à 5,75 %, CELI à 7 500 $, système bancaire ouvert et frais CRTC.",
+  },
+  "bank-of-canada-rate-decision-mortgage-renewal-playbook": {
+    seoTitle: "Taux BdC à 2,50 % : renouveler en 2027",
+    title: "Taux directeur à 2,50 % (déc. 2026) : plan simple pour votre renouvellement hypothécaire",
+    description:
+      "À l'approche du 9 déc. (taux directeur à 2,50 %, préf. 4,70 %), comparez taux fixe vs variable et transfert sans test de résistance au renouvellement.",
+  },
+  "2027-ccpc-salary-vs-dividends-lower-cpp-rate": {
+    seoTitle: "SPCC 2027 : salaire vs dividendes (5,75 %)",
+    title: "Rémunération SPCC en 2027 : salaire vs dividendes avec un RPC réduit à 5,75 %",
+    description:
+      "Comment la baisse du taux de base RPC à 5,75 % (MGA 76 700 $) et le plafond AE à 70 800 $ au 1er janv. 2027 guident salaire et dividendes en SPCC.",
+  },
+  "2027-2029-immigration-plan-pr-transition-money-checklist": {
+    seoTitle: "Plan d'immigration 2027–2029 : finances",
+    title: "Plan d'immigration 2027–2029 : guide financier pour travailleurs et nouveaux arrivants",
+    description:
+      "Liste financière pour le plan d'immigration 2027–2029 (380 000 RP/an, travailleurs au Canada) : résidence fiscale, CELI/REER, crédit et T1135.",
   },
 };
 

@@ -40,9 +40,19 @@ export const InsightsPage: React.FC = () => {
 
   const allEssays = useMemo(() => {
     const raw = articles.filter((a) => a.kind === "insight");
+    const priorityOrder = [
+      "canada-new-laws-december-2026-january-2027-guide",
+      "warren-buffett-legacy-timeless-investing-lessons",
+      "bank-of-canada-rate-decision-mortgage-renewal-playbook",
+      "2027-ccpc-salary-vs-dividends-lower-cpp-rate",
+      "2027-2029-immigration-plan-pr-transition-money-checklist",
+    ];
     return [...raw].sort((a, b) => {
-      if (a.slug === "warren-buffett-legacy-timeless-investing-lessons") return -1;
-      if (b.slug === "warren-buffett-legacy-timeless-investing-lessons") return 1;
+      const idxA = priorityOrder.indexOf(a.slug);
+      const idxB = priorityOrder.indexOf(b.slug);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
       return 0;
     });
   }, []);
@@ -55,19 +65,24 @@ export const InsightsPage: React.FC = () => {
         essay.slug.includes("passive-income") ||
         essay.slug.includes("corporate-") ||
         essay.slug.includes("amt") ||
-        essay.slug.includes("capital-gains")
+        essay.slug.includes("capital-gains") ||
+        essay.slug.includes("canada-new-laws")
       );
     }
     if (selectedTheme === "mortgages-liquidity") {
       return (
         essay.slug.includes("mortgage") ||
+        essay.slug.includes("bank-of-canada") ||
         essay.slug.includes("savings-or-debt") ||
-        essay.slug.includes("irs-foreign-trust")
+        essay.slug.includes("irs-foreign-trust") ||
+        essay.slug.includes("canada-new-laws")
       );
     }
     if (selectedTheme === "decision-frameworks") {
       return (
+        essay.slug.includes("canada-new-laws") ||
         essay.slug.includes("warren-buffett") ||
+        essay.slug.includes("2027-2029-immigration") ||
         essay.slug.includes("questions-before") ||
         essay.slug.includes("savings-or-debt") ||
         essay.slug.includes("cpp-timing") ||
@@ -362,7 +377,23 @@ export const InsightsPage: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[#625d52]">
                       <span className="font-semibold text-[#2e4a3b] uppercase tracking-wider text-[0.7rem]">
-                        {essay.slug === "warren-buffett-legacy-timeless-investing-lessons"
+                        {essay.slug === "canada-new-laws-december-2026-january-2027-guide"
+                          ? isFr
+                            ? "Déc. 2026 • Nouvelles lois Canada"
+                            : "Dec 2026 Briefing • New Canadian Laws"
+                          : essay.slug === "bank-of-canada-rate-decision-mortgage-renewal-playbook"
+                          ? isFr
+                            ? "BdC 9 déc. • Hypothèques"
+                            : "BoC Dec 9 Watch • Mortgages"
+                          : essay.slug === "2027-ccpc-salary-vs-dividends-lower-cpp-rate"
+                          ? isFr
+                            ? "SPCC 2027 • Taux RPC à 5,75 %"
+                            : "2027 CCPC Pay • 5.75% CPP Cut"
+                          : essay.slug === "2027-2029-immigration-plan-pr-transition-money-checklist"
+                          ? isFr
+                            ? "Plan IRCC 2027–2029 • Nouveaux arrivants"
+                            : "2027–2029 PR Plan • Newcomers"
+                          : essay.slug === "warren-buffett-legacy-timeless-investing-lessons"
                           ? isFr
                             ? "Décembre 2026 • Héritage & Principes"
                             : "Dec 2026 Briefing • Wealth Principles"

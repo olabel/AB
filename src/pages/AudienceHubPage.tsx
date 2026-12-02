@@ -76,6 +76,8 @@ const AUDIENCES: Record<string, AudienceConfig> = {
     icon: Stethoscope,
     curatedSlugs: [
       "internationally-trained-doctors-nurses-first-year",
+      "2027-2029-immigration-plan-pr-transition-money-checklist",
+      "2027-ccpc-salary-vs-dividends-lower-cpp-rate",
       "new-to-canada-money-basics",
       "income-depends-on-you",
       "term-vs-permanent-life-insurance",
@@ -117,8 +119,10 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "Optimisez la fiscalité de votre société, gérez le seuil de 50 000 $ de revenus passifs de la DPE et structurez le CDC.",
     icon: Briefcase,
     curatedSlugs: [
+      "2027-ccpc-salary-vs-dividends-lower-cpp-rate",
       "new-brunswick-ccpc-corporate-tax-small-business-strategy",
       "canadian-ccpc-passive-income-grind-sbd-tax-trap",
+      "canada-new-laws-december-2026-january-2027-guide",
       "tfsa-vs-rrsp",
       "term-vs-permanent-life-insurance",
       "savings-or-debt-first",
@@ -159,6 +163,8 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "Planification familiale au Canada : subventions REEE et REEI, assurance temporaire, renouvellement hypothécaire et transfert successoral.",
     icon: Users,
     curatedSlugs: [
+      "canada-new-laws-december-2026-january-2027-guide",
+      "bank-of-canada-rate-decision-mortgage-renewal-playbook",
       "rdsp-canada-disability-savings-grants-bonds-guide",
       "dieppe-moncton-first-time-homebuyer-fhsa-nb-rebates",
       "halal-tfsa-rrsp-fhsa-investing-canada",
@@ -202,6 +208,7 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "Bâtissez votre crédit canadien, structurez vos réserves de liquidité et ouvrez vos comptes CELI, REER et CELIAPP dès la première année.",
     icon: Compass,
     curatedSlugs: [
+      "2027-2029-immigration-plan-pr-transition-money-checklist",
       "atlantic-canada-newcomer-aip-money-guide",
       "new-to-canada-money-basics",
       "internationally-trained-doctors-nurses-first-year",

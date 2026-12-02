@@ -35,13 +35,13 @@ export const WhatChangedPage: React.FC = () => {
       <SEO
         title={
           isFr
-            ? "Règles financières 2026 au Canada | Ahmed Bello"
-            : "2026 Money Rules & CRA Updates | Ahmed Bello"
+            ? "Lois & règles financières Canada 2026 | Ahmed Bello"
+            : "Canada New Laws & 2027 Money Rules | Ahmed Bello"
         }
         description={
           isFr
-            ? "Mises à jour déc. 2026 : échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes fiscales T+1, BdC 9 déc., Budget 2026 & CELI 2027."
-            : "Dec 2026 money rules: Dec 31 FHSA/TFSA/RESP & RRSP deadlines, Dec 30 T+1 tax-loss cutoff, Dec 9 BoC watch, Budget 2026 & 2027 $7,500 TFSA."
+            ? "Mises à jour déc. 2026 : projet C-43, baisse RPC à 5,75 %, CELI 7 500 $, échéances 31 déc., système bancaire ouvert, IRCC 2027-2029 et frais CRTC."
+            : "Dec 2026 Canadian law updates: Bill C-43, Jan 1 CPP cut to 5.75%, $7,500 TFSA, Dec 31 cutoffs, Open Banking, IRCC 2027–2029 plan & CRTC fee ban."
         }
         canonicalUrl={isFr ? "/fr/what-changed" : "/what-changed"}
       />

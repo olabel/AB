@@ -29,6 +29,82 @@ export interface RuleChangeItem {
 
 export const RULE_CHANGES: RuleChangeItem[] = [
   {
+    id: "dec-2026-new-laws-bill-c43-payroll-open-banking",
+    month: "December",
+    year: 2026,
+    category: "tax",
+    categoryLabelEn: "New Canadian Laws & Jan 1, 2027 Rules",
+    categoryLabelFr: "Nouvelles lois canadiennes & Règles au 1er janv. 2027",
+    titleEn: "New Laws (Late Dec 2026 – Jan 1, 2027): Bill C-43, CPP Cut to 5.75%, EI $70,800, Open Banking & CRTC Fee Ban",
+    titleFr: "Nouvelles lois (fin déc. 2026 – 1er janv. 2027) : projet C-43, RPC à 5,75 %, AE 70 800 $, système bancaire ouvert & CRTC",
+    summaryEn:
+      "Several late-2026 federal and provincial updates shift cash flow heading into January 1, 2027: (1) Bill C-43 (Budget 2026 Implementation Act, No. 1, tabled Nov 26, 2026) advances Budget 2026 measures into Parliament, adding CRA mortgage income verification, expanded farm/fishing intergenerational rollovers, and an early-2027 one-time top-up of up to 50% on the Canada Groceries & Essentials Benefit; (2) Effective Jan 1, 2027, the base CPP rate drops from 5.95% to 5.75% ($4,209 max at $76,700 YMPE; CPP2 remains 4.00% up to $87,400) while EI maximum insurable earnings rise from $68,900 to $70,800 (1.64% outside Quebec; $1,161.12 max); (3) Consumer-Driven Banking (with FDX technical standards & OBSI complaints oversight) and CRA's March 2027 pre-filled online tax return rollout (~1M filers) advance; (4) CRTC bans extra cellphone setup, handling ($40 Bell/Rogers), and SIM/eSIM ($15 TELUS) fees by Dec 27, 2026; and (5) Ontario Regulation 343/26 postpones Ontario's 10-day new-freehold home cooling-off period from Jan 1, 2027 to Jan 1, 2028.",
+    summaryFr:
+      "Plusieurs lois et règles de fin 2026 modifient votre budget au 1er janvier 2027 : (1) le projet de loi C-43 (déposé le 26 nov. 2026) met en œuvre le Budget 2026, incluant la vérification hypothécaire via l'ARC, des transferts agricoles/pêche élargis et un supplément ponctuel jusqu'à 50 % à la Prestation pour l'épicerie début 2027 ; (2) au 1er janv. 2027, le taux de base du RPC baisse de 5,95 % à 5,75 % (max. 4 209 $ jusqu'à 76 700 $ MGA ; RPC2 à 4,00 % jusqu'à 87 400 $) tandis que le maximum assurable d'AE monte à 70 800 $ (1,64 % hors Québec ; max. 1 161,12 $) ; (3) le système bancaire ouvert (normes FDX & OSBI) et le lancement en mars 2027 des déclarations préremplies de l'ARC (~1 M de particuliers) progressent ; (4) le CRTC interdit dès le 27 déc. 2026 les frais de configuration/carte SIM chez Bell, Rogers et TELUS ; et (5) le règlement de l'Ontario 343/26 reporte au 1er janv. 2028 le délai de réflexion de 10 jours sur les maisons neuves en propriété franche.",
+    ahmedAnalysisEn:
+      "My Take: Three practical takeaways cut through the noise. First, the January 1 base CPP rate dip from 5.95% to 5.75% gives salaried earners a small cash-flow cushion—while incorporated owners still weigh that double-sided $8,418 CPP cost against building $35,390 in 2027 RRSP room. Second, do not assume Ontario's 10-day new-freehold cooling-off period takes effect this January—it moved to 2028. Third, watch Bill C-43 closely: proposed rules still require Royal Assent before filing.",
+    ahmedAnalysisFr:
+      "Mon analyse : Trois points pratiques ressortent : la baisse du taux de base du RPC à 5,75 % allège légèrement la paie au 1er janvier (bien que les propriétaires incorporés paient encore jusqu'à 8 418 $ des deux côtés pour bâtir leurs droits REER), le délai de réflexion de 10 jours en Ontario est reporté à 2028, et les mesures du projet de loi C-43 demeurent conditionnelles à la sanction royale.",
+    actionItemsEn: [
+      "Adjust 2027 household and CCPC payroll projections for the 5.75% CPP base rate ($76,700 YMPE) and $70,800 EI cap.",
+      "Review wireless bills or new phone switches after December 27, 2026 to verify prohibited $15–$40 setup/eSIM charges are waived.",
+      "Ontario freehold buyers: confirm contract review terms with a real estate lawyer before signing, since mandatory cooling-off is deferred to 2028.",
+    ],
+    actionItemsFr: [
+      "Mettez à jour vos budgets et prévisions de paie SPCC 2027 avec le taux RPC de 5,75 % (MGA 76 700 $) et le plafond AE de 70 800 $.",
+      "Vérifiez vos changements ou forfaits sans fil après le 27 décembre 2026 pour éviter tout frais de configuration ou d'eSIM proscrit.",
+      "Acheteurs en Ontario d'une maison neuve en propriété franche : faites relire votre offre par un avocat, le délai de 10 jours étant reporté à 2028.",
+    ],
+    relatedLink: {
+      toEn: "/insights/canada-new-laws-december-2026-january-2027-guide",
+      toFr: "/fr/insights/canada-new-laws-december-2026-january-2027-guide",
+      labelEn: "Read Complete Dec 2026 – Jan 2027 New Laws Briefing",
+      labelFr: "Lire le résumé complet des nouvelles lois déc. 2026 – janv. 2027",
+    },
+    officialSource: {
+      label: "Department of Finance & CRA — Budget 2026 / Bill C-43 & 2027 Payroll",
+      url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html",
+    },
+  },
+  {
+    id: "dec-2026-holiday-benefits-immigration-levels",
+    month: "December",
+    year: 2026,
+    category: "tax",
+    categoryLabelEn: "Dec 2026 Payments & 2027–2029 Immigration Plan",
+    categoryLabelFr: "Paiements déc. 2026 & Plan d'immigration 2027–2029",
+    titleEn: "December 2026 Holiday CRA Payment Dates & IRCC 2027–2029 Immigration Plan (380,000 PRs/Yr)",
+    titleFr: "Calendrier des prestations de décembre 2026 & Plan d'immigration 2027–2029 (380 000 RP/an)",
+    summaryEn:
+      "Adjusted for winter holidays, December 2026 federal benefit deposit dates are: Ontario Trillium Benefit (Dec 10), Canada Child Benefit (shifted early to Dec 11), Canada Disability Benefit (Dec 17), CPP & OAS/GIS (Dec 22), and Newfoundland & Labrador Disability Benefit (Dec 24). Separately, IRCC's 2027–2029 Immigration Levels Plan holds permanent resident admissions at 380,000/year (64%+ economic) while trimming temporary arrivals toward ~370,000 and prioritizing time-limited PR transition pathways for in-Canada workers.",
+    summaryFr:
+      "En raison des Fêtes, les versements fédéraux de décembre 2026 arrivent aux dates suivantes : Prestation Trillium de l'Ontario (10 déc.), Allocation canadienne pour enfants (avancée au 11 déc.), Prestation canadienne pour les personnes handicapées (17 déc.), RPC et SV/SRG (22 déc.) et prestation d'invalidité de Terre-Neuve-et-Labrador (24 déc.). Parallèlement, le Plan d'immigration 2027-2029 fixe 380 000 résidents permanents par an (64 %+ économiques), réduit les entrées temporaires (~370 000) et facilite la transition vers la RP pour les travailleurs déjà au Canada.",
+    ahmedAnalysisEn:
+      "My Take: In-Canada work-permit holders transitioning to PR under 2027 pathways frequently confuse their PR approval date with their CRA tax residency start date. TFSA room and Form T1135 foreign-asset exemptions follow tax residency—not PR status—so pin down your arrival tax date early to avoid costly 1%/month penalties.",
+    ahmedAnalysisFr:
+      "Mon analyse : Les travailleurs au Canada qui passent à la résidence permanente en 2027 confondent souvent la date d'approbation de RP avec le début de la résidence fiscale auprès de l'ARC. Vos droits CELI et l'exonération T1135 de première année suivent la résidence fiscale, pas la carte RP.",
+    actionItemsEn: [
+      "Note early December deposits (CCB Dec 11; CDB Dec 17; CPP/OAS Dec 22) when budgeting January rent, mortgage, and holiday cash flow.",
+      "Workers transitioning from temporary status to PR: verify the exact calendar year CRA tax residency started before tallying TFSA room.",
+      "File your T1 return every spring even with modest income so CCB, CDB, and Groceries & Essentials Benefit deposits stay uninterrupted.",
+    ],
+    actionItemsFr: [
+      "Tenez compte des versements devancés (ACE 11 déc., PCPH 17 déc., RPC/SV 22 déc.) dans votre budget des Fêtes et de janvier.",
+      "Travailleurs passant d'un permis temporaire à la RP : confirmez la date exacte de début de résidence fiscale avant de calculer vos droits CELI.",
+      "Produisez votre déclaration T1 chaque printemps même avec un revenu modeste pour maintenir sans interruption vos allocations.",
+    ],
+    relatedLink: {
+      toEn: "/insights/2027-2029-immigration-plan-pr-transition-money-checklist",
+      toFr: "/fr/insights/2027-2029-immigration-plan-pr-transition-money-checklist",
+      labelEn: "Read 2027–2029 Immigration & Newcomer Money Checklist",
+      labelFr: "Lire la liste financière pour le Plan d'immigration 2027–2029",
+    },
+    officialSource: {
+      label: "IRCC & CRA — 2027–2029 Levels Plan & Benefit Dates",
+      url: "https://www.canada.ca/en/services/benefits/calendar.html",
+    },
+  },
+  {
     id: "dec-2026-year-end-deadlines-t1-settlement",
     month: "December",
     year: 2026,
@@ -109,33 +185,33 @@ export const RULE_CHANGES: RuleChangeItem[] = [
     month: "November",
     year: 2026,
     category: "tax",
-    categoryLabelEn: "Registered Shelters & CPP Indexation",
-    categoryLabelFr: "Régimes enregistrés & Plafonds RRQ/RPC",
-    titleEn: "CRA Confirms 2027 Limits: TFSA Rises to $7,500, RRSP to $35,390, YMPE $76,700 & YAMPE $87,400",
-    titleFr: "Plafonds 2027 confirmés par l'ARC : CELI à 7 500 $, REER à 35 390 $, MGA 76 700 $ & MGAP 87 400 $",
+    categoryLabelEn: "Registered Shelters, CPP & EI Indexation",
+    categoryLabelFr: "Régimes enregistrés, RPC & Plafonds AE",
+    titleEn: "CRA Confirms 2027 Limits: $7,500 TFSA, $35,390 RRSP, 5.75% CPP ($76,700 YMPE) & $70,800 EI",
+    titleFr: "Plafonds 2027 confirmés par l'ARC : CELI 7 500 $, REER 35 390 $, RPC 5,75 % (76 700 $) & AE 70 800 $",
     summaryEn:
-      "Driven by CRA's 2.6% inflation indexation factor for 2027, the Tax-Free Savings Account (TFSA) annual limit rises to $7,500 on January 1, 2027 (up from $7,000 for 2024–2026), bringing cumulative lifetime TFSA room since 2009 to $116,500 ($109,000 through 2026). Separately, the 2027 RRSP dollar limit rises to $35,390 (up from $33,810 in 2026, requiring $196,611 of 2026 earned income), the 2027 Money Purchase limit climbs to $36,390, CPP YMPE climbs to $76,700 (2026: $74,600), and CPP2 YAMPE climbs to $87,400 (2026: $85,000).",
+      "Driven by CRA's 2.6% inflation indexation factor for 2027, the TFSA annual limit rises to $7,500 on January 1, 2027 (up from $7,000 for 2024–2026; cumulative lifetime room $116,500 since 2009), and the 2027 RRSP dollar cap climbs to $35,390 (from $33,810 in 2026, requiring $196,611 of 2026 earned income). On payroll deductions, the base employee and employer CPP rate drops from 5.95% to 5.75% up to $76,700 YMPE ($4,209 max each), CPP2 continues at 4.00% up to $87,400 YAMPE, and EI maximum insurable earnings rise from $68,900 to $70,800 (1.64% outside Quebec).",
     summaryFr:
-      "Porté par le facteur d'indexation de 2,6 % de l'ARC pour 2027, le plafond annuel du CELI passe à 7 500 $ le 1er janvier 2027 (contre 7 000 $ de 2024 à 2026), portant les droits cumulatifs depuis 2009 à 116 500 $ (109 000 $ jusqu'en 2026). Parallèlement, le plafond REER 2027 grimpe à 35 390 $ (contre 33 810 $ en 2026, exigeant 196 611 $ de revenu gagné en 2026), le plafond CD 2027 atteint 36 390 $, le MGA du RPC monte à 76 700 $ (2026 : 74 600 $) et le MGAP (RPC2) à 87 400 $ (2026 : 85 000 $).",
+      "Porté par le facteur d'indexation de 2,6 % de l'ARC pour 2027, le plafond annuel du CELI passe à 7 500 $ le 1er janvier 2027 (droits cumulatifs depuis 2009 : 116 500 $), et le plafond REER 2027 grimpe à 35 390 $ (exigeant 196 611 $ de revenu gagné en 2026). Côté retenues salariales, le taux de base du RPC diminue de 5,95 % à 5,75 % jusqu'à 76 700 $ MGA (max. 4 209 $ chacun), le RPC2 reste à 4,00 % jusqu'à 87 400 $ MGAP et le maximum assurable d'AE passe à 70 800 $ (1,64 % hors Québec).",
     ahmedAnalysisEn:
-      "My Take: Having 2027's $7,500 TFSA boost confirmed gives households an extra $500 per adult of tax-free shelter on January 1 alongside 2027's higher $35,390 RRSP cap. Remember the timing rule before year-end: if you plan to draw TFSA cash soon for a home closing or lump-sum expense, completing the withdrawal by December 31 restores that room on January 1 alongside your new $7,500 allocation.",
+      "My Take: Having 2027's $7,500 TFSA boost confirmed gives households an extra $500 per adult of tax-free shelter on January 1 alongside 2027's higher $35,390 RRSP cap and lower 5.75% base CPP rate. Remember before year-end: completing a planned TFSA withdrawal by December 31 restores that room on January 1 alongside your new $7,500 allocation.",
     ahmedAnalysisFr:
-      "Mon analyse : La confirmation du passage du CELI à 7 500 $ en 2027 offre 500 $ supplémentaires d'abri fiscal par adulte dès le 1er janvier, en plus du plafond REER porté à 35 390 $. Rappel de fin d'année : tout retrait CELI effectué avant le 31 décembre régénère vos droits le 1er janvier en s'additionnant à la nouvelle tranche de 7 500 $.",
+      "Mon analyse : Le passage du CELI à 7 500 $, le plafond REER porté à 35 390 $ et la baisse du taux de base du RPC à 5,75 % améliorent la marge d'épargne dès le 1er janvier. Rappel de fin d'année : tout retrait CELI effectué avant le 31 décembre régénère vos droits le 1er janvier en s'additionnant à la nouvelle tranche de 7 500 $.",
     actionItemsEn: [
-      "Verify your exact 2026 RRSP deduction limit ($33,810 max) on your Notice of Assessment before the early-2027 deadline; budget for the $35,390 ceiling next tax year.",
-      "Schedule any planned near-term TFSA withdrawals before December 31 so withdrawn room re-opens on January 1 along with the new $7,500 2027 annual room.",
-      "Factor 2027 YMPE ($76,700) and YAMPE ($87,400) payroll deductions into household cash-flow and owner-manager T4/dividend compensation planning.",
+      "Verify your exact 2026 RRSP deduction limit ($33,810 max) on your Notice of Assessment before early 2027; budget for $35,390 next tax year.",
+      "Schedule any planned near-term TFSA withdrawals before December 31 so withdrawn room re-opens on January 1 along with the new $7,500 2027 room.",
+      "Factor 2027's lower 5.75% CPP rate ($76,700 YMPE), $87,400 YAMPE, and $70,800 EI cap into household paycheques and CCPC salary vs. dividend plans.",
     ],
     actionItemsFr: [
-      "Vérifiez votre plafond REER exact de 2026 (max. 33 810 $) sur votre avis de cotisation dans Mon dossier ARC ; prévoyez 35 390 $ pour l'an prochain.",
+      "Vérifiez votre plafond REER exact de 2026 (max. 33 810 $) sur votre avis de cotisation ; prévoyez 35 390 $ pour l'an prochain.",
       "Planifiez tout retrait CELI prévu à court terme avant le 31 décembre pour libérer vos droits au 1er janvier avec la nouvelle tranche de 7 500 $.",
-      "Intégrez les nouveaux plafonds MGA (76 700 $) et MGAP (87 400 $) dans la planification salariale T4/dividendes et les flux de trésorerie.",
+      "Intégrez le taux RPC de 5,75 % (MGA 76 700 $), le MGAP de 87 400 $ et le plafond AE de 70 800 $ dans la paie des ménages et des SPCC.",
     ],
     relatedLink: {
-      toEn: "/education/tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first",
-      toFr: "/fr/education/tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first",
-      labelEn: "Compare TFSA vs. RRSP vs. FHSA Priority",
-      labelFr: "Comparer l'ordre de priorité CELI / REER / CELIAPP",
+      toEn: "/insights/2027-ccpc-salary-vs-dividends-lower-cpp-rate",
+      toFr: "/fr/insights/2027-ccpc-salary-vs-dividends-lower-cpp-rate",
+      labelEn: "See 2027 Salary vs. Dividends & 5.75% CPP Impact",
+      labelFr: "Voir l'impact 2027 salaire vs dividendes (RPC à 5,75 %)",
     },
     officialSource: {
       label: "Canada Revenue Agency - MP, DB, RRSP, DPSP, ALDA, TFSA & YMPE/YAMPE Limits",
@@ -149,12 +225,12 @@ export const RULE_CHANGES: RuleChangeItem[] = [
     category: "tax",
     categoryLabelEn: "2026 Home Buyers, Benefits & RDSP",
     categoryLabelFr: "Achat, Prestations & REEI 2026",
-    titleEn: "2026 Statutory Benefits: Up to $50k New-Home GST Rebate, +25% Groceries Benefit & RDSP Deadlines",
-    titleFr: "Mesures 2026 en vigueur : rabais TPS jusqu'à 50 000 $, +25 % Épicerie & échéance REEI",
+    titleEn: "2026–2027 Benefits: $50k New-Home GST Rebate, +25% Groceries Base (+50% Top-Up Proposed) & RDSP",
+    titleFr: "Prestations 2026–2027 : rabais TPS 50 000 $, +25 % Épicerie (supplément 50 % proposé) & REEI",
     summaryEn:
-      "Several major federal household provisions took effect in 2026: the First-Time Home Buyers' GST Rebate (enacted March 2026, refunding up to $50,000 of federal GST on eligible newly built homes up to $1 million, phasing out to $1.5 million), the Canada Groceries and Essentials Benefit (+25% boost replacing the former GST/HST credit structure for eligible modest-income households), and a one-time $150 Disability Tax Credit certification supplement introduced in September 2026 for Canada Disability Benefit qualifiers alongside the temporary RDSP Qualifying Family Member extension expiring December 31, 2026 unless renewed.",
+      "Key federal household provisions active in 2026 include the First-Time Home Buyers' GST Rebate (enacted March 2026, refunding up to $50,000 of federal GST on eligible newly built homes up to $1 million, phasing out to $1.5 million), the Canada Groceries and Essentials Benefit (+25% permanent base increase from July 2026 through 2031 replacing the former GST/HST credit, alongside a proposed early-2027 one-time top-up of up to 50%), and the one-time $150 Disability Tax Credit certification supplement alongside the temporary RDSP Qualifying Family Member window expiring December 31, 2026 unless renewed.",
     summaryFr:
-      "Plusieurs mesures fédérales clés sont entrées en vigueur en 2026 : le remboursement de la TPS pour les acheteurs d'une première habitation (adopté en mars 2026, jusqu'à 50 000 $ sur les logements neufs jusqu'à 1 M$, avec retrait progressif jusqu'à 1,5 M$), la Prestation canadienne pour l'épicerie et les besoins essentiels (bonification de +25 % remplaçant l'ancien crédit TPS/TVH) ainsi que le supplément ponctuel de 150 $ pour certificat médical du CIPH lancé en septembre 2026 parallèlement à la règle temporaire du membre de la famille admissible pour le REEI prenant fin le 31 décembre 2026.",
+      "Parmi les mesures fédérales phares de 2026 : le remboursement de la TPS pour les acheteurs d'une première habitation (adopté en mars 2026, jusqu'à 50 000 $ sur les logements neufs jusqu'à 1 M$, avec retrait progressif jusqu'à 1,5 M$), la Prestation canadienne pour l'épicerie et les besoins essentiels (hausse permanente de base de +25 % depuis juillet 2026 jusqu'en 2031 remplaçant l'ancien crédit TPS/TVH, accompagnée d'un supplément ponctuel proposé jusqu'à 50 % début 2027) et le supplément de 150 $ pour certificat CIPH ainsi que la règle temporaire du membre de la famille admissible pour le REEI prenant fin le 31 décembre 2026.",
     ahmedAnalysisEn:
       "My Take: Families routinely overlook both the age-19 RDSP income reset ($3,500/yr Grant + $1,000/yr Bond unlocked when a DTC-approved teen files T1 returns at ages 17 and 18) and the First-Time Home Buyers' GST Rebate rules when choosing between a resale home and a new construction closing. Meanwhile, the OAS recovery tax (clawback) threshold sits at $95,323 for 2026 net world income.",
     ahmedAnalysisFr:

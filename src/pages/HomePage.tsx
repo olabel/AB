@@ -448,15 +448,15 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Échéances du 31 décembre" : "Year-End Deadlines • Dec 31"}
+                {isFr ? "Nouvelles lois • Déc. 2026 – Janv. 2027" : "New Canadian Laws • Dec 2026 – Jan 1"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "CELIAPP, CELI, REER 71 ans & T+1" : "FHSA, TFSA, Age-71 RRSP & T+1"}
+                {isFr ? "Projet C-43, RPC à 5,75 % & CRTC" : "Bill C-43, 5.75% CPP Cut & CRTC Ban"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Ventes à perte d'ici le 30 déc. (T+1), ouverture CELIAPP avant le 31 déc., retraits CELI avant le 1er janv. (7 500 $) et conversion REER à 71 ans."
-                  : "Last day for 2026 T+1 tax-loss selling is Dec 30; open FHSAs, complete TFSA withdrawals, fund age-15 RESPs & convert age-71 RRSPs by Dec 31."}
+                  ? "Le taux de base du RPC baisse à 5,75 % le 1er janv. (AE à 70 800 $), le CRTC interdit les frais eSIM dès le 27 déc. et l'Ontario reporte le délai de 10 jours à 2028."
+                  : "Base CPP drops to 5.75% on Jan 1 (EI rises to $70,800), CRTC ends extra wireless setup/eSIM fees Dec 27, and Bill C-43 advances CRA mortgage checks."}
               </p>
             </div>
 
@@ -469,40 +469,57 @@ export const HomePage: React.FC = () => {
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Après la hausse de 25 pb du 28 oct., la dernière décision 2026 aura lieu le 9 déc. Vérifiez votre prêt variable et vos soumissions fixes."
-                  : "Following Oct 28's 25 bps hike, the final 2026 decision lands Dec 9. Stress-test variable cash flow and compare written fixed renewal quotes."}
+                  ? "Après la hausse de 25 pb du 28 oct., la dernière décision 2026 aura lieu le 9 déc. Vérifiez votre prêt variable et vos offres de renouvellement 120 jours à l'avance."
+                  : "Following Oct 28's 25 bps hike, the final 2026 rate decision lands Dec 9. Stress-test variable cash flow and compare written fixed quotes 120 days early."}
               </p>
             </div>
 
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Budget 2026 & Plafonds 2027" : "Budget 2026 & CRA 2027 Limits"}
+                {isFr ? "Échéances 31 déc. & Plafonds 2027" : "Dec 31 Cutoffs & Confirmed 2027 Limits"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "CELI 7 500 $, REER 35 390 $ & T1135" : "2027 TFSA $7,500, RRSP $35,390 & T1135"}
+                {isFr ? "CELI 7 500 $, REER 35 390 $ & T+1 (30 déc.)" : "$7,500 TFSA, $35,390 RRSP & Dec 30 T+1"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Plafonds 2027 confirmés (MGA RPC 76 700 $), propositions T1135 à 200 000 $ & REER à vie (consultation au 8 janv.) et taux prescrit à 3 %."
-                  : "Confirmed 2027 limits (CPP YMPE $76,700), proposed $200k T1135 & RRSP-for-life study (to Jan 8), Q4 3% CRA rate & 50% gains inclusion."}
+                  ? "Pertes fiscales T+1 d'ici le 30 déc., ouverture CELIAPP, retraits CELI, REEE et conversion REER à 71 ans d'ici le 31 déc., plus les versements d'allocations de décembre."
+                  : "Execute T+1 tax-loss sales by Dec 30, open FHSAs, finish TFSA withdrawals & age-71 RRSP conversions by Dec 31, and note Dec 11 CCB / Dec 22 CPP-OAS dates."}
               </p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#2e4a3b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#2e4a3b] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <p className="small text-[#ece6da]/90">
               <span className="text-[#d6c298] font-medium">
-                {isFr ? "Note d'actualité • 2 déc. 2026 :" : "Timely Essay • Dec 2, 2026:"}
+                {isFr ? "Dossiers d'actualité • Déc. 2026 :" : "Timely Briefings • Dec 2026:"}
               </span>{" "}
-              {isFr
-                ? "Warren Buffett (1930–2026) — 4 leçons durables sur le temps, la liquidité, la simplicité et la relève."
-                : "Warren Buffett (1930–2026) — 4 structural lessons on compounding, liquidity, indexing & succession."}
+              <Link
+                to={`${prefix}/insights/canada-new-laws-december-2026-january-2027-guide`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Nouvelles lois déc. 2026–janv. 2027" : "New Laws (Dec 2026 – Jan 2027)"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "BdC 9 déc. & Hypothèques" : "BoC Dec 9 & Renewals"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Warren Buffett (1930–2026)" : "Warren Buffett (1930–2026)"}
+              </Link>
             </p>
             <Link
-              to={`${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons`}
+              to={`${prefix}/insights`}
               className="arrow-link text-xs shrink-0"
             >
-              <span>{isFr ? "Lire l'essai →" : "Read the essay →"}</span>
+              <span>{isFr ? "Tous les essais →" : "All strategic briefings →"}</span>
             </Link>
           </div>
         </div>

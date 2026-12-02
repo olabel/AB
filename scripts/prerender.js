@@ -239,6 +239,10 @@ function renderCoreBody(r, isFr) {
                 `<li><a href="${prefix}${a.url}">${escapeHtml(isFr ? ARTICLE_FR_SEO[a.slug]?.title || a.title : a.title)}</a></li>`
             )
             .join("\n          ")}
+          <li><a href="${prefix}/insights/canada-new-laws-december-2026-january-2027-guide">${isFr ? "Nouvelles lois au Canada (déc. 2026 – janv. 2027) : ce qui change pour votre budget" : "Canada's New Laws (Dec 2026 – Jan 2027): What Actually Changes for Your Wallet"}</a></li>
+          <li><a href="${prefix}/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook">${isFr ? "Taux directeur à 2,50 % (déc. 2026) : plan simple pour votre renouvellement hypothécaire" : "Bank of Canada at 2.50% (Dec 9 Watch): A Simple Mortgage Renewal Playbook"}</a></li>
+          <li><a href="${prefix}/insights/2027-ccpc-salary-vs-dividends-lower-cpp-rate">${isFr ? "Rémunération SPCC en 2027 : salaire vs dividendes avec un RPC réduit à 5,75 %" : "2027 CCPC Pay Strategy: How the 5.75% CPP Rate & $70,800 EI Cap Shift Salary vs. Dividends"}</a></li>
+          <li><a href="${prefix}/insights/2027-2029-immigration-plan-pr-transition-money-checklist">${isFr ? "Plan d'immigration 2027–2029 : guide financier pour travailleurs et nouveaux arrivants" : "Canada's 2027–2029 Immigration Plan: Financial Checklist for In-Canada Workers & Newcomers"}</a></li>
           <li><a href="${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons">${isFr ? "Warren Buffett (1930–2026) : quatre leçons durables que la plupart oublient" : "Warren Buffett (1930–2026): Four Structural Lessons Most Investors Missed"}</a></li>
           <li><a href="${prefix}/calculators/amt">${isFr ? "Calculateur d'Impôt Minimum de Remplacement (IMR)" : "Alternative Minimum Tax (AMT) Calculator Canada"}</a></li>
           <li><a href="${prefix}/costly-blindspots">${isFr ? "Pièges financiers coûteux au Canada" : "Costly Canadian Money Blindspots"}</a></li>

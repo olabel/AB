@@ -1,6 +1,7 @@
 import type { Article, Category, DecisionMapData, HowIHelpTopic, AboutData } from "./types.ts";
 import { atlanticAndNicheArticles } from "./atlanticAndNicheArticles.ts";
 import { rdspArticle } from "./rdspArticle.ts";
+import { december2026TrendingArticles } from "./december2026TrendingArticles.ts";
 
 export const categories: Category[] = [
   {
@@ -4578,7 +4579,12 @@ const rawArticles: Article[] = [
 }
 ];
 
-const allRawArticles: Article[] = [rdspArticle, ...rawArticles, ...atlanticAndNicheArticles];
+const allRawArticles: Article[] = [
+  rdspArticle,
+  ...december2026TrendingArticles,
+  ...rawArticles,
+  ...atlanticAndNicheArticles,
+];
 
 // Active public articles with verified publication and modification timestamps for search engines
 export const articles: Article[] = allRawArticles
