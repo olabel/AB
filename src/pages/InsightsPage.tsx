@@ -38,7 +38,14 @@ export const InsightsPage: React.FC = () => {
     (a) => a.slug === "canadian-mortgage-renewal-shock-liquidity-trap"
   );
 
-  const allEssays = articles.filter((a) => a.kind === "insight");
+  const allEssays = useMemo(() => {
+    const raw = articles.filter((a) => a.kind === "insight");
+    return [...raw].sort((a, b) => {
+      if (a.slug === "warren-buffett-legacy-timeless-investing-lessons") return -1;
+      if (b.slug === "warren-buffett-legacy-timeless-investing-lessons") return 1;
+      return 0;
+    });
+  }, []);
 
   const filteredEssays = allEssays.filter((essay) => {
     if (selectedTheme === "all") return true;
@@ -60,6 +67,7 @@ export const InsightsPage: React.FC = () => {
     }
     if (selectedTheme === "decision-frameworks") {
       return (
+        essay.slug.includes("warren-buffett") ||
         essay.slug.includes("questions-before") ||
         essay.slug.includes("savings-or-debt") ||
         essay.slug.includes("cpp-timing") ||
@@ -354,7 +362,11 @@ export const InsightsPage: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[#625d52]">
                       <span className="font-semibold text-[#2e4a3b] uppercase tracking-wider text-[0.7rem]">
-                        {essay.category === "debt-credit" || essay.category === "debt-and-cashflow"
+                        {essay.slug === "warren-buffett-legacy-timeless-investing-lessons"
+                          ? isFr
+                            ? "Décembre 2026 • Héritage & Principes"
+                            : "Dec 2026 Briefing • Wealth Principles"
+                          : essay.category === "debt-credit" || essay.category === "debt-and-cashflow"
                           ? isFr
                             ? "Trésorerie des ménages"
                             : "Household Treasury"

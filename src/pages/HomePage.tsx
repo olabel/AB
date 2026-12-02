@@ -488,6 +488,23 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <div className="pt-4 border-t border-[#2e4a3b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="small text-[#ece6da]/90">
+              <span className="text-[#d6c298] font-medium">
+                {isFr ? "Note d'actualité • 2 déc. 2026 :" : "Timely Essay • Dec 2, 2026:"}
+              </span>{" "}
+              {isFr
+                ? "Warren Buffett (1930–2026) — 4 leçons durables sur le temps, la liquidité, la simplicité et la relève."
+                : "Warren Buffett (1930–2026) — 4 structural lessons on compounding, liquidity, indexing & succession."}
+            </p>
+            <Link
+              to={`${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons`}
+              className="arrow-link text-xs shrink-0"
+            >
+              <span>{isFr ? "Lire l'essai →" : "Read the essay →"}</span>
+            </Link>
+          </div>
         </div>
       </section>
 

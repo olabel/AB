@@ -20,7 +20,7 @@ const CORE_ROUTE_LASTMOD = {
   "/how-i-help": "2026-11-05",
   "/education": "2026-11-24",
   "/costly-blindspots": "2026-12-02",
-  "/insights": "2026-11-05",
+  "/insights": "2026-12-02",
   "/for/healthcare": "2026-11-05",
   "/for/business-owners": "2026-11-24",
   "/for/families": "2026-11-20",

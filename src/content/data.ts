@@ -661,7 +661,8 @@ const rawArticles: Article[] = [
     "related": [
       "savings-or-debt-first",
       "tfsa-vs-rrsp",
-      "questions-before-any-financial-product"
+      "questions-before-any-financial-product",
+      "warren-buffett-legacy-timeless-investing-lessons"
     ],
     "contactTopic": "investing",
     "invitationAbout": "investing",
@@ -1469,7 +1470,8 @@ const rawArticles: Article[] = [
     "related": [
       "tfsa-vs-rrsp",
       "consumer-proposals-explained",
-      "investment-risk-vs-goal-risk"
+      "investment-risk-vs-goal-risk",
+      "warren-buffett-legacy-timeless-investing-lessons"
     ],
     "contactTopic": "education",
     "invitationAbout": "paying down debt versus saving",
@@ -1543,13 +1545,167 @@ const rawArticles: Article[] = [
     "related": [
       "income-depends-on-you",
       "investment-risk-vs-goal-risk",
-      "savings-or-debt-first"
+      "savings-or-debt-first",
+      "warren-buffett-legacy-timeless-investing-lessons"
     ],
     "contactTopic": "education",
     "invitationAbout": "how to evaluate financial advice",
     "url": "/insights/questions-before-any-financial-product",
     "readingMinutes": 2
-  }  ,
+  },
+  {
+    "slug": "warren-buffett-legacy-timeless-investing-lessons",
+    "kind": "insight",
+    "title": "Warren Buffett (1930–2026): Four Structural Lessons Most Investors Missed",
+    "seoTitle": "Warren Buffett (1930–2026): 4 Key Lessons",
+    "description": "After Warren Buffett passed away on Dec 1, 2026 at 96, four sharp lessons on compounding, liquidity, simple indexing, and succession for Canadians.",
+    "question": "Now that Warren Buffett has passed away at 96, what enduring financial habits actually explain his results—and apply to Canadian families today?",
+    "category": "investing",
+    "figuresAsOf": "December 2, 2026 (following Warren Buffett's passing on December 1, 2026 at age 96)",
+    "datePublished": "2026-12-02T09:00:00-05:00",
+    "dateModified": "2026-12-02T09:00:00-05:00",
+    "problem": "Most tributes celebrate Warren Buffett's famous stock picks while overlooking the structural habits that made his fortune possible: an 85-year compounding runway, offensive cash reserves, radical simplicity for his own family, and handing over leadership before a crisis forced it.",
+    "overview": [
+      "Warren Buffett passed away peacefully on December 1, 2026, at age 96, closing an investing career that spanned more than eight decades. Over those years, countless books analyzed how he valued insurance float or railroads. Yet for everyday savers and business owners in Canada, his edge was less about clever stock tips and more about four structural rules anyone can apply without reading balance sheets full-time.",
+      "Just 15 days before his passing, on November 16, 2026, Buffett issued his final Thanksgiving letter alongside a ~$5.5 billion Berkshire Hathaway stock donation to his family foundations. He left investors with a closing observation that fits just as well in a financial plan as in life: kindness 'compounds, and at a better rate than anything Charlie and I ever bought.'"
+    ],
+    "sections": [
+      {
+        "id": "time-not-timing",
+        "h2": "1. Over 90% of His Wealth Compounded After Age 65",
+        "paragraphs": [
+          "Buffett bought his first shares at age 11 and stayed invested through recessions, wars, inflation spikes, and crashes into his nineties. Roughly 90% of his lifetime net worth arrived after his 65th birthday—not because he suddenly discovered better math at 66, but because uninterrupted compounding turns modest annual edges into extraordinary totals only in the final decades.",
+          "For Canadians, the practical equivalent is protecting tax-sheltered time inside a TFSA, RRSP, or FHSA. Pulling money out during market dips or restarting your compounding clock every few years breaks the curve before the heavy lifting even begins."
+        ]
+      },
+      {
+        "id": "liquidity-as-an-offensive-moat",
+        "h2": "2. Cash Liquidity Is an Offensive Tool, Not Idle Capital",
+        "paragraphs": [
+          "Wall Street regularly criticized Berkshire Hathaway for holding massive reserves in short-term Treasury bills instead of staying 100% invested. Buffett treated liquidity as survival insurance and opportunity fuel: when panic hit markets, cash meant he could act calmly while leveraged investors became forced sellers.",
+          "At the household level, keeping an emergency buffer in cash or liquid TFSA holdings serves the exact same role. It keeps a job disruption, family medical expense, or higher mortgage renewal from forcing you to liquidate long-term investments at the bottom—or surrender RRSP room permanently."
+        ]
+      },
+      {
+        "id": "simplicity-for-family",
+        "h2": "3. Why the Greatest Stock Picker Chose Index Simplicity for His Own Estate",
+        "paragraphs": [
+          "In one of his clearest shareholder directives, Buffett instructed that the trust left for his wife invest 90% in a low-cost S&P 500 index fund and 10% in short-term government bonds. He understood that active stock selection without institutional discipline usually trails broad diversification once fees, taxes, and emotional trading errors are subtracted.",
+          "Everyday Canadians rarely lose wealth because they failed to spot the next breakout stock. Far more wealth leaks away through high annual fund fees, concentrated single-sector bets, and chasing whatever climbed 40% last year."
+        ]
+      },
+      {
+        "id": "succession-and-compounding-kindness",
+        "h2": "4. True Wealth Ends With Clean Succession—and Human Purpose",
+        "paragraphs": [
+          "Buffett refused to leave Berkshire Hathaway in limbo. Canadian-born executive Greg Abel officially became CEO in January 2026, Howard G. Buffett stepped into the role of Chairman in September 2026, and the transition held steady long before December 1. In his final letter weeks later, Buffett paired that governance discipline with his pledge to distribute his shares cleanly through his children's foundations.",
+          "For Canadian business owners and families, succession is an asset-protection step, not an afterthought. An updated will, clear corporate Capital Dividend Account (CDA) and estate liquidity planning, and naming capable executors ensure a lifetime of compounding supports the people and causes you care about without avoidable CRA tax shocks."
+        ]
+      }
+    ],
+    "checklist": {
+      "title": "Four Buffett Checks for Your Own Financial Plan",
+      "items": [
+        "Protect the timeline: Before changing investments, check whether your money actually stays untouched inside TFSA or RRSP shelters for 10+ years.",
+        "Price your fee drag: Compare what your funds charge every year against low-cost diversified alternatives serving the same goal.",
+        "Separate emergency liquidity from growth capital: Keep 3 to 6 months of essential household expenses liquid so market drops never force a sale.",
+        "Audit succession before you need it: Confirm updated wills, beneficiary designations, and corporate or mortgage liquidity for surviving family."
+      ]
+    },
+    "faqs": [
+      {
+        "question": "When did Warren Buffett pass away and how old was he?",
+        "answer": "Warren Buffett passed away peacefully on Tuesday, December 1, 2026, at the age of 96."
+      },
+      {
+        "question": "Who runs Berkshire Hathaway now after Warren Buffett?",
+        "answer": "Canadian-born executive Greg Abel succeeded Buffett as Chief Executive Officer of Berkshire Hathaway at the start of 2026, while Howard G. Buffett assumed the role of Chairman of the Board in September 2026 when Warren Buffett became Chairman Emeritus."
+      },
+      {
+        "question": "What was Warren Buffett's final Thanksgiving message in November 2026?",
+        "answer": "On November 16, 2026, alongside donating roughly $5.5 billion in Berkshire shares to four family foundations, Buffett wrote his final public letter emphasizing gratitude for mentors and noting that kindness 'compounds, and at a better rate than anything Charlie and I ever bought.'"
+      },
+      {
+        "question": "What is Warren Buffett's core investing advice for everyday families?",
+        "answer": "For most people who do not analyze businesses full-time, Buffett consistently advocated owning a broadly diversified, low-cost index fund over long horizons, keeping fees minimal, holding a cash reserve for stability, and ignoring short-term market headlines."
+      },
+      {
+        "question": "How did Warren Buffett actually build most of his wealth?",
+        "answer": "Although his long-term investment return rate was historic, over 90% of Buffett's total net worth compounded after age 65 simply because he started at age 11 and avoided catastrophic interruptions across eight decades."
+      },
+      {
+        "question": "Does this article recommend buying Berkshire Hathaway stock?",
+        "answer": "No. This essay is purely educational and examines the behavioural, liquidity, fee, and estate-planning principles from Buffett's life as they relate to Canadian registered accounts and household planning—not individual stock recommendations."
+      }
+    ],
+    "example": {
+      "title": "Buffett Principles Translated to Canadian Household Decisions",
+      "intro": "How four habits that defined Berkshire Hathaway map directly to everyday choices inside Canadian TFSAs, RRSPs, mortgages, and incorporated businesses.",
+      "table": {
+        "head": ["Buffett Principle", "Common Household Mistake", "Practical Canadian Application"],
+        "rows": [
+          ["85-Year Compounding Runway", "Cashing out TFSAs or stopping savings during volatile years", "Leave long-horizon equity growth undisturbed inside TFSA & RRSP shelters"],
+          ["Offensive Cash Reserves", "Putting every spare dollar into illiquid assets or prepayments", "Hold 3–6 months liquid buffer before locking cash into mortgage principal"],
+          ["90/10 Low-Cost Simplicity", "Overpaying 2%+ MER fees or chasing concentrated hot sectors", "Favor low-cost, broadly diversified portfolios aligned to real timelines"],
+          ["Prepared Succession", "Delaying wills, beneficiary updates, and CCPC estate liquidity", "Coordinate updated wills, executor instructions, and tax-free estate funding"]
+        ]
+      },
+      "notes": [
+        "Educational summary only; suitability, tax treatment, and asset mix depend on your horizon, income bracket, and risk capacity."
+      ]
+    },
+    "misunderstandings": [
+      {
+        "myth": "Buffett succeeded because he traded quickly and timed every market bottom.",
+        "reality": "He held core businesses for decades, openly admitted he could not predict short-term market moves, and stayed ready with cash reserves when valuations became attractive."
+      },
+      {
+        "myth": "You need huge capital or complex strategies for compounding to work.",
+        "reality": "High fees and emotional withdrawals—not modest starting balances—are what quietly destroy compounding for ordinary savers."
+      },
+      {
+        "myth": "Holding cash reserves means missing out on real wealth.",
+        "reality": "Cash reserves buy staying power. Without liquidity, one unexpected expense or renewal shock forces you to sell strong assets at the worst time."
+      }
+    ],
+    "tradeoffs": [
+      "Staying broadly diversified and patient requires enduring temporary 20% to 35% market drawdowns without abandoning your plan.",
+      "Holding safe liquid cash reduces short-term return potential in exchange for stability and optionality during household or market stress.",
+      "Simplifying around low-cost passive holdings trades away the excitement of stock picking for higher reliability over decades."
+    ],
+    "questions": [
+      "What fraction of my household portfolio is built to compound untouched for 15+ years versus needed in the next 3 years?",
+      "If my income paused or markets fell 25% next quarter, would my liquid buffer keep me from selling long-term investments?",
+      "Are my will, registered account beneficiaries, and family instructions clear enough to spare my loved ones administrative guesswork?"
+    ],
+    "sources": [
+      {
+        "label": "Berkshire Hathaway Official News Releases",
+        "url": "https://www.berkshirehathaway.com/news/news.html",
+        "note": "Official corporate announcements, succession updates, and Warren Buffett's November 16, 2026 final Thanksgiving letter."
+      },
+      {
+        "label": "Berkshire Hathaway Shareholder Letters Archive",
+        "url": "https://www.berkshirehathaway.com/letters/letters.html",
+        "note": "Primary annual letters detailing Buffett's estate trust guidance, compounding discipline, and liquidity principles."
+      },
+      {
+        "label": "Financial Consumer Agency of Canada (FCAC) — Investing Basics",
+        "url": "https://www.canada.ca/en/financial-consumer-agency/services/savings-investments/investing-basics.html",
+        "note": "Canadian consumer guidance on compounding, diversification, fee impact, and matching risk to time horizon."
+      }
+    ],
+    "related": [
+      "investment-risk-vs-goal-risk",
+      "savings-or-debt-first",
+      "questions-before-any-financial-product",
+      "tfsa-vs-rrsp"
+    ],
+    "contactTopic": "investing",
+    "invitationAbout": "long-term compounding, household liquidity, or estate succession planning in Canada",
+    "url": "/insights/warren-buffett-legacy-timeless-investing-lessons",
+    "readingMinutes": 4
+  },
   {
     "slug": "canadian-mortgage-renewal-shock-liquidity-trap",
     "kind": "insight",

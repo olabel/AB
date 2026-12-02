@@ -943,6 +943,12 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     description:
       "Comment le REEI canadien transforme 1 500 $ en 5 000 $, évite la reprise 3 pour 1 sur 10 ans et réinitialise le seuil à 19 ans.",
   },
+  "warren-buffett-legacy-timeless-investing-lessons": {
+    seoTitle: "Warren Buffett (1930–2026) : 4 leçons clés",
+    title: "Warren Buffett (1930–2026) : quatre leçons durables que la plupart oublient",
+    description:
+      "Après le décès de Warren Buffett le 1er déc. 2026, quatre leçons clés sur les intérêts composés, la liquidité, les indices et la relève au Canada.",
+  },
 };
 
 export const TRANSLATED_FR_ARTICLE_SLUGS = new Set<string>([]);

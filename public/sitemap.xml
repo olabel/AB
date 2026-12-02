@@ -48,7 +48,7 @@
   </url>
   <url>
     <loc>https://www.ahmedbello.com/insights</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://www.ahmedbello.com/insights"/>
@@ -237,7 +237,7 @@
   </url>
   <url>
     <loc>https://www.ahmedbello.com/fr/insights</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.81</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://www.ahmedbello.com/insights"/>
@@ -466,6 +466,14 @@
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://www.ahmedbello.com/insights/questions-before-any-financial-product"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ahmedbello.com/insights/questions-before-any-financial-product"/>
+  </url>
+  <url>
+    <loc>https://www.ahmedbello.com/insights/warren-buffett-legacy-timeless-investing-lessons</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://www.ahmedbello.com/insights/warren-buffett-legacy-timeless-investing-lessons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ahmedbello.com/insights/warren-buffett-legacy-timeless-investing-lessons"/>
   </url>
   <url>
     <loc>https://www.ahmedbello.com/insights/canadian-mortgage-renewal-shock-liquidity-trap</loc>

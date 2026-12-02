@@ -239,6 +239,7 @@ function renderCoreBody(r, isFr) {
                 `<li><a href="${prefix}${a.url}">${escapeHtml(isFr ? ARTICLE_FR_SEO[a.slug]?.title || a.title : a.title)}</a></li>`
             )
             .join("\n          ")}
+          <li><a href="${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons">${isFr ? "Warren Buffett (1930–2026) : quatre leçons durables que la plupart oublient" : "Warren Buffett (1930–2026): Four Structural Lessons Most Investors Missed"}</a></li>
           <li><a href="${prefix}/calculators/amt">${isFr ? "Calculateur d'Impôt Minimum de Remplacement (IMR)" : "Alternative Minimum Tax (AMT) Calculator Canada"}</a></li>
           <li><a href="${prefix}/costly-blindspots">${isFr ? "Pièges financiers coûteux au Canada" : "Costly Canadian Money Blindspots"}</a></li>
         </ul>
