@@ -270,6 +270,19 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     changefreq: "weekly",
   },
   {
+    path: "/ontario",
+    basePath: "/ontario",
+    lang: "en-CA",
+    title: "Ontario Wealth & Tax-Sheltered Investing | Ahmed Bello",
+    description:
+      "Ontario investing & tax planning: 53.53% surtax brackets, 1.5% Estate Administration Tax, 11.2% CCPC rate, LTT rebates, TFSA, RRSP & FHSA.",
+    heading: "Wealth & Tax-Sheltered Investing in Ontario",
+    summary:
+      "Ontario surtax brackets up to 53.53%, 1.5% Estate Administration Tax (probate), July 2026 11.2% CCPC rate vs. 50.17% passive tax, and LTT rebates.",
+    priority: "0.95",
+    changefreq: "weekly",
+  },
+  {
     path: "/about",
     basePath: "/about",
     lang: "en-CA",
@@ -578,6 +591,19 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     heading: "Planification financière à Dieppe, Moncton et au Canada atlantique",
     summary:
       "Impôt des sociétés en Atlantique, droit de transfert foncier au N.-B. (1,0 %), frais d'homologation et préparation financière PICA.",
+    priority: "0.90",
+    changefreq: "weekly",
+  },
+  {
+    path: "/fr/ontario",
+    basePath: "/ontario",
+    lang: "fr-CA",
+    title: "Investissement & Fiscalité Ontario | Ahmed Bello",
+    description:
+      "Stratégies pour l'Ontario : surtaxe (53,53 %), homologation (1,5 %), taux SPCC 11,2 %, rabais cession immobilière, CELI, REER et CELIAPP.",
+    heading: "Planification patrimoniale et placements fiscalement efficients en Ontario",
+    summary:
+      "Surtaxes de l'Ontario jusqu'à 53,53 %, impôt successoral de 1,5 %, taux SPCC de 11,2 % contre 50,17 % passif et rabais immobiliers à Toronto.",
     priority: "0.90",
     changefreq: "weekly",
   },
@@ -972,6 +998,24 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     title: "Plan d'immigration 2027–2029 : guide financier pour travailleurs et nouveaux arrivants",
     description:
       "Liste financière pour le plan d'immigration 2027–2029 (380 000 RP/an, travailleurs au Canada) : résidence fiscale, CELI/REER, crédit et T1135.",
+  },
+  "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield": {
+    seoTitle: "Placements après impôt : CELI vs CPG",
+    title: "Placements après impôt au Canada : pourquoi les CPG imposables perdent la moitié du rendement",
+    description:
+      "Pourquoi l'impôt réduit de moitié le rendement des CPG en Ontario et en Nouvelle-Écosse, et comment CELI, REER et CELIAPP protègent vos gains.",
+  },
+  "probate-free-investing-named-beneficiaries-canada": {
+    seoTitle: "Investir sans homologation : bénéficiaires",
+    title: "Investir sans homologation : réduire les frais et délais grâce aux bénéficiaires",
+    description:
+      "Comment l'impôt successoral de 1,5 % en Ontario et ~1,695 % en Nouvelle-Écosse affecte vos comptes, et le rôle des bénéficiaires désignés.",
+  },
+  "corporate-surplus-investing-50000-passive-income-rules": {
+    seoTitle: "Surplus SPCC : impôt passif et liquidité",
+    title: "Surplus en société SPCC : équilibrer croissance, impôt passif et liquidité",
+    description:
+      "Stratégies SPCC pour l'Ontario (11,2 % / 50,17 %) et la Nouvelle-Écosse (plafond 700 k$ / 52,67 %) face au seuil passif de 50 000 $.",
   },
 };
 

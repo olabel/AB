@@ -266,16 +266,22 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="pt-4 border-t border-[#d6cebd] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#d6cebd] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <p className="small text-[#46423a]">
               {isFr
-                ? "Établi à Dieppe, N.-B. : consultez nos repères provinciaux sur les sociétés SPCC, l'homologation et les droits immobiliers au Canada atlantique."
-                : "Practising from Dieppe, NB: compare corporate small business taxes, property transfer rules, and probate across Atlantic Canada."}
+                ? "Établi à Dieppe, N.-B. et autorisé au Canada : comparez tranches fiscales, droits immobiliers, SPCC et frais d'homologation."
+                : "Practising from Dieppe, NB across Canada: compare personal tax brackets, transfer taxes, CCPC rules, and probate."}
             </p>
-            <Link to={`${prefix}/atlantic-canada`} className="arrow-link text-sm shrink-0">
-              <span>{isFr ? "Guide Dieppe & Canada atlantique" : "Dieppe & Atlantic Canada guide"}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-5 shrink-0">
+              <Link to={`${prefix}/atlantic-canada`} className="arrow-link text-sm">
+                <span>{isFr ? "N.-B., N.-É. & Atlantique" : "NB, NS & Atlantic Canada"}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link to={`${prefix}/ontario`} className="arrow-link text-sm">
+                <span>{isFr ? "Ontario : Impôts & Placements" : "Ontario wealth & tax hub"}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -513,6 +519,13 @@ export const HomePage: React.FC = () => {
                 className="underline decoration-[#d6c298]/50 hover:text-white"
               >
                 {isFr ? "Warren Buffett (1930–2026)" : "Warren Buffett (1930–2026)"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/insights/after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Placements après impôt (CELI vs CPG)" : "After-Tax Investing (TFSA vs GIC)"}
               </Link>
             </p>
             <Link

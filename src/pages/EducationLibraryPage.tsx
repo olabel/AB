@@ -82,7 +82,10 @@ export const EducationLibraryPage: React.FC = () => {
           (frSeo?.description.toLowerCase().includes(q) ?? false);
         const matchesQuestion = art.question.toLowerCase().includes(q);
         const matchesProblem = art.problem.toLowerCase().includes(q);
-        return matchesTitle || matchesDesc || matchesQuestion || matchesProblem;
+        const matchesTags = Array.isArray(art.tags)
+          ? art.tags.some((tag) => tag.toLowerCase().includes(q))
+          : false;
+        return matchesTitle || matchesDesc || matchesQuestion || matchesProblem || matchesTags;
       }
       return true;
     });

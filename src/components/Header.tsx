@@ -50,6 +50,10 @@ export const Header: React.FC = () => {
       label: isFr ? "Dieppe & Canada atlantique" : "Dieppe, NB & Atlantic Canada",
       href: `${prefix}/atlantic-canada`,
     },
+    {
+      label: isFr ? "Ontario : Impôts & Placements" : "Ontario Wealth & Tax Hub",
+      href: `${prefix}/ontario`,
+    },
   ];
 
   const isIntakeHost =
@@ -81,7 +85,8 @@ export const Header: React.FC = () => {
     location.pathname.startsWith(`${prefix}/costly-blindspots`) ||
     location.pathname.startsWith(`${prefix}/insights`) ||
     location.pathname.startsWith(`${prefix}/investing`) ||
-    location.pathname.startsWith(`${prefix}/atlantic-canada`);
+    location.pathname.startsWith(`${prefix}/atlantic-canada`) ||
+    location.pathname.startsWith(`${prefix}/ontario`);
 
   const isToolsActive =
     location.pathname.startsWith(`${prefix}/calculators`) ||

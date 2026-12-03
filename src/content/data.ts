@@ -2,6 +2,7 @@ import type { Article, Category, DecisionMapData, HowIHelpTopic, AboutData } fro
 import { atlanticAndNicheArticles } from "./atlanticAndNicheArticles.ts";
 import { rdspArticle } from "./rdspArticle.ts";
 import { december2026TrendingArticles } from "./december2026TrendingArticles.ts";
+import { provincialInvestmentArticles } from "./provincialInvestmentArticles.ts";
 
 export const categories: Category[] = [
   {
@@ -4582,6 +4583,7 @@ const rawArticles: Article[] = [
 const allRawArticles: Article[] = [
   rdspArticle,
   ...december2026TrendingArticles,
+  ...provincialInvestmentArticles,
   ...rawArticles,
   ...atlanticAndNicheArticles,
 ];

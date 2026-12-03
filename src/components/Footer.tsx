@@ -197,6 +197,14 @@ export const Footer: React.FC = () => {
                   {isFr ? "Dieppe, N.-B. & Canada atlantique" : "Dieppe, NB & Atlantic Canada"}
                 </Link>
               </li>
+              <li>
+                <Link
+                  to={`${prefix}/ontario`}
+                  className="text-[#d6c298] hover:text-white transition-colors font-medium"
+                >
+                  {isFr ? "Ontario : Impôts & Placements" : "Ontario Wealth & Tax Hub"}
+                </Link>
+              </li>
             </ul>
           </div>
 

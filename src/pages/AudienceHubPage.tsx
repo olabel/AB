@@ -119,14 +119,14 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "Optimisez la fiscalité de votre société, gérez le seuil de 50 000 $ de revenus passifs de la DPE et structurez le CDC.",
     icon: Briefcase,
     curatedSlugs: [
+      "corporate-surplus-investing-50000-passive-income-rules",
       "2027-ccpc-salary-vs-dividends-lower-cpp-rate",
       "new-brunswick-ccpc-corporate-tax-small-business-strategy",
       "canadian-ccpc-passive-income-grind-sbd-tax-trap",
+      "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield",
+      "probate-free-investing-named-beneficiaries-canada",
       "canada-new-laws-december-2026-january-2027-guide",
       "tfsa-vs-rrsp",
-      "term-vs-permanent-life-insurance",
-      "savings-or-debt-first",
-      "questions-before-any-financial-product",
     ],
     showCalculator: false,
     keyTakeawaysEn: [
@@ -163,6 +163,8 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "Planification familiale au Canada : subventions REEE et REEI, assurance temporaire, renouvellement hypothécaire et transfert successoral.",
     icon: Users,
     curatedSlugs: [
+      "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield",
+      "probate-free-investing-named-beneficiaries-canada",
       "canada-new-laws-december-2026-january-2027-guide",
       "bank-of-canada-rate-decision-mortgage-renewal-playbook",
       "rdsp-canada-disability-savings-grants-bonds-guide",
@@ -170,8 +172,6 @@ const AUDIENCES: Record<string, AudienceConfig> = {
       "halal-tfsa-rrsp-fhsa-investing-canada",
       "canadian-mortgage-renewal-shock-liquidity-trap",
       "fhsa-explained",
-      "tfsa-vs-rrsp",
-      "resp-basics",
     ],
     showCalculator: false,
     keyTakeawaysEn: [

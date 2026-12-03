@@ -150,7 +150,7 @@ export const ArticlePage: React.FC = () => {
     ...(article.slug === "fhsa-explained"
       ? [{ id: "fhsa-estimator", label: isFr ? "Simulateur CELIAPP" : "FHSA Tax Estimator" }]
       : []),
-    ...(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first"
+    ...(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first" || article.slug === "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield"
       ? [{ id: "tfsa-rrsp-widget", label: isFr ? "Comparateur CELI vs REER" : "TFSA vs. RRSP Priority Check" }]
       : []),
     ...(article.slug === "resp-basics"
@@ -270,6 +270,20 @@ export const ArticlePage: React.FC = () => {
             </div>
           </div>
 
+          {Array.isArray(article.tags) && article.tags.length > 0 && (
+            <div className="mb-5 text-xs text-[#625d52] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-[#75581f] uppercase tracking-wider text-[11px]">
+                {isFr ? "Thèmes :" : "Topics:"}
+              </span>
+              {article.tags.map((tag, idx) => (
+                <React.Fragment key={tag}>
+                  {idx > 0 && <span aria-hidden="true">&middot;</span>}
+                  <span>{tag}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+
           <div className="card-editorial p-4 text-[#1c1b18]">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#2e4a3b] block mb-1">
               {t("meta_the_question")}
@@ -383,7 +397,7 @@ export const ArticlePage: React.FC = () => {
                     ? isFr
                       ? "Calculez votre déduction CELIAPP, cumulez avec le RAP (60 000 $) ou posez une question fiscale précise."
                       : "Calculate your FHSA tax refund, model $100k FHSA + HBP stacking, or ask a question about your eligibility."
-                    : article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first"
+                    : article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first" || article.slug === "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield"
                     ? isFr
                       ? "Comparez CELI et REER selon votre tranche fiscale actuelle et recevez votre aide-mémoire par courriel."
                       : "Check whether TFSA or RRSP fits your bracket better and get your personal tax checklist by email."
@@ -410,7 +424,7 @@ export const ArticlePage: React.FC = () => {
                       <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   )}
-                  {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first") && (
+                  {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first" || article.slug === "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield") && (
                     <a
                       href="#tfsa-rrsp-widget"
                       onClick={() => trackCtaClick("article_sidebar", "tfsa_rrsp_widget")}
@@ -627,7 +641,7 @@ export const ArticlePage: React.FC = () => {
             )}
 
             {/* Top Interactive Shortcut Banner on TFSA vs RRSP Guides */}
-            {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first") && (
+            {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first" || article.slug === "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield") && (
               <div className="card-editorial p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs uppercase font-semibold tracking-wider text-[#75581f]">
@@ -750,7 +764,7 @@ export const ArticlePage: React.FC = () => {
               </div>
             )}
 
-            {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first") && (
+            {(article.slug === "tfsa-vs-rrsp" || article.slug === "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first" || article.slug === "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield") && (
               <div className="pt-2">
                 <TfsaVsRrspQuickWidget />
               </div>

@@ -41,6 +41,9 @@ export const InsightsPage: React.FC = () => {
   const allEssays = useMemo(() => {
     const raw = articles.filter((a) => a.kind === "insight");
     const priorityOrder = [
+      "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield",
+      "probate-free-investing-named-beneficiaries-canada",
+      "corporate-surplus-investing-50000-passive-income-rules",
       "canada-new-laws-december-2026-january-2027-guide",
       "warren-buffett-legacy-timeless-investing-lessons",
       "bank-of-canada-rate-decision-mortgage-renewal-playbook",
@@ -64,6 +67,7 @@ export const InsightsPage: React.FC = () => {
         essay.slug.includes("ccpc") ||
         essay.slug.includes("passive-income") ||
         essay.slug.includes("corporate-") ||
+        essay.slug.includes("after-tax-investing") ||
         essay.slug.includes("amt") ||
         essay.slug.includes("capital-gains") ||
         essay.slug.includes("canada-new-laws")
@@ -74,12 +78,16 @@ export const InsightsPage: React.FC = () => {
         essay.slug.includes("mortgage") ||
         essay.slug.includes("bank-of-canada") ||
         essay.slug.includes("savings-or-debt") ||
+        essay.slug.includes("after-tax-investing") ||
         essay.slug.includes("irs-foreign-trust") ||
         essay.slug.includes("canada-new-laws")
       );
     }
     if (selectedTheme === "decision-frameworks") {
       return (
+        essay.slug.includes("probate-free") ||
+        essay.slug.includes("after-tax-investing") ||
+        essay.slug.includes("corporate-surplus") ||
         essay.slug.includes("canada-new-laws") ||
         essay.slug.includes("warren-buffett") ||
         essay.slug.includes("2027-2029-immigration") ||
@@ -444,6 +452,12 @@ export const InsightsPage: React.FC = () => {
                     {!isFr && (
                       <p className="pt-3 border-t border-[#ece6da] text-xs text-[#46423a]">
                         <strong className="text-[#1c1b18]">The Question:</strong> {essay.question}
+                      </p>
+                    )}
+
+                    {Array.isArray(essay.tags) && essay.tags.length > 0 && (
+                      <p className="text-[11px] text-[#625d52]">
+                        {essay.tags.join(" · ")}
                       </p>
                     )}
                   </div>

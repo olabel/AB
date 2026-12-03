@@ -21,6 +21,7 @@ export interface SchemaArticleInput {
   dateModified?: string;
   sources?: { label: string; url: string }[];
   faqs?: { question: string; answer: string }[];
+  tags?: string[];
 }
 
 export interface SchemaCollectionItem {
@@ -158,8 +159,12 @@ export function buildRouteJsonLd({
     areaServed: [
       { "@type": "City", name: "Dieppe" },
       { "@type": "City", name: "Moncton" },
+      { "@type": "City", name: "Halifax" },
+      { "@type": "City", name: "Toronto" },
+      { "@type": "City", name: "Ottawa" },
       { "@type": "AdministrativeArea", name: "New Brunswick" },
       { "@type": "AdministrativeArea", name: "Nova Scotia" },
+      { "@type": "AdministrativeArea", name: "Ontario" },
       { "@type": "AdministrativeArea", name: "Prince Edward Island" },
       { "@type": "AdministrativeArea", name: "Newfoundland and Labrador" },
       { "@type": "Country", name: "Canada" },
@@ -242,6 +247,9 @@ export function buildRouteJsonLd({
         "@type": "Thing",
         name: article.category,
       },
+      ...(Array.isArray(article.tags) && article.tags.length > 0
+        ? { keywords: article.tags.join(", ") }
+        : {}),
       ...(Array.isArray(article.sources) && article.sources.length > 0
         ? {
             citation: article.sources.map((s) => ({

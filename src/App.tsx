@@ -37,6 +37,9 @@ const IslamicInvestingPage = lazy(() =>
 const AtlanticCanadaPage = lazy(() =>
   import("./pages/AtlanticCanadaPage.tsx").then((m) => ({ default: m.AtlanticCanadaPage }))
 );
+const OntarioPage = lazy(() =>
+  import("./pages/OntarioPage.tsx").then((m) => ({ default: m.OntarioPage }))
+);
 const ContactPage = lazy(() => import("./pages/ContactPage.tsx").then((m) => ({ default: m.ContactPage })));
 const ConfirmSubscriptionPage = lazy(() =>
   import("./pages/ConfirmSubscriptionPage.tsx").then((m) => ({ default: m.ConfirmSubscriptionPage }))
@@ -155,6 +158,7 @@ function AppShell() {
       <Route path="/for/:audience" element={<AudienceHubPage />} />
       <Route path="/investing/islamic-equity" element={<IslamicInvestingPage />} />
       <Route path="/atlantic-canada" element={<AtlanticCanadaPage />} />
+      <Route path="/ontario" element={<OntarioPage />} />
       <Route path="/calculators" element={<CalculatorsPage />} />
       <Route path="/calculators/amt" element={<AmtCalculatorPage />} />
       <Route path="/costly-blindspots" element={<CostlyBlindspotsPage />} />
@@ -174,6 +178,7 @@ function AppShell() {
       <Route path="/fr/for/:audience" element={<AudienceHubPage />} />
       <Route path="/fr/investing/islamic-equity" element={<IslamicInvestingPage />} />
       <Route path="/fr/atlantic-canada" element={<AtlanticCanadaPage />} />
+      <Route path="/fr/ontario" element={<OntarioPage />} />
       <Route path="/fr/calculators" element={<CalculatorsPage />} />
       <Route path="/fr/calculators/amt" element={<AmtCalculatorPage />} />
       <Route path="/fr/costly-blindspots" element={<CostlyBlindspotsPage />} />

@@ -72,6 +72,7 @@ function renderSiteNav(isFr, altPath) {
     { href: `${prefix}/calculators`, label: isFr ? "Simulateurs" : "Tools" },
     { href: `${prefix}/calculators/amt`, label: isFr ? "Calculateur IMR" : "AMT Calculator" },
     { href: `${prefix}/atlantic-canada`, label: isFr ? "Canada atlantique" : "Atlantic Canada" },
+    { href: `${prefix}/ontario`, label: isFr ? "Ontario" : "Ontario Hub" },
     { href: `${prefix}/about`, label: isFr ? "À propos" : "About" },
     { href: `${prefix}/contact`, label: isFr ? "Contact" : "Contact" },
     { href: altPath, label: isFr ? "English" : "Français" },
@@ -192,9 +193,15 @@ function renderArticleBody(art, isFr) {
       </section>`
       : "";
 
+  const tagsHtml =
+    Array.isArray(art.tags) && art.tags.length > 0
+      ? `<p><strong>${isFr ? "Thèmes :" : "Topics:"}</strong> ${art.tags.map((t) => escapeHtml(t)).join(" &middot; ")}</p>`
+      : "";
+
   return `
     <article>
       <p><strong>${isFr ? "La question :" : "The Question:"}</strong> ${escapeHtml(art.question)}</p>
+      ${tagsHtml}
       <p>${escapeHtml(art.problem)}</p>
       <section>
         <h2>${isFr ? "Vue d'ensemble" : "Overview"}</h2>
@@ -244,6 +251,10 @@ function renderCoreBody(r, isFr) {
           <li><a href="${prefix}/insights/2027-ccpc-salary-vs-dividends-lower-cpp-rate">${isFr ? "Rémunération SPCC en 2027 : salaire vs dividendes avec un RPC réduit à 5,75 %" : "2027 CCPC Pay Strategy: How the 5.75% CPP Rate & $70,800 EI Cap Shift Salary vs. Dividends"}</a></li>
           <li><a href="${prefix}/insights/2027-2029-immigration-plan-pr-transition-money-checklist">${isFr ? "Plan d'immigration 2027–2029 : guide financier pour travailleurs et nouveaux arrivants" : "Canada's 2027–2029 Immigration Plan: Financial Checklist for In-Canada Workers & Newcomers"}</a></li>
           <li><a href="${prefix}/insights/warren-buffett-legacy-timeless-investing-lessons">${isFr ? "Warren Buffett (1930–2026) : quatre leçons durables que la plupart oublient" : "Warren Buffett (1930–2026): Four Structural Lessons Most Investors Missed"}</a></li>
+          <li><a href="${prefix}/insights/after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield">${isFr ? "Placements après impôt au Canada : pourquoi les CPG imposables perdent la moitié du rendement" : "After-Tax Investing in Canada: Why Taxable GICs Lose Half Their Yield"}</a></li>
+          <li><a href="${prefix}/insights/probate-free-investing-named-beneficiaries-canada">${isFr ? "Investir sans homologation : réduire les frais et délais grâce aux bénéficiaires" : "Probate-Free Investing: How Beneficiary Structure Cuts Estate Delays & Fees"}</a></li>
+          <li><a href="${prefix}/insights/corporate-surplus-investing-50000-passive-income-rules">${isFr ? "Surplus en société SPCC : équilibrer croissance, impôt passif et liquidité" : "Corporate Surplus Investing: Balancing Growth, Passive Tax & Liquidity"}</a></li>
+          <li><a href="${prefix}/ontario">${isFr ? "Ontario : Impôts, homologation & placements" : "Ontario Wealth & Tax-Sheltered Investing Hub"}</a></li>
           <li><a href="${prefix}/calculators/amt">${isFr ? "Calculateur d'Impôt Minimum de Remplacement (IMR)" : "Alternative Minimum Tax (AMT) Calculator Canada"}</a></li>
           <li><a href="${prefix}/costly-blindspots">${isFr ? "Pièges financiers coûteux au Canada" : "Costly Canadian Money Blindspots"}</a></li>
         </ul>
@@ -412,21 +423,44 @@ function renderCoreBody(r, isFr) {
   if (basePath === "/atlantic-canada") {
     return `
       <section>
-        <h2>${isFr ? "Quatre règles provinciales du Nouveau-Brunswick et de l'Atlantique" : "Four Atlantic Canada Rules That Change Household Math"}</h2>
+        <h2>${isFr ? "Quatre règles provinciales du Nouveau-Brunswick, Nouvelle-Écosse et Atlantique" : "Four Atlantic Canada Rules That Change Household Math"}</h2>
         <ul>
           <li><strong>${isFr ? "Nouveau-Brunswick (Dieppe / Moncton) :" : "New Brunswick Property Transfer Tax:"}</strong> ${isFr ? "Droit provincial de transfert immobilier de 1,0 % sans exemption générale pour premier acheteur." : "1.0% provincial Real Property Transfer Tax with no general first-time buyer rebate."}</li>
-          <li><strong>${isFr ? "Impôt des sociétés (SPCC) au N.-B. :" : "NB Small Business Corporate Tax Rate:"}</strong> ${isFr ? "11,5 % combinés (2,5 % N.-B. + 9,0 % fédéral) jusqu'à 500 000 $, puis 29,0 % lorsque les revenus passifs érodent la DPE au-delà de 50 000 $." : "11.5% combined (2.5% NB + 9.0% federal) on the first $500,000, climbing toward 29.0% when passive income exceeds $50,000."}</li>
+          <li><strong>${isFr ? "Impôt des sociétés (SPCC) N.-B. & Nouvelle-Écosse :" : "NB & Nova Scotia CCPC Corporate Tax:"}</strong> ${isFr ? "11,5 % combinés au N.-B. (2,5 % jusqu'à 500 k$) et plafond unique de 700 000 $ en Nouvelle-Écosse (10,5 % <= 500 k$ / 16,5 % 500 k$–700 k$), face à 52,67 % sur les revenus passifs en N.-É." : "11.5% combined in NB up to $500k and Nova Scotia's unique $700,000 limit (10.5% <=$500k; 16.5% $500k–$700k), vs. 52.67% passive corporate tax in NS."}</li>
           <li><strong>${isFr ? "Frais d'homologation :" : "Estate Probate Fees:"}</strong> ${isFr ? "0,5 % au Nouveau-Brunswick (5 $ par 1 000 $ > 20 000 $) contre ~1,695 % en Nouvelle-Écosse (> 100 000 $)." : "~0.5% in New Brunswick ($5 per $1,000 over $20,000) vs. ~1.695% in Nova Scotia (over $100,000)."}</li>
-          <li><strong>${isFr ? "Nouveaux arrivants (PICA) :" : "Atlantic Immigration Program (AIP):"}</strong> ${isFr ? "Budget réel d'arrivée (véhicule d'hiver, lettre d'assurance auto et Assurance-maladie du N.-B.)." : "Real 90-day settlement cash buffers, winter vehicles, foreign auto experience letters, and NB Medicare transitions."}</li>
+          <li><strong>${isFr ? "Nouvelle-Écosse & PICA :" : "Nova Scotia Personal Tax & AIP:"}</strong> ${isFr ? "Palier de 21,0 % en N.-É. dès 157 124 $ (54,00 % combinés), TVH à 14 % et réserves PICA réalistes à Moncton ou Halifax." : "Nova Scotia hits its 21.0% top bracket at $157,124 (54.00% combined), levies 14% HST, and requires realistic 90-day settlement reserves."}</li>
         </ul>
       </section>
       <section>
-        <h2>${isFr ? "Guides spécialisés pour l'Atlantique" : "Targeted Regional & Niche Guides"}</h2>
+        <h2>${isFr ? "Guides spécialisés pour l'Atlantique" : "Targeted Regional & Investment Guides"}</h2>
         <ul>
-          <li><a href="${prefix}/education/dieppe-moncton-first-time-homebuyer-fhsa-nb-rebates">${isFr ? "Premier achat immobilier à Dieppe et Moncton (CELIAPP, RAP et taxe de 1 %)" : "First-Time Homebuyer Strategy in Dieppe, Moncton & New Brunswick"}</a></li>
-          <li><a href="${prefix}/insights/new-brunswick-ccpc-corporate-tax-small-business-strategy">${isFr ? "Impôt SPCC au Nouveau-Brunswick, seuil passif de 50 000 $ et CDC" : "New Brunswick CCPC Small Business Tax, $50k SBD & Probate Strategy"}</a></li>
-          <li><a href="${prefix}/education/atlantic-canada-newcomer-aip-money-guide">${isFr ? "Finances des nouveaux arrivants à Dieppe, Moncton et en Atlantique (PICA)" : "Newcomer Finances in Dieppe, Moncton & Atlantic Canada (AIP Guide)"}</a></li>
-          <li><a href="${prefix}/education/halal-tfsa-rrsp-fhsa-investing-canada">${isFr ? "Investir conforme à la charia au Canada : CELI, REER, CELIAPP et Zakat" : "Halal Investing in Canada: TFSA, RRSP, FHSA & Zakah Guide"}</a></li>
+          <li><a href="${prefix}/insights/after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield">${isFr ? "Placements après impôt au Canada : pourquoi les CPG imposables perdent la moitié du rendement" : "After-Tax Investing in Canada: Why Taxable GICs Lose Half Their Yield"}</a></li>
+          <li><a href="${prefix}/insights/probate-free-investing-named-beneficiaries-canada">${isFr ? "Investir sans homologation : réduire les frais et délais grâce aux bénéficiaires" : "Probate-Free Investing: How Beneficiary Structure Cuts Estate Delays & Fees"}</a></li>
+          <li><a href="${prefix}/insights/corporate-surplus-investing-50000-passive-income-rules">${isFr ? "Surplus en société SPCC : équilibrer croissance, impôt passif et liquidité" : "Corporate Surplus Investing: Balancing Growth, Passive Tax & Liquidity"}</a></li>
+          <li><a href="${prefix}/education/dieppe-moncton-first-time-homebuyer-fhsa-nb-rebates">${isFr ? "Premier achat immobilier à Dieppe et Moncton (CELIAPP, RAP et taxe de 1 %)" : "First-Time Homebuyer Strategy in Dieppe, Moncton & Atlantic Canada"}</a></li>
+        </ul>
+      </section>
+    `;
+  }
+
+  if (basePath === "/ontario") {
+    return `
+      <section>
+        <h2>${isFr ? "Quatre règles ontariennes qui changent le rendement net des placements" : "Four Ontario Rules That Decide Investment Net Returns"}</h2>
+        <ul>
+          <li><strong>${isFr ? "Surtaxe ontarienne (jusqu'à 53,53 %) :" : "Ontario Surtax Brackets (Up to 53.53%):"}</strong> ${isFr ? "Les surtaxes de 20 % (> 5 818 $) et 36 % (> 7 446 $) réduisent de moitié le rendement des CPG non enregistrés comparé au CELI (7 500 $ en 2027), CELIAPP et REER." : "20% and 36% provincial surtaxes push combined interest tax to 43%–53.53% (> $258,482), cutting taxable 4.5% GIC returns to ~2.09% unless sheltered in TFSA, FHSA, or RRSP."}</li>
+          <li><strong>${isFr ? "Impôt sur l'administration successorale (1,5 %) :" : "Ontario Estate Administration Tax (1.5% Probate):"}</strong> ${isFr ? "0 $ sur les premiers 50 000 $ et 15 $ par 1 000 $ au-delà, évitables par désignation valide de bénéficiaires (titulaire remplaçant CELI, REER, assurances, fonds distincts)." : "$0 on first $50,000 and $15 per $1,000 above $50,000 ($14,250 on a $1M probated estate), bypassed via valid beneficiary designations and segregated funds."}</li>
+          <li><strong>${isFr ? "SPCC Ontario (11,2 % actif vs 50,17 % passif) :" : "Ontario CCPC Tax (11.2% Active vs. 50.17% Passive):"}</strong> ${isFr ? "Le taux PME combiné est passé à 11,2 % le 1er juillet 2026 alors que les placements passifs subissent 50,17 % et érodent la DPE dès 50 000 $." : "Combined SBD rate dropped to 11.2% effective July 1, 2026, while passive corporate investment returns face 50.17% initial tax plus the $50k AAII SBD grind."}</li>
+          <li><strong>${isFr ? "Premier achat immobilier Ontario & Toronto :" : "Ontario & Toronto First-Home Stacking:"}</strong> ${isFr ? "Cumulez CELIAPP (40 k$), RAP (60 k$), rabais ON (4 000 $) et Toronto (4 475 $). Délai de 10 jours sur le neuf reporté au 1er janv. 2028 (Règl. 343/26)." : "Stack $40k FHSA + $60k HBP + up to $4,000 Ontario LTT rebate ($8,475 total in Toronto); freehold 10-day cooling-off deferred to Jan 1, 2028 (O. Reg 343/26)."}</li>
+        </ul>
+      </section>
+      <section>
+        <h2>${isFr ? "Guides essentiels pour les épargnants et dirigeants de l'Ontario" : "Core Investment & Tax Guides"}</h2>
+        <ul>
+          <li><a href="${prefix}/insights/after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield">${isFr ? "Placements après impôt au Canada : pourquoi les CPG imposables perdent la moitié du rendement" : "After-Tax Investing in Canada: Why Taxable GICs Lose Half Their Yield"}</a></li>
+          <li><a href="${prefix}/insights/probate-free-investing-named-beneficiaries-canada">${isFr ? "Investir sans homologation : réduire les frais et délais grâce aux bénéficiaires" : "Probate-Free Investing: How Beneficiary Structure Cuts Estate Delays & Fees"}</a></li>
+          <li><a href="${prefix}/insights/corporate-surplus-investing-50000-passive-income-rules">${isFr ? "Surplus en société SPCC : équilibrer croissance, impôt passif et liquidité" : "Corporate Surplus Investing: Balancing Growth, Passive Tax & Liquidity"}</a></li>
+          <li><a href="${prefix}/education/fhsa-vs-hbp-first-time-home-buyer-stacking">${isFr ? "Jusqu'à 100 000 $ pour une maison : cumuler CELIAPP et RAP" : "Stacking FHSA ($40k) + RRSP HBP ($60k) for Your First Home"}</a></li>
         </ul>
       </section>
     `;
@@ -625,8 +659,8 @@ function renderRouteHtml(r) {
             answer: "Non. Le Nouveau-Brunswick perçoit un impôt provincial sur le transfert de biens réels de 1,0 % sans remboursement provincial général pour les premiers acheteurs.",
           },
           {
-            question: "Quel est le taux d'impôt des petites entreprises (SPCC) au Nouveau-Brunswick en 2026 ?",
-            answer: "Une SPCC admissible paie 11,5 % combinés (2,5 % N.-B. + 9,0 % fédéral) sur les premiers 500 000 $, taux qui grimpe jusqu'à 29,0 % si les revenus passifs réduisent la DPE au-delà de 50 000 $.",
+            question: "Comment l'impôt des particuliers et des sociétés en Nouvelle-Écosse affecte-t-il vos placements en 2026 ?",
+            answer: "En Nouvelle-Écosse, le palier provincial supérieur de 21,0 % débute à 157 124 $ (54,00 % combinés), tandis que le taux PME de 1,5 % s'étend jusqu'à 700 000 $ (10,5 % / 16,5 %) contre 52,67 % sur les revenus passifs.",
           },
         ]
       : [
@@ -635,8 +669,30 @@ function renderRouteHtml(r) {
             answer: "No. New Brunswick charges a 1.0% provincial Real Property Transfer Tax with no general first-time buyer exemption.",
           },
           {
-            question: "What is the New Brunswick small business corporate tax rate on a CCPC?",
-            answer: "Qualifying Canadian-controlled private corporations in New Brunswick pay an 11.5% combined rate (2.5% NB + 9.0% federal) on the first $500,000 of active income before passive income clawbacks above $50,000.",
+            question: "How do Nova Scotia tax brackets and the $700,000 CCPC limit change investing decisions?",
+            answer: "Nova Scotia's 21.0% personal bracket starts at $157,124 (54.00% combined top rate), while its 1.5% CCPC small business rate spans $700,000 (10.5% <=$500k; 16.5% $500k–$700k) vs. 52.67% initial tax on corporate passive returns.",
+          },
+        ];
+  } else if (basePath === "/ontario") {
+    r.faqs = isFrench
+      ? [
+          {
+            question: "Pourquoi la surtaxe de l'Ontario rend-elle les CPG non enregistrés moins rentables ?",
+            answer: "Avec les surtaxes de 20 % et 36 %, le taux marginal maximal en Ontario atteint 53,53 % (> 258 482 $), réduisant un CPG imposable de 4,50 % à ~2,09 % net.",
+          },
+          {
+            question: "Quel est le montant de l'impôt sur l'administration successorale (homologation) en Ontario ?",
+            answer: "L'Ontario exonère les premiers 50 000 $ et prélève 15 $ par tranche de 1 000 $ (1,5 %) au-delà de 50 000 $, évitables via bénéficiaires directs (CELI, REER, assurances, fonds distincts).",
+          },
+        ]
+      : [
+          {
+            question: "Why does Ontario's provincial surtax punish non-registered GICs and interest savings?",
+            answer: "Ontario's 20% and 36% surtaxes push combined ordinary interest tax to 53.53% above $258,482, reducing a 4.50% taxable GIC to ~2.09% after tax compared to TFSA, FHSA, and RRSP accounts.",
+          },
+          {
+            question: "How much does Ontario Estate Administration Tax (probate) cost on investment accounts?",
+            answer: "Ontario exempts the first $50,000 and assesses $15 per $1,000 (1.5%) above $50,000. Naming valid beneficiaries on TFSA, RRSP, life insurance, and segregated funds bypasses probate.",
           },
         ];
   }

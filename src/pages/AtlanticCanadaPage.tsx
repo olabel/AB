@@ -103,8 +103,8 @@ export const AtlanticCanadaPage: React.FC = () => {
           a: "Le Nouveau-Brunswick facture 5 $ par 1 000 $ (~0,5 %) au-delà de 20 000 $ d'actifs passant par la succession, tandis que la Nouvelle-Écosse atteint 16,95 $ par 1 000 $ (~1,695 %) au-delà de 100 000 $. Désigner directement des bénéficiaires sur vos polices d'assurance vie, contrats de fonds distincts, CELI et REER permet à ces capitaux d'être versés directement aux survivants sans passer par le tribunal d'homologation.",
         },
         {
-          q: "Quelle différence entre les fonds exigés par le Programme d'immigration au Canada atlantique (PICA) et le coût réel d'arrivée ?",
-          a: "La preuve de fonds officielle du PICA ne représente que 12,5 % du seuil de faible revenu fédéral lorsqu'une offre d'emploi validée existe, ce qui est souvent inférieur aux dépenses réelles de premier hiver à Moncton, Dieppe ou Halifax (dépôt de logement, véhicule d'hiver, assurance auto sans historique canadien et délai d'attente de l'Assurance-maladie du N.-B.).",
+          q: "Comment l'impôt des particuliers et des sociétés en Nouvelle-Écosse affecte-t-il vos placements en 2026 ?",
+          a: "En Nouvelle-Écosse, le palier provincial supérieur de 21,0 % s'applique dès 157 124 $ de revenu imposable (atteignant 54,00 % combinés), ce qui réduit fortement le rendement net des CPG imposables. Côté affaires, la province offre le plafond PME le plus élevé au Canada à 700 000 $ (1,5 % N.-É. : 10,5 % combinés <= 500 k$ et 16,5 % de 500 k$ à 700 k$), mais les revenus passifs corporatifs subissent un taux initial de 52,67 %.",
         },
       ]
     : [
@@ -121,7 +121,11 @@ export const AtlanticCanadaPage: React.FC = () => {
           a: "New Brunswick assesses $5 per $1,000 (0.5%) on probated estate value above $20,000, while Nova Scotia climbs to $16.95 per $1,000 (~1.695%) above $100,000. Naming direct beneficiaries on TFSA, RRSP, life insurance, and segregated fund contracts allows proceeds to bypass the estate probate calculation and reach heirs faster.",
         },
         {
-          q: "How much cash buffer do Atlantic Immigration Program (AIP) newcomers actually need in Moncton or Dieppe?",
+          q: "How do Nova Scotia tax brackets and the $700,000 CCPC limit change investing decisions?",
+          a: "Nova Scotia's top 21.0% provincial personal tax bracket starts at $157,124 (reaching 54.00% combined above $258,482), cutting taxable 4.5% GIC returns roughly in half unless sheltered in a TFSA ($7,500 in 2027), FHSA, or RRSP. For incorporated Halifax and Nova Scotia owners, the 1.5% provincial small business rate covers up to $700,000 (10.5% combined <=$500k; 16.5% $500k–$700k), whereas passive corporate returns face 52.67% initial tax and the $50k AAII grind.",
+        },
+        {
+          q: "How much cash buffer do Atlantic Immigration Program (AIP) newcomers actually need in Moncton or Halifax?",
           a: "While AIP proof-of-funds minimums with a qualifying job offer can be modest, newly arrived families typically face upfront apartment deposits, a winterized vehicle purchase, higher initial auto insurance premiums without Canadian claims history, and interim private health coverage before provincial Medicare begins.",
         },
       ];
@@ -144,44 +148,44 @@ export const AtlanticCanadaPage: React.FC = () => {
 
   const localizedGuides = [
     {
+      to: `${prefix}/insights/after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield`,
+      tag: isFr ? "Placements N.-É. & N.-B." : "NS & NB After-Tax Investing",
+      title: isFr
+        ? "Placements après impôt : pourquoi les CPG imposables perdent la moitié du rendement"
+        : "After-Tax Investing: Why Taxable GICs Lose Half Their Yield",
+      desc: isFr
+        ? "Avec 21 % dès 157 124 $ en N.-É. (54 % combinés), protéger vos intérêts en CELI, REER ou CELIAPP double souvent votre rendement net."
+        : "With Nova Scotia hitting 21.0% at $157,124 (54.00% top combined), see how TFSA, FHSA, and RRSP sheltering protects real returns.",
+    },
+    {
+      to: `${prefix}/insights/probate-free-investing-named-beneficiaries-canada`,
+      tag: isFr ? "Succession & Homologation" : "NS & Atlantic Probate",
+      title: isFr
+        ? "Investir sans homologation : réduire les frais et délais par les bénéficiaires"
+        : "Probate-Free Investing: Avoiding ~1.695% NS Estate Delays & Fees",
+      desc: isFr
+        ? "Comment structurer vos bénéficiaires (CELI, REER, assurances et fonds distincts) face aux frais d'homologation de Nouvelle-Écosse."
+        : "Coordinate Successor Holders, registered beneficiaries, and segregated funds to bypass Nova Scotia's ~1.695% probate schedule.",
+    },
+    {
+      to: `${prefix}/insights/corporate-surplus-investing-50000-passive-income-rules`,
+      tag: isFr ? "SPCC & Plafond 700 k$" : "Corporate Surplus & SBD",
+      title: isFr
+        ? "Surplus en société SPCC : équilibrer croissance, impôt passif et liquidité"
+        : "Corporate Surplus Investing: Balancing Growth, Passive Tax & Liquidity",
+      desc: isFr
+        ? "Tirer parti du plafond PME de 700 000 $ en Nouvelle-Écosse tout en évitant le taux passif de 52,67 % et le seuil de 50 000 $."
+        : "Pair Nova Scotia's $700k small business limit (10.5%/16.5%) with strategies that shield surplus from 52.67% passive corporate tax.",
+    },
+    {
       to: `${prefix}/education/dieppe-moncton-first-time-homebuyer-fhsa-nb-rebates`,
-      tag: isFr ? "Immobilier N.-B." : "NB Real Estate",
+      tag: isFr ? "Immobilier & PICA" : "NB & Atlantic Property",
       title: isFr
         ? "Acheter une première maison à Dieppe et Moncton : CELIAPP, RAP et taxe de 1 %"
-        : "First-Time Homebuyer Strategy in Dieppe, Moncton & New Brunswick",
+        : "First-Time Homebuyer Strategy in Dieppe, Moncton & Atlantic Canada",
       desc: isFr
-        ? "Chiffres réels sur le droit de transfert foncier au N.-B., le remboursement SCHL Éco Plus de 25 % et le cumul de 100 000 $."
-        : "Cash math for NB's 1.0% Real Property Transfer Tax, stacking $40k FHSA + $60k HBP, and the 25% CMHC Eco Plus refund.",
-    },
-    {
-      to: `${prefix}/insights/new-brunswick-ccpc-corporate-tax-small-business-strategy`,
-      tag: isFr ? "SPCC & Entreprises" : "NB Corporate Tax",
-      title: isFr
-        ? "SPCC au Nouveau-Brunswick : taux de 11,5 %, seuil de 50 000 $ et CDC"
-        : "New Brunswick CCPC Tax, $50k Passive Income & CDA Extraction",
-      desc: isFr
-        ? "Protégez la déduction pour petite entreprise à 11,5 % contre la réduction vers 29 % et évitez l'homologation sur les actifs corporatifs."
-        : "Protect the 11.5% combined NB small business rate from the 29.0% passive grind and coordinate corporate estate liquidity.",
-    },
-    {
-      to: `${prefix}/education/atlantic-canada-newcomer-aip-money-guide`,
-      tag: isFr ? "Nouveaux arrivants (PICA)" : "AIP Settlement",
-      title: isFr
-        ? "Finances des nouveaux arrivants à Dieppe, Moncton et en Atlantique (PICA)"
-        : "Atlantic Canada & AIP Newcomer Money Guide: Proof of Funds vs. Real Costs",
-      desc: isFr
-        ? "Délai d'assurance-maladie du N.-B., rabais d'assurance auto, carte de crédit et comptes CELI dès la 1re année."
-        : "Navigate NB Medicare timing, foreign driving history credits, bilingual career transitions, and first-year TFSA/T1135 rules.",
-    },
-    {
-      to: `${prefix}/education/halal-tfsa-rrsp-fhsa-investing-canada`,
-      tag: isFr ? "Finance Islamique" : "Halal Investing",
-      title: isFr
-        ? "Investir conforme à la charia au Canada : CELI, REER, CELIAPP et Zakat"
-        : "Halal TFSA, RRSP & FHSA Investing in Canada: AAOIFI Screening & Zakah",
-      desc: isFr
-        ? "Comment bâtir un portefeuille d'actions conforme aux normes AAOIFI sans intérêts (Riba) dans les abris fiscaux canadiens."
-        : "How Canadian Muslim families and professionals invest tax-efficiently without interest (Riba) using AAOIFI-screened equity.",
+        ? "Chiffres réels sur les droits fonciers au N.-B. (1 %), à Halifax (1,5 % HRM, TVH 14 %) et le cumul CELIAPP + RAP."
+        : "Cash math for NB's 1.0% transfer tax, Halifax/NS 1.5% HRM deed tax (14% HST), and stacking $40k FHSA + $60k HBP.",
     },
   ];
 
@@ -282,17 +286,17 @@ export const AtlanticCanadaPage: React.FC = () => {
             <div className="card-editorial p-6 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2e4a3b]">
                 <Building2 className="w-4 h-4 text-[#75581f]" aria-hidden="true" />
-                <span>{isFr ? "Sociétés SPCC (N.-B. / Atlantique)" : "NB & Atlantic CCPC Tax Integration"}</span>
+                <span>{isFr ? "Sociétés SPCC (N.-B. & N.-É.)" : "NB & Nova Scotia CCPC Investing"}</span>
               </div>
               <h3 className="h3 text-[#1c1b18]">
                 {isFr
-                  ? "Protéger le taux corporatif combiné de 11,5 % au N.-B."
-                  : "Defending the 11.5% small business rate against the 29.0% passive grind"}
+                  ? "Protéger 11,5 % (N.-B.) et le plafond de 700 k$ en N.-É. (10,5 % / 16,5 %)"
+                  : "Defending 11.5% (NB) and Nova Scotia's $700k SBD limit vs. 52.67% passive tax"}
               </h3>
               <p className="small text-[#46423a] leading-relaxed">
                 {isFr
-                  ? "Avec un taux provincial de 2,5 % au N.-B. jusqu'à 500 000 $, perdre la déduction pour petite entreprise à cause du seuil passif de 50 000 $ crée un écart d'impôt corporatif de 17,5 points."
-                  : "With New Brunswick's 2.5% small business rate up to $500,000, triggering the $50k–$150k passive income clawback shifts corporate income by 17.5 percentage points to the 29.0% general rate."}
+                  ? "En Nouvelle-Écosse (1,5 % jusqu'à 700 k$) comme au N.-B. (2,5 % jusqu'à 500 k$), dépasser 50 000 $ de revenus passifs réduit votre DPE alors que les placements passifs subissent plus de 50 % d'impôt initial."
+                  : "Nova Scotia extends its 1.5% SBD to $700k (10.5% <=$500k; 16.5% $500k–$700k), while corporate passive income still faces 52.67% tax in NS and triggers the $50k AAII grind across both NB and NS."}
               </p>
             </div>
 

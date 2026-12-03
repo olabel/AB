@@ -65,6 +65,7 @@ export interface Article {
   sections?: ArticleSection[];
   faqs?: ArticleFaq[];
   checklist?: ArticleChecklist;
+  tags?: string[];
 }
 
 export interface Category {
