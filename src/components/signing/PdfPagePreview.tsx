@@ -65,7 +65,12 @@ export const PdfPagePreview: React.FC<PdfPagePreviewProps> = ({
   const [hasRenderedFrame, setHasRenderedFrame] = useState(false);
 
   useEffect(() => {
-    if (!pdfBytes || !canvasRef.current) return;
+    if (!pdfBytes || !canvasRef.current) {
+      setHasRenderedFrame(false);
+      setRenderError(null);
+      setIsRendering(false);
+      return;
+    }
 
     const controller = new AbortController();
     setRenderError(null);
@@ -203,7 +208,7 @@ export const PdfPagePreview: React.FC<PdfPagePreviewProps> = ({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     if (session.didMove) {
-      suppressContainerClickUntilRef.current = performance.now() + 200;
+      suppressContainerClickUntilRef.current = performance.now() + 350;
     }
     dragSessionRef.current = null;
   };
@@ -227,85 +232,184 @@ export const PdfPagePreview: React.FC<PdfPagePreviewProps> = ({
           const isActive = slot.id === activeSlotId;
           const captured = capturedBySlot[slot.id];
 
+          const handleSlotKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+            if (!isInteractive) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelectSlot?.(slot.id);
+              return;
+            }
+            if (!onAdjustSlot) return;
+            const step = e.shiftKey ? 0.05 : 0.01;
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              onAdjustSlot(slot.id, {
+                x: clampRound(slot.x - step, 0.01, Math.max(0.01, 0.99 - slot.width)),
+                y: slot.y,
+                width: slot.width,
+                height: slot.height,
+              });
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              onAdjustSlot(slot.id, {
+                x: clampRound(slot.x + step, 0.01, Math.max(0.01, 0.99 - slot.width)),
+                y: slot.y,
+                width: slot.width,
+                height: slot.height,
+              });
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              onAdjustSlot(slot.id, {
+                x: slot.x,
+                y: clampRound(slot.y - step, 0.01, Math.max(0.01, 0.99 - slot.height)),
+                width: slot.width,
+                height: slot.height,
+              });
+            } else if (e.key === "ArrowDown") {
+              e.preventDefault();
+              onAdjustSlot(slot.id, {
+                x: slot.x,
+                y: clampRound(slot.y + step, 0.01, Math.max(0.01, 0.99 - slot.height)),
+                width: slot.width,
+                height: slot.height,
+              });
+            }
+          };
+
           return (
             <div
               key={slot.id}
-              role={isInteractive ? "button" : undefined}
-              tabIndex={isInteractive ? 0 : undefined}
-              aria-label={slot.label}
               data-slot-id={slot.id}
-              onClick={(e) => {
-                if (!isInteractive) return;
-                e.stopPropagation();
-                onSelectSlot?.(slot.id);
-              }}
-              onPointerDown={(e) => startSlotInteraction(e, slot, "move")}
-              onPointerMove={moveSlotInteraction}
-              onPointerUp={endSlotInteraction}
-              onPointerCancel={endSlotInteraction}
               style={{
                 left: `${slot.x * 100}%`,
                 top: `${slot.y * 100}%`,
                 width: `${slot.width * 100}%`,
                 height: `${slot.height * 100}%`,
-                touchAction: isInteractive ? "none" : undefined,
               }}
-              className={`absolute flex flex-col justify-center items-center transition-colors ${
+              className={`absolute ${
                 isInteractive
                   ? isActive
-                    ? "pointer-events-auto cursor-move z-20"
-                    : "pointer-events-auto cursor-pointer z-10"
+                    ? "pointer-events-auto z-20"
+                    : "pointer-events-auto z-10"
                   : "pointer-events-none"
-              } ${
-                isActive
-                  ? "border-2 border-[#0f2942] bg-[#0f2942]/12"
-                  : captured
-                    ? "border border-emerald-700 bg-emerald-50/75"
-                    : "border border-slate-400 bg-slate-100/75 hover:border-slate-600"
               }`}
             >
-              {captured ? (
-                <img
-                  src={captured.previewDataUrl}
-                  alt={slot.label}
-                  className="max-w-[92%] max-h-[86%] object-contain pointer-events-none"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center max-w-full px-1.5 pointer-events-none">
-                  <span
-                    className={`inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold truncate max-w-full ${
-                      isActive ? "text-[#0f2942]" : "text-slate-700"
-                    }`}
-                  >
+              <div
+                role={isInteractive ? "button" : undefined}
+                tabIndex={isInteractive ? 0 : undefined}
+                aria-label={slot.label}
+                onKeyDown={handleSlotKeyDown}
+                onClick={(e) => {
+                  if (!isInteractive) return;
+                  e.stopPropagation();
+                  onSelectSlot?.(slot.id);
+                }}
+                onPointerDown={(e) => startSlotInteraction(e, slot, "move")}
+                onPointerMove={moveSlotInteraction}
+                onPointerUp={endSlotInteraction}
+                onPointerCancel={endSlotInteraction}
+                onLostPointerCapture={endSlotInteraction}
+                style={{
+                  touchAction: isInteractive ? "none" : undefined,
+                }}
+                className={`w-full h-full flex flex-col justify-center items-center transition-colors ${
+                  isInteractive ? (isActive ? "cursor-move" : "cursor-pointer") : ""
+                } ${
+                  isActive
+                    ? "border-2 border-[#0f2942] bg-[#0f2942]/12"
+                    : captured
+                      ? "border border-emerald-700 bg-emerald-50/75"
+                      : "border border-slate-400 bg-slate-100/75 hover:border-slate-600"
+                }`}
+              >
+                {captured ? (
+                  <img
+                    src={captured.previewDataUrl}
+                    alt={slot.label}
+                    className="max-w-[92%] max-h-[86%] object-contain pointer-events-none"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center max-w-full px-1.5 pointer-events-none">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold truncate max-w-full ${
+                        isActive ? "text-[#0f2942]" : "text-slate-700"
+                      }`}
+                    >
+                      {isInteractive && isActive && (
+                        <Move className="w-3 h-3 shrink-0 text-[#0f2942]" aria-hidden="true" />
+                      )}
+                      <span className="truncate">
+                        {slot.label}
+                        {slot.optional ? (isFr ? " (Facult.)" : " (Opt.)") : ""}
+                      </span>
+                    </span>
                     {isInteractive && isActive && (
-                      <Move className="w-3 h-3 shrink-0 text-[#0f2942]" aria-hidden="true" />
+                      <span className="text-[9px] font-mono tabular-nums text-[#0f2942]/80">
+                        {Math.round(slot.width * 100)}% x {Math.round(slot.height * 100)}%
+                      </span>
                     )}
-                    <span className="truncate">
-                      {slot.label}
-                      {slot.optional ? (isFr ? " (Facult.)" : " (Opt.)") : ""}
-                    </span>
-                  </span>
-                  {isInteractive && isActive && (
-                    <span className="text-[9px] font-mono tabular-nums text-[#0f2942]/80">
-                      {Math.round(slot.width * 100)}% x {Math.round(slot.height * 100)}%
-                    </span>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
+              </div>
 
               {/* Touch-friendly Bottom-Right Resize Corner Handle on Active Box */}
               {isInteractive && isActive && (
                 <div
                   role="slider"
+                  tabIndex={0}
                   aria-label={isFr ? `Redimensionner ${slot.label}` : `Resize ${slot.label}`}
                   aria-valuemin={8}
-                  aria-valuemax={95}
+                  aria-valuemax={Math.round(Math.max(8, (0.99 - slot.x) * 100))}
                   aria-valuenow={Math.round(slot.width * 100)}
                   data-resize-handle={slot.id}
+                  onKeyDown={(e) => {
+                    if (!onAdjustSlot) return;
+                    const step = e.shiftKey ? 0.05 : 0.01;
+                    const maxWidth = Math.max(0.08, 0.99 - slot.x);
+                    const maxHeight = Math.max(0.04, Math.min(0.55, 0.99 - slot.y));
+                    if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onAdjustSlot(slot.id, {
+                        x: slot.x,
+                        y: slot.y,
+                        width: clampRound(slot.width - step, 0.08, maxWidth),
+                        height: slot.height,
+                      });
+                    } else if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onAdjustSlot(slot.id, {
+                        x: slot.x,
+                        y: slot.y,
+                        width: clampRound(slot.width + step, 0.08, maxWidth),
+                        height: slot.height,
+                      });
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onAdjustSlot(slot.id, {
+                        x: slot.x,
+                        y: slot.y,
+                        width: slot.width,
+                        height: clampRound(slot.height - step, 0.04, maxHeight),
+                      });
+                    } else if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onAdjustSlot(slot.id, {
+                        x: slot.x,
+                        y: slot.y,
+                        width: slot.width,
+                        height: clampRound(slot.height + step, 0.04, maxHeight),
+                      });
+                    }
+                  }}
                   onPointerDown={(e) => startSlotInteraction(e, slot, "resize-se")}
                   onPointerMove={moveSlotInteraction}
                   onPointerUp={endSlotInteraction}
                   onPointerCancel={endSlotInteraction}
+                  onLostPointerCapture={endSlotInteraction}
                   onClick={(e) => e.stopPropagation()}
                   style={{ touchAction: "none" }}
                   className="absolute -right-3 -bottom-3 w-8 h-8 flex items-center justify-center cursor-nwse-resize z-30"

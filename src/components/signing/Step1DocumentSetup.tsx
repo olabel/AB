@@ -10,6 +10,7 @@ import {
   Link2,
   Check,
   AlertCircle,
+  Send,
 } from "lucide-react";
 import type {
   CarrierPreset,
@@ -27,11 +28,85 @@ export interface Step1DocumentSetupProps {
   onUploadPdf: (file: File) => Promise<void>;
   onLoadSamplePdf: () => Promise<void>;
   onUpdateSlot: (id: string, patch: Partial<SignatureSlotConfig>) => void;
-  onAddSlot: () => void;
+  onAddSlot: (targetPage?: number) => void;
   onRemoveSlot: (id: string) => void;
   onContinue: () => void;
+  onSendToRecipient?: () => void;
   isFr?: boolean;
 }
+
+interface NumericFieldProps {
+  value: number;
+  min: number;
+  max: number;
+  step?: string | number;
+  integer?: boolean;
+  decimals?: number;
+  fallback: number;
+  onCommit: (next: number) => void;
+  className?: string;
+  ariaLabel?: string;
+}
+
+const NumericField: React.FC<NumericFieldProps> = ({
+  value,
+  min,
+  max,
+  step = "0.01",
+  integer = false,
+  decimals = 2,
+  fallback,
+  onCommit,
+  className = "",
+  ariaLabel,
+}) => {
+  const [draft, setDraft] = useState<string>(String(value));
+  const [isFocused, setIsFocused] = useState(false);
+
+  React.useEffect(() => {
+    if (!isFocused) {
+      setDraft(String(value));
+    }
+  }, [value, isFocused]);
+
+  const clampValue = (raw: number) => {
+    const base = Number.isFinite(raw) ? raw : fallback;
+    const clamped = Math.max(min, Math.min(max, base));
+    return integer ? Math.round(clamped) : Number(clamped.toFixed(decimals));
+  };
+
+  return (
+    <input
+      type="number"
+      aria-label={ariaLabel}
+      step={step}
+      min={min}
+      max={max}
+      value={isFocused ? draft : String(value)}
+      onFocus={() => {
+        setIsFocused(true);
+        setDraft(String(value));
+      }}
+      onChange={(e) => {
+        const nextRaw = e.target.value;
+        setDraft(nextRaw);
+        if (nextRaw.trim() === "" || nextRaw.endsWith(".") || nextRaw === "-") return;
+        const parsed = Number(nextRaw);
+        if (Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+          onCommit(clampValue(parsed));
+        }
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+        const parsed = draft.trim() === "" ? fallback : Number(draft);
+        const committed = clampValue(parsed);
+        setDraft(String(committed));
+        onCommit(committed);
+      }}
+      className={className}
+    />
+  );
+};
 
 export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
   setup,
@@ -44,6 +119,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
   onAddSlot,
   onRemoveSlot,
   onContinue,
+  onSendToRecipient,
   isFr = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -51,6 +127,15 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
   const [previewPage, setPreviewPage] = useState<number>(1);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const prevSlotCountRef = useRef<number>(slots.length);
   React.useEffect(() => {
@@ -133,15 +218,23 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
     });
   };
 
-  const handleContinueClick = () => {
+  const validateSetupBeforeAction = (): boolean => {
     setErrorMsg(null);
+    if (setup.carrierPreset === "Other" && !setup.customCarrierName.trim()) {
+      setErrorMsg(
+        isFr
+          ? "Veuillez saisir le nom de l'assureur ou de l'institution."
+          : "Please enter the Custom Carrier Name before continuing."
+      );
+      return false;
+    }
     if (!setup.formCode.trim()) {
       setErrorMsg(
         isFr
           ? "Veuillez saisir le code ou le nom du formulaire avant de continuer."
           : "Please enter a Form Code or Document Name before continuing."
       );
-      return;
+      return false;
     }
     if (!setup.clientNames.trim()) {
       setErrorMsg(
@@ -149,7 +242,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
           ? "Veuillez saisir le(s) nom(s) complet(s) du client."
           : "Please enter the Client Full Name(s)."
       );
-      return;
+      return false;
     }
     if (!basePdfBytes) {
       setErrorMsg(
@@ -157,7 +250,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
           ? "Téléversez un PDF de base ou cliquez sur « Charger le PDF exemple » pour continuer."
           : "Upload a base PDF or click Load Sample Carrier PDF before proceeding."
       );
-      return;
+      return false;
     }
     if (slots.length === 0) {
       setErrorMsg(
@@ -165,16 +258,31 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
           ? "Ajoutez au moins un champ de signature ou d'initiales."
           : "Add at least one signature or initial placement slot."
       );
-      return;
+      return false;
     }
-    onContinue();
+    return true;
+  };
+
+  const handleContinueClick = () => {
+    if (validateSetupBeforeAction()) {
+      onContinue();
+    }
+  };
+
+  const handleSendToRecipientClick = () => {
+    if (validateSetupBeforeAction()) {
+      onSendToRecipient?.();
+    }
   };
 
   const handleCopyClientLink = async () => {
     const cleanUrl = `${window.location.origin}${window.location.pathname}?mode=client`;
     const markCopied = () => {
       setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2500);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setLinkCopied(false), 2500);
     };
     const fallbackCopy = () => {
       try {
@@ -482,7 +590,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onAddSlot();
+                  onAddSlot(previewPage);
                 }}
                 className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
@@ -564,14 +672,14 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
 
                         <label className="text-xs text-slate-600 flex items-center gap-1.5">
                           <span>{isFr ? "Page" : "Page"}</span>
-                          <input
-                            type="number"
+                          <NumericField
+                            value={slot.pageNumber}
                             min={1}
                             max={setup.pageCount > 0 ? setup.pageCount : 99}
-                            value={slot.pageNumber}
-                            onChange={(e) => {
-                              const maxPage = setup.pageCount > 0 ? setup.pageCount : 99;
-                              const p = Math.min(maxPage, Math.max(1, Number(e.target.value) || 1));
+                            step={1}
+                            integer
+                            fallback={1}
+                            onCommit={(p) => {
                               onUpdateSlot(slot.id, { pageNumber: p });
                               setPreviewPage(p);
                             }}
@@ -597,48 +705,37 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                       <label className="space-y-1">
                         <span className="text-slate-500 block">X</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max={Number(Math.max(0.01, 0.99 - slot.width).toFixed(2))}
+                        <NumericField
                           value={slot.x}
-                          onChange={(e) => {
-                            const maxX = Math.max(0.01, 0.99 - slot.width);
-                            onUpdateSlot(slot.id, {
-                              x: Number(Math.max(0, Math.min(maxX, Number(e.target.value) || 0)).toFixed(2)),
-                            });
-                          }}
+                          min={0.01}
+                          max={Number(Math.max(0.01, 0.99 - slot.width).toFixed(2))}
+                          step="0.01"
+                          fallback={0.08}
+                          onCommit={(nextX) => onUpdateSlot(slot.id, { x: nextX })}
                           className="w-full min-h-[36px] px-2 py-1 font-mono tabular-nums bg-white border border-slate-300 rounded text-slate-900"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-slate-500 block">Y</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max={Number(Math.max(0.01, 0.99 - slot.height).toFixed(2))}
+                        <NumericField
                           value={slot.y}
-                          onChange={(e) => {
-                            const maxY = Math.max(0.01, 0.99 - slot.height);
-                            onUpdateSlot(slot.id, {
-                              y: Number(Math.max(0, Math.min(maxY, Number(e.target.value) || 0)).toFixed(2)),
-                            });
-                          }}
+                          min={0.01}
+                          max={Number(Math.max(0.01, 0.99 - slot.height).toFixed(2))}
+                          step="0.01"
+                          fallback={0.72}
+                          onCommit={(nextY) => onUpdateSlot(slot.id, { y: nextY })}
                           className="w-full min-h-[36px] px-2 py-1 font-mono tabular-nums bg-white border border-slate-300 rounded text-slate-900"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-slate-500 block">{isFr ? "Larg." : "Width"}</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0.08"
-                          max="0.95"
+                        <NumericField
                           value={slot.width}
-                          onChange={(e) => {
-                            const nextW = Number(Math.max(0.08, Math.min(0.95, Number(e.target.value) || 0.2)).toFixed(2));
+                          min={0.08}
+                          max={0.95}
+                          step="0.01"
+                          fallback={0.36}
+                          onCommit={(nextW) => {
                             const nextX = Number(Math.min(slot.x, Math.max(0.01, 0.99 - nextW)).toFixed(2));
                             onUpdateSlot(slot.id, { width: nextW, x: nextX });
                           }}
@@ -647,14 +744,13 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                       </label>
                       <label className="space-y-1">
                         <span className="text-slate-500 block">{isFr ? "Haut." : "Height"}</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0.04"
-                          max="0.55"
+                        <NumericField
                           value={slot.height}
-                          onChange={(e) => {
-                            const nextH = Number(Math.max(0.04, Math.min(0.55, Number(e.target.value) || 0.08)).toFixed(2));
+                          min={0.04}
+                          max={0.55}
+                          step="0.01"
+                          fallback={0.08}
+                          onCommit={(nextH) => {
                             const nextY = Number(Math.min(slot.y, Math.max(0.01, 0.99 - nextH)).toFixed(2));
                             onUpdateSlot(slot.id, { height: nextH, y: nextY });
                           }}
@@ -756,7 +852,20 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
             </div>
           )}
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {onSendToRecipient && (
+              <button
+                type="button"
+                onClick={handleSendToRecipientClick}
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md border border-[#0f2942] bg-white text-[#0f2942] hover:bg-slate-50 transition-colors sm:whitespace-nowrap text-center cursor-pointer"
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {isFr ? "Envoyer au destinataire" : "Send to Recipient"}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleContinueClick}

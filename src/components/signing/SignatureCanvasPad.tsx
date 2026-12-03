@@ -119,6 +119,13 @@ export const SignatureCanvasPad: React.FC<SignatureCanvasPadProps> = ({
           ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
         }
         ctx.stroke();
+
+        if (i === pts.length - 1) {
+          ctx.beginPath();
+          ctx.moveTo(midX, midY);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
       }
     }
 
@@ -289,6 +296,13 @@ export const SignatureCanvasPad: React.FC<SignatureCanvasPadProps> = ({
           ctx.quadraticCurveTo(px, py, mx, my);
         }
         ctx.stroke();
+
+        if (i === pts.length - 1) {
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+        }
       }
     }
 
@@ -361,6 +375,12 @@ export const SignatureCanvasPad: React.FC<SignatureCanvasPadProps> = ({
         pointCount: report.pointCount,
         pathLengthPx: Math.round(report.pathLengthPx),
       });
+    } catch {
+      setValidationError(
+        isFr
+          ? "Impossible de générer l'image PNG de la signature. Veuillez réessayer."
+          : "Unable to export signature image. Please draw again and retry."
+      );
     } finally {
       setIsConfirming(false);
     }
@@ -428,6 +448,7 @@ export const SignatureCanvasPad: React.FC<SignatureCanvasPadProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={finishStroke}
             onPointerCancel={finishStroke}
+            onLostPointerCapture={finishStroke}
             onContextMenu={(e) => e.preventDefault()}
             className="w-full h-48 sm:h-56 block cursor-crosshair touch-none select-none bg-white"
           />

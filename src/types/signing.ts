@@ -93,3 +93,56 @@ export interface StrokeComplexityReport {
   boundingHeightPx: number;
   reason?: string;
 }
+
+export type EnvelopeStatus = "pending" | "completed" | "revoked" | "archived";
+
+export interface SigningEnvelopeRecord {
+  id: string;
+  adminUid: string;
+  adminEmail: string;
+  sessionToken: string;
+  carrierName: string;
+  formCode: string;
+  contractNumber?: string;
+  clientNames: string;
+  recipientEmail: string;
+  recipientNote?: string;
+  status: EnvelopeStatus;
+  emailSent: boolean;
+  expiresAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+  completedAtIso?: string;
+  signedSha256Hex?: string;
+  signedPdfChunkCount?: number;
+  signedFileName?: string;
+}
+
+export interface SigningSessionRecord {
+  sessionToken: string;
+  envelopeId: string;
+  adminUid: string;
+  carrierName: string;
+  formCode: string;
+  clientDisplayName: string;
+  instructions: string;
+  pageCount: number;
+  basePdfChunkCount: number;
+  slots: SignatureSlotConfig[];
+  status: "pending" | "completed" | "revoked";
+  expiresAtIso: string;
+  signedPdfChunkCount?: number;
+  signedSha256Hex?: string;
+  signedFileName?: string;
+  signedSlotCount?: number;
+}
+
+export interface EnvelopeDispatchResult {
+  envelopeId: string;
+  sessionToken: string;
+  signingUrl: string;
+  emailSent: boolean;
+  emailMessage?: string;
+  expiresAtIso: string;
+}
+

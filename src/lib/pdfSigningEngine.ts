@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, PageSizes } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, PageSizes, degrees } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type {
@@ -11,7 +11,9 @@ import type {
 } from "../types/signing.ts";
 
 // Configure local bundled Web Worker for pdfjs-dist (no external CDN dependency)
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+if (typeof pdfWorkerUrl === "string" && pdfWorkerUrl) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+}
 
 export const MAX_PDF_BYTES = 25 * 1024 * 1024; // 25 MB client memory guard
 export const MAX_PDF_PAGES = 150;
@@ -96,27 +98,72 @@ export function getResolvedCarrierName(setup: DocumentSetupState): string {
   return setup.carrierPreset;
 }
 
+function sha256PureJsHex(data: Uint8Array): string {
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+  const rotr = (n: number, x: number) => (x >>> n) | (x << (32 - n));
+  const H = new Uint32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ]);
+  const bitLen = data.length * 8;
+  const paddedLen = Math.ceil((data.length + 9) / 64) * 64;
+  const padded = new Uint8Array(paddedLen);
+  padded.set(data);
+  padded[data.length] = 0x80;
+  const dv = new DataView(padded.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  const W = new Uint32Array(64);
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let t = 0; t < 16; t++) {
+      W[t] = dv.getUint32(offset + t * 4, false);
+    }
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+      const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+    H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+    H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return Array.from(H).map((v) => v.toString(16).padStart(8, "0")).join("");
+}
+
 /**
- * Computes client-side SHA-256 hex digest using Web Crypto API.
+ * Computes client-side SHA-256 hex digest using Web Crypto API (with pure-JS SHA-256 fallback).
  */
 export async function computeBytesSha256(bytes: Uint8Array): Promise<string> {
-  if (typeof window !== "undefined" && window.crypto?.subtle) {
+  if (typeof globalThis !== "undefined" && globalThis.crypto?.subtle) {
     const bufferCopy = new Uint8Array(bytes).buffer;
-    const digest = await window.crypto.subtle.digest("SHA-256", bufferCopy);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bufferCopy);
     return Array.from(new Uint8Array(digest))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
   }
-  // Fallback deterministic FNV-1a 256-bit style hex if subtle crypto is unavailable in a test sandbox
-  let h1 = 0x811c9dc5;
-  let h2 = 0x9e3779b9;
-  for (let i = 0; i < bytes.length; i++) {
-    h1 ^= bytes[i];
-    h1 = Math.imul(h1, 0x01000193);
-    h2 ^= bytes[bytes.length - 1 - i];
-    h2 = Math.imul(h2, 0x85ebca6b);
-  }
-  return `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+  return sha256PureJsHex(bytes);
 }
 
 /**
@@ -171,7 +218,7 @@ export function analyzeSignatureComplexity(
     };
   }
 
-  if (pointCount < 14 || pathLengthPx < 55) {
+  if (pointCount < 6 || pathLengthPx < 32) {
     return {
       isValid: false,
       strokeCount,
@@ -185,7 +232,7 @@ export function analyzeSignatureComplexity(
     };
   }
 
-  if (boundingWidthPx < 24 && boundingHeightPx < 18) {
+  if (boundingWidthPx < 18 && boundingHeightPx < 14) {
     return {
       isValid: false,
       strokeCount,
@@ -274,68 +321,81 @@ export async function renderPdfPageToCanvas(params: {
     useSystemFonts: true,
   });
 
+  const onAbortLoad = () => {
+    loadingTask.destroy().catch(() => {});
+  };
   if (signal) {
-    signal.addEventListener("abort", () => {
+    if (signal.aborted) {
       loadingTask.destroy().catch(() => {});
+      throw new DOMException("Aborted", "AbortError");
+    }
+    signal.addEventListener("abort", onAbortLoad, { once: true });
+  }
+
+  let pdfDoc: Awaited<typeof loadingTask.promise> | null = null;
+  try {
+    pdfDoc = await loadingTask.promise;
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+
+    const pageCount = pdfDoc.numPages;
+    const clampedPage = Math.max(1, Math.min(pageNumber, pageCount));
+    const page = await pdfDoc.getPage(clampedPage);
+
+    const unscaledViewport = page.getViewport({ scale: 1 });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const cssScale = targetWidth / unscaledViewport.width;
+    const viewport = page.getViewport({ scale: cssScale * dpr });
+
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    canvas.style.width = "100%";
+    canvas.style.height = "auto";
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Unable to acquire 2D canvas context for PDF rendering.");
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const renderTask = page.render({
+      canvasContext: ctx,
+      viewport,
+      canvas,
     });
-  }
 
-  const pdfDoc = await loadingTask.promise;
-  if (signal?.aborted) {
-    await pdfDoc.cleanup();
-    loadingTask.destroy().catch(() => {});
-    throw new DOMException("Aborted", "AbortError");
-  }
-
-  const pageCount = pdfDoc.numPages;
-  const clampedPage = Math.max(1, Math.min(pageNumber, pageCount));
-  const page = await pdfDoc.getPage(clampedPage);
-
-  const unscaledViewport = page.getViewport({ scale: 1 });
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  const cssScale = targetWidth / unscaledViewport.width;
-  const viewport = page.getViewport({ scale: cssScale * dpr });
-
-  canvas.width = Math.floor(viewport.width);
-  canvas.height = Math.floor(viewport.height);
-  canvas.style.width = "100%";
-  canvas.style.height = "auto";
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    await pdfDoc.cleanup();
-    loadingTask.destroy().catch(() => {});
-    throw new Error("Unable to acquire 2D canvas context for PDF rendering.");
-  }
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const renderTask = page.render({
-    canvasContext: ctx,
-    viewport,
-    canvas,
-  });
-
-  if (signal) {
-    signal.addEventListener("abort", () => {
+    const onAbortRender = () => {
       try {
         renderTask.cancel();
       } catch {
         // Ignore abort race
       }
-    });
+    };
+    if (signal) {
+      signal.addEventListener("abort", onAbortRender, { once: true });
+    }
+
+    try {
+      await renderTask.promise;
+    } finally {
+      signal?.removeEventListener("abort", onAbortRender);
+    }
+
+    return {
+      width: unscaledViewport.width,
+      height: unscaledViewport.height,
+      pageCount,
+    };
+  } finally {
+    signal?.removeEventListener("abort", onAbortLoad);
+    if (pdfDoc) {
+      await pdfDoc.cleanup().catch(() => {});
+    }
+    await loadingTask.destroy().catch(() => {});
   }
-
-  await renderTask.promise;
-  await pdfDoc.cleanup();
-  loadingTask.destroy().catch(() => {});
-
-  return {
-    width: unscaledViewport.width,
-    height: unscaledViewport.height,
-    pageCount,
-  };
 }
 
 /**
@@ -405,7 +465,15 @@ export async function generateSampleCarrierPdf(setup: DocumentSetupState): Promi
   let cursorY = h1 - 134;
   for (const [k, v] of rows1) {
     page1.drawText(k, { x: 46, y: cursorY, size: 10, font: helveticaBold, color: slate600 });
-    page1.drawText(v, { x: 200, y: cursorY, size: 10, font: helvetica, color: slate900 });
+    page1.drawText(v, {
+      x: 200,
+      y: cursorY,
+      size: 10,
+      font: helvetica,
+      color: slate900,
+      maxWidth: w1 - 246,
+      lineHeight: 13,
+    });
     cursorY -= 20;
   }
 
@@ -578,7 +646,16 @@ export async function assembleSignedPdf(params: {
     const safePageNum = Number.isFinite(slot.pageNumber) ? Math.round(slot.pageNumber) : 1;
     const targetIndex = Math.max(0, Math.min(safePageNum - 1, pages.length - 1));
     const page = pages[targetIndex];
-    const { width: pageW, height: pageH } = page.getSize();
+    const cropBox = page.getCropBox();
+    const cx = cropBox.x;
+    const cy = cropBox.y;
+    const cw = cropBox.width;
+    const ch = cropBox.height;
+
+    const rawAngle = page.getRotation().angle % 360;
+    const rot = (rawAngle < 0 ? rawAngle + 360 : rawAngle) as 0 | 90 | 180 | 270;
+    const visW = rot === 90 || rot === 270 ? ch : cw;
+    const visH = rot === 90 || rot === 270 ? cw : ch;
 
     const embeddedPng = await pdfDoc.embedPng(captured.pngBytes);
 
@@ -587,25 +664,47 @@ export async function assembleSignedPdf(params: {
     const safeX = Number.isFinite(slot.x) ? Math.max(0, Math.min(1 - safeW, slot.x)) : 0.08;
     const safeY = Number.isFinite(slot.y) ? Math.max(0, Math.min(1 - safeH, slot.y)) : 0.72;
 
-    const boxX = safeX * pageW;
-    const boxW = safeW * pageW;
-    const boxH = safeH * pageH;
-    // PDF origin is bottom-left; slot.y is measured from top edge
-    const boxY = pageH - (safeY + safeH) * pageH;
+    const boxLeftVis = safeX * visW;
+    const boxTopVis = safeY * visH;
+    const boxWVis = safeW * visW;
+    const boxHVis = safeH * visH;
 
-    // Fit PNG proportionally inside the target signature box
+    // Fit PNG proportionally inside the target visual signature box
     const imgDims = embeddedPng.scale(1);
-    const scale = Math.min(boxW / imgDims.width, boxH / imgDims.height);
+    const scale = Math.min(boxWVis / imgDims.width, boxHVis / imgDims.height);
     const drawW = imgDims.width * scale;
     const drawH = imgDims.height * scale;
-    const drawX = boxX + (boxW - drawW) / 2;
-    const drawY = boxY + (boxH - drawH) / 2;
+    const drawLeftVis = boxLeftVis + (boxWVis - drawW) / 2;
+    const drawBottomVis = boxTopVis + (boxHVis - drawH) / 2 + drawH;
+
+    let drawX: number;
+    let drawY: number;
+    let drawRotate = 0;
+
+    if (rot === 90) {
+      drawX = cx + drawBottomVis;
+      drawY = cy + drawLeftVis;
+      drawRotate = 90;
+    } else if (rot === 180) {
+      drawX = cx + cw - drawLeftVis;
+      drawY = cy + drawBottomVis;
+      drawRotate = 180;
+    } else if (rot === 270) {
+      drawX = cx + cw - drawBottomVis;
+      drawY = cy + ch - drawLeftVis;
+      drawRotate = 270;
+    } else {
+      drawX = cx + drawLeftVis;
+      drawY = cy + ch - drawBottomVis;
+      drawRotate = 0;
+    }
 
     page.drawImage(embeddedPng, {
       x: drawX,
       y: drawY,
       width: drawW,
       height: drawH,
+      ...(drawRotate !== 0 ? { rotate: degrees(drawRotate) } : {}),
     });
   }
 
@@ -670,7 +769,15 @@ export async function assembleSignedPdf(params: {
 
     for (const [label, value] of summaryPairs) {
       attPage.drawText(label, { x: 48, y, size: 9.5, font: fontBold, color: slate600 });
-      attPage.drawText(value.slice(0, 72), { x: 215, y, size: 9.5, font: fontRegular, color: slate900 });
+      attPage.drawText(value.slice(0, 72), {
+        x: 215,
+        y,
+        size: 9.5,
+        font: fontRegular,
+        color: slate900,
+        maxWidth: aw - 260,
+        lineHeight: 12,
+      });
       y -= 17;
     }
 
@@ -704,8 +811,11 @@ export async function assembleSignedPdf(params: {
     attPage.drawText("Stroke Hash (Prefix)", { x: 448, y, size: 8.5, font: fontBold, color: slate600 });
     y -= 20;
 
+    let renderedSlotRows = 0;
     for (const slot of slots) {
-      if (y < 230) break;
+      // Reserve >= 250pt below Section 2 so Section 3 + Advisor signature box never collide
+      if (y < 292) break;
+      renderedSlotRows++;
       const cap = capturedBySlot[slot.id];
       const baseLabel = toWinAnsiSafeText(slot.label, 34) || "Signature Slot";
       attPage.drawText(slot.optional ? `${baseLabel.slice(0, 28)} (Opt.)` : baseLabel, {
@@ -755,6 +865,20 @@ export async function assembleSignedPdf(params: {
           color: slate600,
         });
       }
+      y -= 16;
+    }
+
+    if (renderedSlotRows < slots.length) {
+      attPage.drawText(
+        `+ ${slots.length - renderedSlotRows} additional slot(s) stamped in preceding pages`,
+        {
+          x: 50,
+          y,
+          size: 8.5,
+          font: fontRegular,
+          color: slate600,
+        }
+      );
       y -= 16;
     }
 

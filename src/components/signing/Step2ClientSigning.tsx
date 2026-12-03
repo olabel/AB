@@ -18,6 +18,10 @@ export interface Step2ClientSigningProps {
   onClearSlotSignature: (slotId: string) => void;
   onBack: () => void;
   onFinishSigning: () => void;
+  isAssembling?: boolean;
+  backLabel?: string;
+  finishLabel?: string;
+  assemblingLabel?: string;
   isFr?: boolean;
 }
 
@@ -30,6 +34,10 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
   onClearSlotSignature,
   onBack,
   onFinishSigning,
+  isAssembling = false,
+  backLabel,
+  finishLabel,
+  assemblingLabel,
   isFr = false,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -279,7 +287,7 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
               className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>{isFr ? "Retour à la configuration" : "Back to Setup"}</span>
+              <span>{backLabel || (isFr ? "Retour à la configuration" : "Back to Setup")}</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -287,7 +295,8 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
                 <button
                   type="button"
                   onClick={handleSkipOptional}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors sm:whitespace-nowrap text-center cursor-pointer"
+                  disabled={isAssembling}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-45 disabled:pointer-events-none transition-colors sm:whitespace-nowrap text-center cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
                   <span>{isFr ? "Passer (facultatif)" : "Skip Optional Slot"}</span>
@@ -297,17 +306,21 @@ export const Step2ClientSigning: React.FC<Step2ClientSigningProps> = ({
               <button
                 type="button"
                 onClick={onFinishSigning}
-                disabled={!canProceed}
+                disabled={!canProceed || isAssembling}
                 className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-45 disabled:pointer-events-none transition-colors sm:whitespace-nowrap text-center cursor-pointer"
               >
                 <span>
-                  {setup.includeAdvisorAttestation
-                    ? isFr
-                      ? "Continuer vers l'attestation du conseiller"
-                      : "Continue to Advisor Attestation"
-                    : isFr
-                      ? "Assembler le PDF final"
-                      : "Assemble Final Signed PDF"}
+                  {isAssembling
+                    ? assemblingLabel ||
+                      (isFr ? "Assemblage du PDF..." : "Assembling Signed PDF...")
+                    : finishLabel ||
+                      (setup.includeAdvisorAttestation
+                        ? isFr
+                          ? "Continuer vers l'attestation du conseiller"
+                          : "Continue to Advisor Attestation"
+                        : isFr
+                          ? "Assembler le PDF final"
+                          : "Assemble Final Signed PDF")}
                 </span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>

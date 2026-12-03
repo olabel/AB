@@ -29,6 +29,14 @@ function getApiHandlers() {
   return apiHandlersPromise;
 }
 
+let signingApiHandlersPromise: Promise<typeof import("./src/server/signingApiHandlers.ts")> | null = null;
+function getSigningApiHandlers() {
+  if (!signingApiHandlersPromise) {
+    signingApiHandlersPromise = import("./src/server/signingApiHandlers.ts");
+  }
+  return signingApiHandlersPromise;
+}
+
 let newsServicePromise: Promise<typeof import("./src/services/newsService.ts")> | null = null;
 function getNewsService() {
   if (!newsServicePromise) {
@@ -129,17 +137,35 @@ app.disable("x-powered-by");
 // --------------------------------------------------------------------------
 app.use((req: Request, res: Response, next: NextFunction) => {
   const isIntakeHost = req.hostname?.toLowerCase() === "intake.ahmedbello.com";
+  const normalizedPath = (req.path || "/").toLowerCase().replace(/\/+$/, "") || "/";
+  const isSigningRoute =
+    normalizedPath === "/sign" ||
+    normalizedPath === "/fr/sign" ||
+    normalizedPath === "/client-signature" ||
+    normalizedPath === "/fr/client-signature";
   const isPrivateRoute =
-    req.path === "/sign" ||
-    req.path === "/fr/sign" ||
-    req.path === "/client-signature" ||
-    req.path === "/fr/client-signature" ||
-    req.path === "/confirm-subscription" ||
-    req.path === "/fr/confirm-subscription";
+    isSigningRoute ||
+    normalizedPath === "/confirm-subscription" ||
+    normalizedPath === "/fr/confirm-subscription";
 
   let cspDirectives: string;
   if (isProduction) {
-    if (isIntakeHost || isPrivateRoute) {
+    if (isSigningRoute) {
+      cspDirectives = [
+        "default-src 'self'",
+        "script-src 'self' https://apis.google.com",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+        "font-src 'self' data:",
+        "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
+        "frame-src https://gen-lang-client-0965908297.firebaseapp.com https://accounts.google.com",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+      ].join("; ");
+    } else if (isIntakeHost || isPrivateRoute) {
       cspDirectives = [
         "default-src 'self'",
         "script-src 'self'",
@@ -401,6 +427,42 @@ app.options("/api/confirm-subscription", async (req: Request, res: Response, nex
 app.all("/api/confirm-subscription", (_req: Request, res: Response) => {
   res.setHeader("Allow", "GET, POST, OPTIONS");
   return res.status(405).json({ success: false, error: "method_not_allowed" });
+});
+
+// --------------------------------------------------------------------------
+// 5d. Remote Signing Email Dispatch & Return Notification Endpoints
+// --------------------------------------------------------------------------
+app.options("/api/signing/send-invite", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningSendInvite } = await getSigningApiHandlers();
+    return await handleSigningSendInvite(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.post("/api/signing/send-invite", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningSendInvite } = await getSigningApiHandlers();
+    return await handleSigningSendInvite(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.options("/api/signing/notify-completed", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningNotifyCompleted } = await getSigningApiHandlers();
+    return await handleSigningNotifyCompleted(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.post("/api/signing/notify-completed", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningNotifyCompleted } = await getSigningApiHandlers();
+    return await handleSigningNotifyCompleted(req, res);
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Prevent Express HTML fallback from ever being served for /_vercel/* analytics paths

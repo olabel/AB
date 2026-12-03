@@ -98,6 +98,257 @@
         }
       },
       "required": ["email", "confirmedAt", "consentWording", "ip"]
+    },
+    "SigningEnvelope": {
+      "title": "SigningEnvelope",
+      "description": "Admin-private signing request tracking metadata, recipient PII, and returned PDF status",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created this envelope",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email of the admin creator",
+          "maxLength": 120
+        },
+        "sessionToken": {
+          "type": "string",
+          "description": "Cryptographic capability token linking to the isolated signing_sessions document",
+          "minLength": 32,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "carrierName": {
+          "type": "string",
+          "description": "Resolved insurance carrier or financial institution name",
+          "maxLength": 120
+        },
+        "formCode": {
+          "type": "string",
+          "description": "Form code or document title",
+          "maxLength": 120
+        },
+        "contractNumber": {
+          "type": "string",
+          "description": "Optional contract or policy reference",
+          "maxLength": 80
+        },
+        "clientNames": {
+          "type": "string",
+          "description": "Full client / recipient name(s)",
+          "maxLength": 160
+        },
+        "recipientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Recipient email address (isolated exclusively to admin collection)",
+          "maxLength": 120
+        },
+        "recipientNote": {
+          "type": "string",
+          "description": "Optional advisor note or signing instructions",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "revoked", "archived"],
+          "description": "Envelope lifecycle status"
+        },
+        "emailSent": {
+          "type": "boolean",
+          "description": "Whether an invitation email was dispatched via Resend"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Expiration timestamp for recipient link"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when recipient completed signing"
+        },
+        "signedSha256Hex": {
+          "type": "string",
+          "description": "64-char SHA-256 hex digest of final signed PDF",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signedPdfChunkCount": {
+          "type": "integer",
+          "description": "Number of signed PDF chunks stored in session"
+        },
+        "signedFileName": {
+          "type": "string",
+          "description": "Filename of assembled signed PDF",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "adminUid",
+        "adminEmail",
+        "sessionToken",
+        "carrierName",
+        "formCode",
+        "clientNames",
+        "recipientEmail",
+        "status",
+        "emailSent",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SigningSession": {
+      "title": "SigningSession",
+      "description": "Capability-token scoped remote signing workspace metadata without email or contract PII",
+      "type": "object",
+      "properties": {
+        "envelopeId": {
+          "type": "string",
+          "description": "Parent envelope document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminUid": {
+          "type": "string",
+          "description": "Admin creator UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "carrierName": {
+          "type": "string",
+          "description": "Carrier or institution name",
+          "maxLength": 120
+        },
+        "formCode": {
+          "type": "string",
+          "description": "Form code or document name",
+          "maxLength": 120
+        },
+        "clientDisplayName": {
+          "type": "string",
+          "description": "Signer display name for on-screen confirmation",
+          "maxLength": 160
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Non-sensitive instructions for the signer",
+          "maxLength": 500
+        },
+        "pageCount": {
+          "type": "integer",
+          "description": "Number of pages in base PDF"
+        },
+        "basePdfChunkCount": {
+          "type": "integer",
+          "description": "Number of base PDF chunks stored under base_chunks"
+        },
+        "slots": {
+          "type": "array",
+          "description": "Pre-placed normalized signature slot definitions"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "revoked"],
+          "description": "Signing session state"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Session expiration timestamp"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        },
+        "signedPdfChunkCount": {
+          "type": "integer",
+          "description": "Number of signed PDF chunks uploaded by recipient"
+        },
+        "signedSha256Hex": {
+          "type": "string",
+          "description": "64-char SHA-256 hex digest of signed PDF",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signedFileName": {
+          "type": "string",
+          "description": "Signed PDF filename",
+          "maxLength": 160
+        },
+        "signedSlotCount": {
+          "type": "integer",
+          "description": "Number of confirmed signatures stamped onto PDF"
+        },
+        "signedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of completion"
+        }
+      },
+      "required": [
+        "envelopeId",
+        "adminUid",
+        "carrierName",
+        "formCode",
+        "clientDisplayName",
+        "instructions",
+        "pageCount",
+        "basePdfChunkCount",
+        "slots",
+        "status",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PdfChunk": {
+      "title": "PdfChunk",
+      "description": "Fixed-size base64 chunk of a PDF document stored safely under the 1 MiB Firestore document cap",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "description": "0-based sequential chunk index"
+        },
+        "dataB64": {
+          "type": "string",
+          "description": "Base64-encoded binary slice (max 750,000 ASCII chars)",
+          "maxLength": 750000
+        },
+        "sha256Hex": {
+          "type": "string",
+          "description": "64-char SHA-256 hex checksum of this chunk's binary bytes",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": ["index", "dataB64", "sha256Hex"]
     }
   },
   "firestore": {
@@ -108,6 +359,22 @@
     "/subscribers/{subscriberId}": {
       "schema": "Subscriber",
       "description": "CASL compliant double opt-in subscribers"
+    },
+    "/signing_envelopes/{envelopeId}": {
+      "schema": "SigningEnvelope",
+      "description": "Admin-private outbound signing envelopes and returned signed document index"
+    },
+    "/signing_sessions/{sessionToken}": {
+      "schema": "SigningSession",
+      "description": "Capability-token scoped remote signing sessions (free of email and contract PII)"
+    },
+    "/signing_sessions/{sessionToken}/base_chunks/{chunkId}": {
+      "schema": "PdfChunk",
+      "description": "Unsigned base PDF binary chunks readable while session is pending and unexpired"
+    },
+    "/signing_sessions/{sessionToken}/signed_chunks/{chunkId}": {
+      "schema": "PdfChunk",
+      "description": "Completed signed PDF chunks write-once by recipient and readable strictly by Admin"
     }
   }
 }

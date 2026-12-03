@@ -1,16 +1,231 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ping check collection for SDK connection verification
-    match /test/{docId} {
-      allow read: if true;
-      allow write: if false;
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
     }
 
-    // Leads & Subscribers: All client direct writes are strictly DENIED.
-    // Ingestion occurs exclusively through authenticated server-side handlers
-    // utilizing the Firebase Admin SDK with service account credentials,
-    // eliminating client-side CASL tampering, bot injections, and rule bypass.
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSessionTokenId(token) {
+      return token is string && token.size() >= 32 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSha256(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidPdfFileName(name) {
+      return name is string &&
+        name.size() >= 5 &&
+        name.size() <= 160 &&
+        name.matches('^[a-zA-Z0-9._\\- ]{1,155}\\.pdf$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'olabel@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasActivePendingSession(token) {
+      return isValidSessionTokenId(token) &&
+        exists(/databases/$(database)/documents/signing_sessions/$(token)) &&
+        get(/databases/$(database)/documents/signing_sessions/$(token)).data.status == 'pending' &&
+        request.time < get(/databases/$(database)/documents/signing_sessions/$(token)).data.expiresAt;
+    }
+
+    function isValidEnvelopeData(data) {
+      return data.keys().hasAll([
+          'adminUid',
+          'adminEmail',
+          'sessionToken',
+          'carrierName',
+          'formCode',
+          'clientNames',
+          'recipientEmail',
+          'status',
+          'emailSent',
+          'expiresAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'adminUid',
+          'adminEmail',
+          'sessionToken',
+          'carrierName',
+          'formCode',
+          'contractNumber',
+          'clientNames',
+          'recipientEmail',
+          'recipientNote',
+          'status',
+          'emailSent',
+          'expiresAt',
+          'createdAt',
+          'updatedAt',
+          'completedAt',
+          'signedSha256Hex',
+          'signedPdfChunkCount',
+          'signedFileName'
+        ]) &&
+        isValidId(data.adminUid) &&
+        data.adminUid == request.auth.uid &&
+        data.adminEmail is string && data.adminEmail.size() >= 3 && data.adminEmail.size() <= 120 &&
+        isValidSessionTokenId(data.sessionToken) &&
+        data.carrierName is string && data.carrierName.size() >= 1 && data.carrierName.size() <= 120 &&
+        data.formCode is string && data.formCode.size() >= 1 && data.formCode.size() <= 120 &&
+        (!data.keys().hasAny(['contractNumber']) || (data.contractNumber is string && data.contractNumber.size() <= 80)) &&
+        data.clientNames is string && data.clientNames.size() >= 1 && data.clientNames.size() <= 160 &&
+        data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 120 &&
+        (!data.keys().hasAny(['recipientNote']) || (data.recipientNote is string && data.recipientNote.size() <= 500)) &&
+        data.status in ['pending', 'completed', 'revoked', 'archived'] &&
+        data.emailSent is bool &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!data.keys().hasAny(['completedAt']) || data.completedAt is timestamp) &&
+        (!data.keys().hasAny(['signedSha256Hex']) || isValidSha256(data.signedSha256Hex)) &&
+        (!data.keys().hasAny(['signedPdfChunkCount']) || (data.signedPdfChunkCount is int && data.signedPdfChunkCount >= 1 && data.signedPdfChunkCount <= 80)) &&
+        (!data.keys().hasAny(['signedFileName']) || isValidPdfFileName(data.signedFileName));
+    }
+
+    function isValidSigningSessionShape(data) {
+      return data.keys().hasAll([
+          'envelopeId',
+          'adminUid',
+          'carrierName',
+          'formCode',
+          'clientDisplayName',
+          'instructions',
+          'pageCount',
+          'basePdfChunkCount',
+          'slots',
+          'status',
+          'expiresAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'envelopeId',
+          'adminUid',
+          'carrierName',
+          'formCode',
+          'clientDisplayName',
+          'instructions',
+          'pageCount',
+          'basePdfChunkCount',
+          'slots',
+          'status',
+          'expiresAt',
+          'createdAt',
+          'updatedAt',
+          'signedPdfChunkCount',
+          'signedSha256Hex',
+          'signedFileName',
+          'signedSlotCount',
+          'signedAt'
+        ]) &&
+        isValidId(data.envelopeId) &&
+        isValidId(data.adminUid) &&
+        data.carrierName is string && data.carrierName.size() >= 1 && data.carrierName.size() <= 120 &&
+        data.formCode is string && data.formCode.size() >= 1 && data.formCode.size() <= 120 &&
+        data.clientDisplayName is string && data.clientDisplayName.size() >= 1 && data.clientDisplayName.size() <= 160 &&
+        data.instructions is string && data.instructions.size() <= 500 &&
+        data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 150 &&
+        data.basePdfChunkCount is int && data.basePdfChunkCount >= 1 && data.basePdfChunkCount <= 80 &&
+        data.slots is list && data.slots.size() >= 1 && data.slots.size() <= 25 && data.slots[0] is map &&
+        data.status in ['pending', 'completed', 'revoked'] &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!data.keys().hasAny(['signedSha256Hex']) || isValidSha256(data.signedSha256Hex)) &&
+        (!data.keys().hasAny(['signedPdfChunkCount']) || (data.signedPdfChunkCount is int && data.signedPdfChunkCount >= 1 && data.signedPdfChunkCount <= 80)) &&
+        (!data.keys().hasAny(['signedFileName']) || isValidPdfFileName(data.signedFileName)) &&
+        (!data.keys().hasAny(['signedSlotCount']) || (data.signedSlotCount is int && data.signedSlotCount >= 1 && data.signedSlotCount <= 25)) &&
+        (!data.keys().hasAny(['signedAt']) || data.signedAt is timestamp);
+    }
+
+    function isValidSigningSessionAdminUpdate(data, oldData) {
+      return data.envelopeId == oldData.envelopeId &&
+        data.adminUid == oldData.adminUid &&
+        data.createdAt == oldData.createdAt &&
+        data.updatedAt == request.time &&
+        data.diff(oldData).affectedKeys().hasOnly([
+          'status',
+          'expiresAt',
+          'instructions',
+          'updatedAt'
+        ]);
+    }
+
+    function isValidSigningSessionRecipientComplete(sessionToken, data, oldData) {
+      return oldData.status == 'pending' &&
+        request.time < oldData.expiresAt &&
+        data.status == 'completed' &&
+        data.diff(oldData).affectedKeys().hasOnly([
+          'status',
+          'signedPdfChunkCount',
+          'signedSha256Hex',
+          'signedFileName',
+          'signedSlotCount',
+          'signedAt',
+          'updatedAt'
+        ]) &&
+        data.envelopeId == oldData.envelopeId &&
+        data.adminUid == oldData.adminUid &&
+        data.createdAt == oldData.createdAt &&
+        data.updatedAt == request.time &&
+        data.signedAt == request.time &&
+        data.signedPdfChunkCount is int && data.signedPdfChunkCount >= 1 && data.signedPdfChunkCount <= 80 &&
+        isValidSha256(data.signedSha256Hex) &&
+        isValidPdfFileName(data.signedFileName) &&
+        data.signedSlotCount is int && data.signedSlotCount >= 1 && data.signedSlotCount <= 25 &&
+        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/signed_chunks/chunk_0) &&
+        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/signed_chunks/$('chunk_' + string(data.signedPdfChunkCount - 1)));
+    }
+
+    function isValidChunkDoc(data, chunkId) {
+      return data.keys().hasAll(['index', 'dataB64', 'sha256Hex']) &&
+        data.keys().hasOnly(['index', 'dataB64', 'sha256Hex']) &&
+        data.index is int &&
+        data.index >= 0 &&
+        data.index < 80 &&
+        chunkId == ('chunk_' + string(data.index)) &&
+        data.dataB64 is string &&
+        data.dataB64.size() >= 1 &&
+        data.dataB64.size() <= 750000 &&
+        isValidSha256(data.sha256Hex);
+    }
+
+    // Ping check collection for SDK connection verification
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Leads & Subscribers: Server-only ingestion via Firebase Admin SDK
     match /leads/{leadId} {
       allow read, write: if false;
     }
@@ -19,9 +234,93 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Default deny all other collections
-    match /{document=**} {
+    match /admins/{adminId} {
       allow read, write: if false;
+    }
+
+    // Admin-private envelopes containing recipient email and contract metadata
+    match /signing_envelopes/{envelopeId} {
+      allow get: if isValidId(envelopeId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(envelopeId) &&
+        isAdmin() &&
+        isValidEnvelopeData(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().expiresAt > request.time &&
+        incoming().status == 'pending';
+      allow update: if isValidId(envelopeId) &&
+        isAdmin() &&
+        isValidEnvelopeData(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().adminUid == existing().adminUid &&
+        incoming().adminEmail == existing().adminEmail &&
+        incoming().sessionToken == existing().sessionToken &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'emailSent',
+          'updatedAt',
+          'completedAt',
+          'signedSha256Hex',
+          'signedPdfChunkCount',
+          'signedFileName'
+        ]);
+      allow delete: if isValidId(envelopeId) && isAdmin();
+    }
+
+    // Capability-token scoped remote signing sessions (free of email PII)
+    match /signing_sessions/{sessionToken} {
+      allow list: if isAdmin();
+      allow get: if isValidId(sessionToken) && (
+        isAdmin() || (
+          isValidSessionTokenId(sessionToken) &&
+          resource != null &&
+          existing().status in ['pending', 'completed'] &&
+          request.time < existing().expiresAt
+        )
+      );
+      allow create: if isValidSessionTokenId(sessionToken) &&
+        isAdmin() &&
+        isValidSigningSessionShape(incoming()) &&
+        incoming().adminUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().expiresAt > request.time &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !incoming().keys().hasAny([
+          'signedPdfChunkCount',
+          'signedSha256Hex',
+          'signedFileName',
+          'signedSlotCount',
+          'signedAt'
+        ]);
+      allow update: if isValidSessionTokenId(sessionToken) &&
+        isValidSigningSessionShape(incoming()) && (
+        isAdmin()
+          ? isValidSigningSessionAdminUpdate(incoming(), existing())
+          : isValidSigningSessionRecipientComplete(sessionToken, incoming(), existing())
+      );
+      allow delete: if isValidId(sessionToken) && isAdmin();
+
+      match /base_chunks/{chunkId} {
+        allow list: if isAdmin();
+        allow get: if isValidId(chunkId) && (isAdmin() || hasActivePendingSession(sessionToken));
+        allow create: if isValidId(chunkId) &&
+          isAdmin() &&
+          isValidChunkDoc(incoming(), chunkId) &&
+          exists(/databases/$(database)/documents/signing_sessions/$(sessionToken));
+        allow update, delete: if isValidId(chunkId) && isAdmin();
+      }
+
+      match /signed_chunks/{chunkId} {
+        allow list: if isAdmin();
+        allow get: if isValidId(chunkId) && isAdmin();
+        allow create, update: if isValidId(chunkId) &&
+          isValidChunkDoc(incoming(), chunkId) &&
+          (isAdmin() || hasActivePendingSession(sessionToken));
+        allow delete: if isValidId(chunkId) && isAdmin();
+      }
     }
   }
 }

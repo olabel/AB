@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Download,
   Copy,
@@ -19,6 +19,7 @@ export interface Step4FinalOutputProps {
   result: AssemblyResult;
   onBack: () => void;
   onWipeSession: () => void;
+  hideBackButton?: boolean;
   isFr?: boolean;
 }
 
@@ -27,15 +28,28 @@ export const Step4FinalOutput: React.FC<Step4FinalOutputProps> = ({
   result,
   onBack,
   onWipeSession,
+  hideBackButton = false,
   isFr = false,
 }) => {
   const [copiedHash, setCopiedHash] = useState(false);
   const [previewPage, setPreviewPage] = useState(1);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopyChecksum = async () => {
     const markCopied = () => {
       setCopiedHash(true);
-      setTimeout(() => setCopiedHash(false), 2500);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedHash(false), 2500);
     };
     const fallbackCopy = () => {
       try {
@@ -145,20 +159,23 @@ export const Step4FinalOutput: React.FC<Step4FinalOutputProps> = ({
               <a
                 href={result.blobUrl}
                 download={result.fileName}
+                rel="noopener"
                 className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white transition-colors sm:whitespace-nowrap text-center no-underline"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{isFr ? "Télécharger le PDF signé" : "Download Signed PDF"}</span>
               </a>
 
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>{isFr ? "Modifier" : "Go Back"}</span>
-              </button>
+              {!hideBackButton && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>{isFr ? "Modifier" : "Go Back"}</span>
+                </button>
+              )}
             </div>
           </section>
 

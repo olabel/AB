@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Globe, Trash2, Lock, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Globe, Trash2, Lock, ArrowLeft, CheckCircle2, Inbox, FileSignature } from "lucide-react";
 import { SEO } from "../components/SEO.tsx";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { Step1DocumentSetup } from "../components/signing/Step1DocumentSetup.tsx";
 import { Step2ClientSigning } from "../components/signing/Step2ClientSigning.tsx";
 import { Step3AdvisorAttestation } from "../components/signing/Step3AdvisorAttestation.tsx";
 import { Step4FinalOutput } from "../components/signing/Step4FinalOutput.tsx";
+import { RemoteDispatchModal } from "../components/signing/RemoteDispatchModal.tsx";
+import { AdminEnvelopeModule } from "../components/signing/AdminEnvelopeModule.tsx";
+import { RecipientSigningFlow } from "../components/signing/RecipientSigningFlow.tsx";
 import {
   assembleSignedPdf,
   generateSampleCarrierPdf,
@@ -86,7 +89,16 @@ export const DocumentSigningPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isClientLinkMode = new URLSearchParams(location.search).get("mode") === "client";
+  const searchParams = new URLSearchParams(location.search);
+  const recipientSessionToken = searchParams.get("session")?.trim() || null;
+  const isAdminInboxQuery = searchParams.get("admin") === "inbox";
+  const isClientLinkMode = searchParams.get("mode") === "client";
+
+  const [workspaceView, setWorkspaceView] = useState<"workspace" | "admin">(
+    isAdminInboxQuery ? "admin" : "workspace"
+  );
+  const [dispatchOpen, setDispatchOpen] = useState(false);
+
   const [step, setStep] = useState<WorkflowStep>("setup");
   const [setup, setSetup] = useState<DocumentSetupState>(() =>
     createInitialSetup(isClientLinkMode ? "client-link" : "in-person")
@@ -141,10 +153,68 @@ export const DocumentSigningPage: React.FC = () => {
     }
   };
 
+  const invalidateAssemblyResult = () => {
+    revokeCurrentBlob();
+    setAssemblyResult((prev) => {
+      if (prev?.pdfBytes) {
+        // Zero outside render via queueMicrotask after state drops reference
+        const oldBytes = prev.pdfBytes;
+        queueMicrotask(() => oldBytes.fill(0));
+      }
+      return null;
+    });
+  };
+
+  useEffect(() => {
+    if (isClientLinkMode) {
+      setSetup((prev) => (prev.signingMode === "client-link" ? prev : { ...prev, signingMode: "client-link" }));
+    }
+  }, [isClientLinkMode]);
+
+  useEffect(() => {
+    if (isAdminInboxQuery) {
+      setWorkspaceView("admin");
+    }
+  }, [isAdminInboxQuery]);
+
+  const switchWorkspaceView = (nextView: "workspace" | "admin") => {
+    setWorkspaceView(nextView);
+    const params = new URLSearchParams(location.search);
+    if (nextView === "admin") {
+      params.set("admin", "inbox");
+    } else {
+      params.delete("admin");
+    }
+    const qs = params.toString();
+    navigate(`${location.pathname}${qs ? `?${qs}` : ""}`, { replace: true });
+  };
+
+  const handleOpenRemoteDispatch = async () => {
+    setAssemblyError(null);
+    try {
+      if (setup.pdfSource === "sample") {
+        const refreshedBytes = await generateSampleCarrierPdf({
+          ...setup,
+          signingMode: "client-link",
+        });
+        const prevBase = basePdfBytes;
+        setBasePdfBytes(refreshedBytes);
+        queueMicrotask(() => prevBase?.fill(0));
+      }
+      setDispatchOpen(true);
+    } catch {
+      setAssemblyError(
+        isFr
+          ? "Impossible de préparer le PDF exemple pour l'envoi."
+          : "Unable to prepare the sample PDF for remote dispatch."
+      );
+    }
+  };
+
   const handleLanguageSwitch = () => {
     const suffix = `${location.search}${location.hash}`;
     if (location.pathname.startsWith("/fr")) {
-      navigate(`${location.pathname.replace(/^\/fr/, "") || "/"}${suffix}`);
+      navigate(`${location.pathname.replace(/^\/fr(\/|$)/, "$1") || "/"}${suffix}`);
     } else {
       navigate(`/fr${location.pathname}${suffix}`);
     }
@@ -152,6 +222,7 @@ export const DocumentSigningPage: React.FC = () => {
 
   const handleUpdateSetup = (patch: Partial<DocumentSetupState>) => {
     setWipedBanner(false);
+    invalidateAssemblyResult();
     setSetup((prev) => ({ ...prev, ...patch }));
   };
 
@@ -162,13 +233,17 @@ export const DocumentSigningPage: React.FC = () => {
     const pageCount = await inspectPdfPageCount(bytes);
 
     const safeFileName = (file.name || "Document.pdf").replace(/[\u0000-\u001F\u007F<>]/g, "").slice(0, 120);
-    setBasePdfBytes((prev) => {
-      prev?.fill(0);
-      return bytes;
-    });
+    const prevBase = basePdfBytes;
+    const prevCaptured = Object.values(capturedBySlot);
+
+    setBasePdfBytes(bytes);
     setCapturedBySlot({});
-    revokeCurrentBlob();
-    setAssemblyResult(null);
+    invalidateAssemblyResult();
+
+    queueMicrotask(() => {
+      prevBase?.fill(0);
+      prevCaptured.forEach((cap) => cap.pngBytes.fill(0));
+    });
 
     setSetup((prev) => ({
       ...prev,
@@ -197,21 +272,31 @@ export const DocumentSigningPage: React.FC = () => {
       pageCount: 2,
     };
     const bytes = await generateSampleCarrierPdf(nextSetup);
+    const prevBase = basePdfBytes;
+    const prevCaptured = Object.values(capturedBySlot);
+
     setSetup(nextSetup);
     setBasePdfBytes(bytes);
     setSlots(createDefaultSlots());
     setCapturedBySlot({});
-    revokeCurrentBlob();
-    setAssemblyResult(null);
+    invalidateAssemblyResult();
+
+    queueMicrotask(() => {
+      prevBase?.fill(0);
+      prevCaptured.forEach((cap) => cap.pngBytes.fill(0));
+    });
   };
 
   const handleUpdateSlot = (id: string, patch: Partial<SignatureSlotConfig>) => {
+    invalidateAssemblyResult();
     setSlots((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   };
 
-  const handleAddSlot = () => {
+  const handleAddSlot = (targetPage?: number) => {
+    invalidateAssemblyResult();
     const nextNum = slots.length + 1;
-    const defaultPage = Math.min(1, Math.max(1, setup.pageCount || 1));
+    const maxPage = Math.max(1, setup.pageCount || 1);
+    const defaultPage = Math.max(1, Math.min(targetPage ?? 1, maxPage));
     setSlots((prev) => [
       ...prev,
       {
@@ -228,38 +313,56 @@ export const DocumentSigningPage: React.FC = () => {
   };
 
   const handleRemoveSlot = (id: string) => {
+    invalidateAssemblyResult();
+    const removedCap = capturedBySlot[id];
     setSlots((prev) => prev.filter((s) => s.id !== id));
     setCapturedBySlot((prev) => {
       const next = { ...prev };
       delete next[id];
       return next;
     });
+    if (removedCap) {
+      queueMicrotask(() => removedCap.pngBytes.fill(0));
+    }
   };
 
   const handleProceedFromSetup = async () => {
     setAssemblyError(null);
-    // If testing with built-in sample PDF, refresh rendered metadata into sample pages cleanly
-    if (setup.pdfSource === "sample") {
-      const refreshedBytes = await generateSampleCarrierPdf(setup);
-      setBasePdfBytes(refreshedBytes);
+    try {
+      // If testing with built-in sample PDF, refresh rendered metadata into sample pages cleanly
+      if (setup.pdfSource === "sample") {
+        const refreshedBytes = await generateSampleCarrierPdf(setup);
+        const prevBase = basePdfBytes;
+        setBasePdfBytes(refreshedBytes);
+        queueMicrotask(() => prevBase?.fill(0));
+      }
+      setStep("sign");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch {
+      setAssemblyError(
+        isFr
+          ? "Impossible de préparer le document PDF exemple. Veuillez réessayer."
+          : "Unable to prepare the sample PDF document. Please retry."
+      );
     }
-    setStep("sign");
-    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const handleConfirmSlotSignature = (slotId: string, captured: CapturedSignature) => {
+    invalidateAssemblyResult();
     setCapturedBySlot((prev) => ({ ...prev, [slotId]: captured }));
   };
 
   const handleClearSlotSignature = (slotId: string) => {
+    invalidateAssemblyResult();
+    const clearedCap = capturedBySlot[slotId];
     setCapturedBySlot((prev) => {
       const next = { ...prev };
-      if (next[slotId]) {
-        next[slotId].pngBytes.fill(0);
-      }
       delete next[slotId];
       return next;
     });
+    if (clearedCap) {
+      queueMicrotask(() => clearedCap.pngBytes.fill(0));
+    }
   };
 
   const handleAssemblePdf = async () => {
@@ -362,11 +465,19 @@ export const DocumentSigningPage: React.FC = () => {
 
   const isStepReachable = (target: WorkflowStep): boolean => {
     if (target === "setup") return true;
-    if (target === "sign") return Boolean(basePdfBytes && setup.formCode.trim() && setup.clientNames.trim());
+    const hasValidCarrier = setup.carrierPreset !== "Other" || Boolean(setup.customCarrierName.trim());
+    if (target === "sign") {
+      return Boolean(basePdfBytes && hasValidCarrier && setup.formCode.trim() && setup.clientNames.trim());
+    }
     if (target === "attestation") {
       const allRequiredSigned = slots.every((s) => Boolean(s.optional) || Boolean(capturedBySlot[s.id]));
       const anySigned = slots.some((s) => Boolean(capturedBySlot[s.id]));
-      return setup.includeAdvisorAttestation && Boolean(basePdfBytes) && allRequiredSigned && anySigned;
+      return (
+        setup.includeAdvisorAttestation &&
+        Boolean(basePdfBytes && hasValidCarrier) &&
+        allRequiredSigned &&
+        anySigned
+      );
     }
     if (target === "output") return Boolean(assemblyResult);
     return false;
@@ -413,33 +524,37 @@ export const DocumentSigningPage: React.FC = () => {
           </div>
 
           {/* Zone 2: Clean Step Progress */}
-          <nav
-            aria-label={isFr ? "Étapes de signature" : "Workflow steps"}
-            className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-md border border-slate-200"
-          >
-            {visibleSteps.map((s) => {
-              const active = step === s.id;
-              const clickable = isStepReachable(s.id);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  disabled={!clickable}
-                  onClick={() => clickable && setStep(s.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? "bg-[#0f2942] text-white"
-                      : clickable
-                        ? "text-slate-700 hover:text-slate-900 hover:bg-white cursor-pointer"
-                        : "text-slate-400 cursor-not-allowed"
-                  }`}
-                >
-                  <span className="font-mono tabular-nums mr-1.5 opacity-80">{s.num}</span>
-                  <span>{s.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {!recipientSessionToken && workspaceView === "workspace" ? (
+            <nav
+              aria-label={isFr ? "Étapes de signature" : "Workflow steps"}
+              className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-md border border-slate-200"
+            >
+              {visibleSteps.map((s) => {
+                const active = step === s.id;
+                const clickable = isStepReachable(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => clickable && setStep(s.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? "bg-[#0f2942] text-white"
+                        : clickable
+                          ? "text-slate-700 hover:text-slate-900 hover:bg-white cursor-pointer"
+                          : "text-slate-400 cursor-not-allowed"
+                    }`}
+                  >
+                    <span className="font-mono tabular-nums mr-1.5 opacity-80">{s.num}</span>
+                    <span>{s.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <div className="hidden md:block" />
+          )}
 
           {/* Zone 3: Primary Workspace Controls */}
           <div className="flex items-center gap-2 shrink-0">
@@ -453,130 +568,201 @@ export const DocumentSigningPage: React.FC = () => {
               <span>{isFr ? "EN" : "FR"}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleWipeSession}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-800 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {isFr ? "Vider la mémoire" : "Clear Session"}
-              </span>
-            </button>
+            {!recipientSessionToken && (
+              <button
+                type="button"
+                onClick={handleWipeSession}
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-800 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {isFr ? "Vider la mémoire" : "Clear Session"}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Mobile Step Bar */}
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-2 flex items-center gap-1 overflow-x-auto">
-          {visibleSteps.map((s) => {
-            const active = step === s.id;
-            const clickable = isStepReachable(s.id);
-            return (
-              <button
-                key={s.id}
-                type="button"
-                disabled={!clickable}
-                onClick={() => clickable && setStep(s.id)}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-                  active
-                    ? "bg-[#0f2942] text-white"
-                    : clickable
-                      ? "bg-slate-100 text-slate-700"
-                      : "text-slate-400"
-                }`}
-              >
-                {s.num}. {s.label}
-              </button>
-            );
-          })}
-        </div>
+        {!recipientSessionToken && workspaceView === "workspace" && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-2 flex items-center gap-1 overflow-x-auto">
+            {visibleSteps.map((s) => {
+              const active = step === s.id;
+              const clickable = isStepReachable(s.id);
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={!clickable}
+                  onClick={() => clickable && setStep(s.id)}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
+                    active
+                      ? "bg-[#0f2942] text-white"
+                      : clickable
+                        ? "bg-slate-100 text-slate-700"
+                        : "text-slate-400"
+                  }`}
+                >
+                  {s.num}. {s.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </header>
 
       {/* Workspace Body */}
       <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-        {wipedBanner && (
-          <div
-            role="status"
-            className="flex items-center justify-between gap-3 p-3.5 bg-emerald-50 border border-emerald-200 rounded-md text-xs sm:text-sm text-emerald-900"
-          >
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-              <span>
-                {isFr
-                  ? "Session effacée. Toutes les données PDF, signatures et coordonnées ont été supprimées de la mémoire vive."
-                  : "Session wiped. Base PDF bytes, live signature strokes, and client fields have been purged from memory."}
-              </span>
+        {recipientSessionToken ? (
+          <RecipientSigningFlow
+            sessionToken={recipientSessionToken}
+            onExitToBlankWorkspace={() => navigate(isFr ? "/fr/sign" : "/sign")}
+            isFr={isFr}
+          />
+        ) : (
+          <>
+            {/* Workspace vs Admin Requests Module Switch */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => switchWorkspaceView("workspace")}
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    workspaceView === "workspace"
+                      ? "bg-[#0f2942] text-white"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                  }`}
+                >
+                  <FileSignature className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isFr ? "Préparer et signer" : "Prepare & Sign"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchWorkspaceView("admin")}
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    workspaceView === "admin"
+                      ? "bg-[#0f2942] text-white"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                  }`}
+                >
+                  <Inbox className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isFr ? "Demandes envoyées et retours" : "Sent Requests & Inbox"}</span>
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setWipedBanner(false)}
-              className="text-xs font-medium underline hover:no-underline shrink-0 cursor-pointer"
-            >
-              {isFr ? "Fermer" : "Dismiss"}
-            </button>
-          </div>
-        )}
 
-        {assemblyError && (
-          <div
-            role="alert"
-            className="p-3.5 bg-rose-50 border border-rose-200 rounded-md text-sm text-rose-800"
-          >
-            {assemblyError}
-          </div>
-        )}
+            {workspaceView === "admin" ? (
+              <AdminEnvelopeModule
+                onPrepareNewForm={() => {
+                  switchWorkspaceView("workspace");
+                  setStep("setup");
+                }}
+                isFr={isFr}
+              />
+            ) : (
+              <>
+                {wipedBanner && (
+                  <div
+                    role="status"
+                    className="flex items-center justify-between gap-3 p-3.5 bg-emerald-50 border border-emerald-200 rounded-md text-xs sm:text-sm text-emerald-900"
+                  >
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isFr
+                          ? "Session effacée. Toutes les données PDF, signatures et coordonnées ont été supprimées de la mémoire vive."
+                          : "Session wiped. Base PDF bytes, live signature strokes, and client fields have been purged from memory."}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setWipedBanner(false)}
+                      className="text-xs font-medium underline hover:no-underline shrink-0 cursor-pointer"
+                    >
+                      {isFr ? "Fermer" : "Dismiss"}
+                    </button>
+                  </div>
+                )}
 
-        {step === "setup" && (
-          <Step1DocumentSetup
-            setup={setup}
-            slots={slots}
-            basePdfBytes={basePdfBytes}
-            onUpdateSetup={handleUpdateSetup}
-            onUploadPdf={handleUploadPdf}
-            onLoadSamplePdf={handleLoadSamplePdf}
-            onUpdateSlot={handleUpdateSlot}
-            onAddSlot={handleAddSlot}
-            onRemoveSlot={handleRemoveSlot}
-            onContinue={handleProceedFromSetup}
-            isFr={isFr}
-          />
-        )}
+                {assemblyError && (
+                  <div
+                    role="alert"
+                    className="p-3.5 bg-rose-50 border border-rose-200 rounded-md text-sm text-rose-800"
+                  >
+                    {assemblyError}
+                  </div>
+                )}
 
-        {step === "sign" && basePdfBytes && (
-          <Step2ClientSigning
-            setup={setup}
-            slots={slots}
-            basePdfBytes={basePdfBytes}
-            capturedBySlot={capturedBySlot}
-            onConfirmSlotSignature={handleConfirmSlotSignature}
-            onClearSlotSignature={handleClearSlotSignature}
-            onBack={() => setStep("setup")}
-            onFinishSigning={handleFinishClientSigning}
-            isFr={isFr}
-          />
-        )}
+                {step === "setup" && (
+                  <Step1DocumentSetup
+                    setup={setup}
+                    slots={slots}
+                    basePdfBytes={basePdfBytes}
+                    onUpdateSetup={handleUpdateSetup}
+                    onUploadPdf={handleUploadPdf}
+                    onLoadSamplePdf={handleLoadSamplePdf}
+                    onUpdateSlot={handleUpdateSlot}
+                    onAddSlot={handleAddSlot}
+                    onRemoveSlot={handleRemoveSlot}
+                    onContinue={handleProceedFromSetup}
+                    onSendToRecipient={handleOpenRemoteDispatch}
+                    isFr={isFr}
+                  />
+                )}
 
-        {step === "attestation" && setup.includeAdvisorAttestation && (
-          <Step3AdvisorAttestation
-            setup={setup}
-            attestation={attestation}
-            clientStrokeHashes={clientHashes}
-            onUpdateAttestation={(patch) => setAttestation((prev) => ({ ...prev, ...patch }))}
-            onBack={() => setStep("sign")}
-            onAssemblePdf={handleAssemblePdf}
-            isAssembling={isAssembling}
-            isFr={isFr}
-          />
-        )}
+                {step === "sign" && basePdfBytes && (
+                  <Step2ClientSigning
+                    setup={setup}
+                    slots={slots}
+                    basePdfBytes={basePdfBytes}
+                    capturedBySlot={capturedBySlot}
+                    onConfirmSlotSignature={handleConfirmSlotSignature}
+                    onClearSlotSignature={handleClearSlotSignature}
+                    onBack={() => setStep("setup")}
+                    onFinishSigning={handleFinishClientSigning}
+                    isAssembling={isAssembling}
+                    isFr={isFr}
+                  />
+                )}
 
-        {step === "output" && assemblyResult && (
-          <Step4FinalOutput
-            setup={setup}
-            result={assemblyResult}
-            onBack={() => setStep(setup.includeAdvisorAttestation ? "attestation" : "sign")}
-            onWipeSession={handleWipeSession}
-            isFr={isFr}
-          />
+                {step === "attestation" && setup.includeAdvisorAttestation && (
+                  <Step3AdvisorAttestation
+                    setup={setup}
+                    attestation={attestation}
+                    clientStrokeHashes={clientHashes}
+                    onUpdateAttestation={(patch) => {
+                      invalidateAssemblyResult();
+                      setAttestation((prev) => ({ ...prev, ...patch }));
+                    }}
+                    onBack={() => setStep("sign")}
+                    onAssemblePdf={handleAssemblePdf}
+                    isAssembling={isAssembling}
+                    isFr={isFr}
+                  />
+                )}
+
+                {step === "output" && assemblyResult && (
+                  <Step4FinalOutput
+                    setup={setup}
+                    result={assemblyResult}
+                    onBack={() => setStep(setup.includeAdvisorAttestation ? "attestation" : "sign")}
+                    onWipeSession={handleWipeSession}
+                    isFr={isFr}
+                  />
+                )}
+
+                <RemoteDispatchModal
+                  isOpen={dispatchOpen}
+                  setup={setup}
+                  slots={slots}
+                  basePdfBytes={basePdfBytes}
+                  onClose={() => setDispatchOpen(false)}
+                  onOpenAdminInbox={() => switchWorkspaceView("admin")}
+                  isFr={isFr}
+                />
+              </>
+            )}
+          </>
         )}
       </main>
 
