@@ -171,22 +171,29 @@ export const CalculatorsPage: React.FC = () => {
   // --------------------------------------------------------------------------
   // Calculator 4: CCPC Passive Income & SBD Grind State
   // --------------------------------------------------------------------------
+  const [ccpcProvince, setCcpcProvince] = useState<"ON" | "NB" | "NS">("ON");
   const [activeBusinessIncome, setActiveBusinessIncome] = useState<number>(450000);
   const [passiveInvestmentIncome, setPassiveInvestmentIncome] = useState<number>(85000);
+
+  const CCPC_RATES = {
+    ON: { sbd: 0.112, general: 0.265, labelEn: "Ontario (11.2% SBD eff. Jul 2026 / 26.5% Gen.)", labelFr: "Ontario (DPE 11,2 % juill. 2026 / 26,5 % gén.)" },
+    NB: { sbd: 0.115, general: 0.290, labelEn: "New Brunswick (11.5% SBD / 29.0% Gen.)", labelFr: "Nouveau-Brunswick (DPE 11,5 % / 29,0 % gén.)" },
+    NS: { sbd: 0.105, general: 0.290, labelEn: "Nova Scotia (10.5% Fed SBD / 29.0% Gen.)", labelFr: "Nouvelle-Écosse (DPE 10,5 % / 29,0 % gén.)" },
+  } as const;
+  const activeCcpcRates = CCPC_RATES[ccpcProvince];
 
   // Subsection 125(5.1) 5:1 grind above $50k AAII
   const aaiiExcess = Math.max(0, passiveInvestmentIncome - 50000);
   const sbdGrindAmount = Math.min(500000, aaiiExcess * 5);
   const remainingSbdLimit = Math.max(0, 500000 - sbdGrindAmount);
 
-  // Tax rates (e.g. Ontario: Small Business 12.2%, General Corporate 26.5%)
   const eligibleAbi = Math.min(activeBusinessIncome, remainingSbdLimit);
   const regularTaxedAbi = Math.max(0, activeBusinessIncome - eligibleAbi);
   // Baseline without passive drag: eligible up to full 500k limit
   const standardEligible = Math.min(activeBusinessIncome, 500000);
   const standardIneligible = Math.max(0, activeBusinessIncome - 500000);
-  const standardTax = standardEligible * 0.122 + standardIneligible * 0.265;
-  const actualTax = eligibleAbi * 0.122 + regularTaxedAbi * 0.265;
+  const standardTax = standardEligible * activeCcpcRates.sbd + standardIneligible * activeCcpcRates.general;
+  const actualTax = eligibleAbi * activeCcpcRates.sbd + regularTaxedAbi * activeCcpcRates.general;
   const extraCorporateTaxOwing = Math.round(Math.max(0, actualTax - standardTax));
 
   return (
@@ -727,6 +734,24 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
 
                   <div className="space-y-4">
                     <div>
+                      <label htmlFor="ccpc-province" className="block text-xs font-medium text-[#1c1b18] mb-1.5">
+                        {isFr ? "Province d'exploitation de la SPCC :" : "CCPC Operating Province:"}
+                      </label>
+                      <select
+                        id="ccpc-province"
+                        value={ccpcProvince}
+                        onChange={(e) => setCcpcProvince(e.target.value as "ON" | "NB" | "NS")}
+                        className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] text-[#1c1b18] focus:outline-none focus:border-[#2e4a3b]"
+                      >
+                        {(["ON", "NB", "NS"] as const).map((code) => (
+                          <option key={code} value={code}>
+                            {isFr ? CCPC_RATES[code].labelFr : CCPC_RATES[code].labelEn}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
                       <div className="flex justify-between text-xs font-medium text-[#1c1b18] mb-1.5">
                         <span>{isFr ? "Revenu d'entreprise exploitée activement (BPA)" : "Active Business Income (ABI)"}</span>
                         <span className="tabular-nums text-[#2e4a3b] font-bold">{formatCurrency(activeBusinessIncome)}</span>
@@ -788,11 +813,19 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
                         <span className="tabular-nums font-bold text-[#d97768]">-{formatCurrency(sbdGrindAmount)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#ece6da]/70">{isFr ? "Plafond restant à 12,2 % :" : "Remaining Limit at 12.2%:"}</span>
+                        <span className="text-[#ece6da]/70">
+                          {isFr
+                            ? `Plafond restant à ${formatPercent(activeCcpcRates.sbd)} :`
+                            : `Remaining Limit at ${(activeCcpcRates.sbd * 100).toFixed(1)}%:`}
+                        </span>
                         <span className="tabular-nums font-bold text-white">{formatCurrency(remainingSbdLimit)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#ece6da]/70">{isFr ? "Bénéfice poussé à 26,5 % :" : "Operating Income Pushed to 26.5%:"}</span>
+                        <span className="text-[#ece6da]/70">
+                          {isFr
+                            ? `Bénéfice poussé à ${formatPercent(activeCcpcRates.general)} :`
+                            : `Operating Income Pushed to ${(activeCcpcRates.general * 100).toFixed(1)}%:`}
+                        </span>
                         <span className="tabular-nums font-bold text-[#d6c298]">{formatCurrency(regularTaxedAbi)}</span>
                       </div>
                     </div>
@@ -817,11 +850,12 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
 
               <CalculatorLeadCapture
                 calculatorName="CCPC Passive Income SBD Grind Calculator"
-                summaryText={`Active Business Income (ABI): $${activeBusinessIncome.toLocaleString()}
+                summaryText={`Province: ${ccpcProvince} (${(activeCcpcRates.sbd * 100).toFixed(1)}% SBD / ${(activeCcpcRates.general * 100).toFixed(1)}% General)
+Active Business Income (ABI): $${activeBusinessIncome.toLocaleString()}
 Annual Passive Investment Income (AAII): $${passiveInvestmentIncome.toLocaleString()}
 SBD Business Limit Reduction (5:1 Formula): -$${sbdGrindAmount.toLocaleString()}
 Remaining Small Business Limit: $${remainingSbdLimit.toLocaleString()}
-Income Pushed to General Rate (26.5%): $${regularTaxedAbi.toLocaleString()}
+Income Pushed to General Rate (${(activeCcpcRates.general * 100).toFixed(1)}%): $${regularTaxedAbi.toLocaleString()}
 Extra Annual Corporate Tax Due to Passive Drag: +$${extraCorporateTaxOwing.toLocaleString()}/year`}
               />
             </div>

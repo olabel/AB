@@ -654,8 +654,8 @@ export const ArticlePage: React.FC = () => {
                   </h2>
                   <p className="text-xs text-[#46423a]">
                     {isFr
-                      ? "Comparez les plafonds 2026 (CELI 7 000 $, REER jusqu'à 33 810 $) et obtenez les vérifications clés par courriel."
-                      : "Test your current tax rate against 2026 CRA limits ($7,000 TFSA / up to $33,810 RRSP) and save your summary by email."}
+                      ? "Comparez les plafonds 2026–2027 (CELI 7 000 $ / 7 500 $, REER jusqu'à 35 390 $) et obtenez les vérifications clés par courriel."
+                      : "Test your current tax rate against 2026–2027 CRA limits ($7,000 / $7,500 TFSA; up to $35,390 RRSP) and save your summary by email."}
                   </p>
                 </div>
                 <a
@@ -835,7 +835,7 @@ export const ArticlePage: React.FC = () => {
                       className="group border border-[#d6cebd] rounded-[2px] bg-white overflow-hidden transition-colors open:bg-[#fcfaf5]"
                     >
                       <summary className="p-4 cursor-pointer font-serif text-sm sm:text-base font-semibold text-[#1c1b18] flex items-center justify-between list-none hover:text-[#2e4a3b]">
-                        <span className="capitalize">{faq.question}</span>
+                        <span>{faq.question}</span>
                         <span className="text-[#75581f] text-xs font-bold transition-transform group-open:rotate-180">
                           ▼
                         </span>

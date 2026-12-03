@@ -81,7 +81,7 @@ export const TfsaVsRrspQuickWidget: React.FC = () => {
     }).format(val);
 
   const summaryText = [
-    `Annual Contribution Modeled: ${formatMoney(contribution)} (2026 TFSA limit: $7,000; RRSP max: $33,810 in 2026 / $35,390 in 2027)`,
+    `Annual Contribution Modeled: ${formatMoney(contribution)} (TFSA limit: $7,000 in 2026 / $7,500 in 2027; RRSP max: $33,810 in 2026 / $35,390 in 2027)`,
     `Current Illustrative Marginal Tax Rate: ${Math.round(currentRate * 100)}%`,
     `Primary Goal: ${goal}`,
     `Expected Retirement Tax Rate vs Today: ${futureRate} (~${Math.round(projectedFutureTaxRate * 100)}%)`,
@@ -282,8 +282,8 @@ export const TfsaVsRrspQuickWidget: React.FC = () => {
         <CheckCircle2 className="w-3.5 h-3.5 text-[#2e4a3b] shrink-0 mt-0.5" />
         <span>
           {isFr
-            ? "Illustration éducative uniquement (plafond CELI 2026 de 7 000 $, plafond REER de 33 810 $ en 2026 et 35 390 $ en 2027 à 18 % du revenu gagné antérieur). Vérifiez vos droits exacts dans Mon dossier ARC."
-            : "Educational illustration only (2026 TFSA limit $7,000; RRSP limit $33,810 in 2026 and $35,390 in 2027 at 18% of prior-year earned income). Verify your exact contribution room in CRA My Account."}
+            ? "Illustration éducative uniquement (plafond CELI 7 000 $ en 2026 et 7 500 $ en 2027 ; plafond REER 33 810 $ en 2026 et 35 390 $ en 2027 à 18 % du revenu gagné antérieur). Vérifiez vos droits exacts dans Mon dossier ARC."
+            : "Educational illustration only (TFSA limit $7,000 in 2026 / $7,500 in 2027; RRSP limit $33,810 in 2026 / $35,390 in 2027 at 18% of prior-year earned income). Verify your exact contribution room in CRA My Account."}
         </span>
       </p>
 

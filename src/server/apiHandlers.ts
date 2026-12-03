@@ -10,7 +10,7 @@ import { siteConfig } from "../config/site.ts";
  * Only exact production domains and trusted environment preview hosts are authorized.
  * Arbitrary incoming Host header matching is disallowed so spoofed Host + Origin headers cannot bypass.
  */
-export function isOriginAuthorized(originOrReferer?: string, _reqHost?: string): boolean {
+export function isOriginAuthorized(originOrReferer?: string, reqHost?: string): boolean {
   if (!originOrReferer) return false;
   try {
     const parsed = new URL(originOrReferer);
@@ -28,11 +28,36 @@ export function isOriginAuthorized(originOrReferer?: string, _reqHost?: string):
       return parsed.protocol === "https:";
     }
 
-    // Trusted deploy-injected preview URLs (exact equality only)
-    const trustedEnvHosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    // Trusted deploy-injected URLs (exact equality only)
+    const configuredUrlHosts: string[] = [];
+    for (const raw of [process.env.APP_URL, process.env.SHARED_APP_URL]) {
+      if (raw && raw.trim()) {
+        try {
+          configuredUrlHosts.push(new URL(raw.trim()).hostname.toLowerCase());
+        } catch {
+          // ignore malformed URL
+        }
+      }
+    }
+    const trustedEnvHosts = [
+      process.env.VERCEL_URL,
+      process.env.VERCEL_BRANCH_URL,
+      ...configuredUrlHosts,
+    ]
       .filter((v): v is string => Boolean(v && v.trim()))
       .map((v) => v.trim().toLowerCase().split(":")[0]);
     if (trustedEnvHosts.includes(host) && parsed.protocol === "https:") {
+      return true;
+    }
+
+    // Platform preview subdomains (Cloud Run / Vercel) only when strictly matching request Host over HTTPS
+    const cleanReqHost = (reqHost || "").trim().toLowerCase().split(":")[0];
+    if (
+      parsed.protocol === "https:" &&
+      cleanReqHost &&
+      host === cleanReqHost &&
+      (host.endsWith(".run.app") || host.endsWith(".vercel.app"))
+    ) {
       return true;
     }
 
@@ -227,7 +252,7 @@ export async function handleContactSubmission(req: any, res: any) {
   }
 
   const RESEND_API_KEY = (process.env.RESEND_API_KEY || "").trim() || undefined;
-  const CONTACT_TO_EMAIL = (process.env.CONTACT_TO_EMAIL || "").trim();
+  const CONTACT_TO_EMAIL = (process.env.CONTACT_TO_EMAIL || siteConfig.publicEmail).trim();
   const CONTACT_FROM_EMAIL = (process.env.CONTACT_FROM_EMAIL || siteConfig.defaultFromEmail).trim();
   const hasSessionSecret = Boolean((process.env.SESSION_SECRET || process.env.TOKEN_SECRET || "").trim());
   const hasFirebaseAdminCreds = Boolean(
@@ -240,14 +265,10 @@ export async function handleContactSubmission(req: any, res: any) {
   );
 
   // Surface clear diagnostics in server/serverless logs for any missing delivery configuration
-  if (!CONTACT_TO_EMAIL) {
-    console.error(
-      "[DELIVERY CONFIG ERROR]: CONTACT_TO_EMAIL is missing or empty. Enquiries cannot be routed; returning 500 service_unavailable."
+  if (!process.env.CONTACT_TO_EMAIL?.trim()) {
+    console.warn(
+      `[DELIVERY CONFIG NOTICE]: CONTACT_TO_EMAIL env var is unset; routing enquiries to fallback ${CONTACT_TO_EMAIL}.`
     );
-    return res.status(500).json({
-      error: "service_unavailable",
-      message: `Contact submission service is temporarily unavailable. Please schedule a meeting directly or call ${siteConfig.publicPhone}.`,
-    });
   }
 
   if (!RESEND_API_KEY) {

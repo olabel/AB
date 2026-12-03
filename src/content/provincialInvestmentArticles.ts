@@ -73,19 +73,19 @@ export const provincialInvestmentArticles: Article[] = [
           "Under Canadian tax law, 100% of GIC and savings account interest is included in taxable income every year at ordinary marginal rates (reaching 53.53% in Ontario and 54.00% in Nova Scotia in 2026), whereas realized capital gains are included at 50% and only taxed in the year you sell."
       },
       {
-        question: "When does Ontario's surtax change the TFSA vs. RRSP math?",
+        question: "When do provincial surtaxes change the TFSA vs. RRSP math?",
         answer:
           "Ontario levies a 20% surtax on basic provincial tax above $5,818 and an extra 36% above $7,446 in 2026 (roughly starting near $95k and $115k–$120k taxable income). Contributing to an RRSP or FHSA to pull taxable income below those surtax cliffs saves both base tax and compounded surtax."
       },
       {
-        question: "Why do Nova Scotia earners hit top marginal tax pressure earlier than Ontario earners?",
+        question: "Why do coastal high-tax brackets hit top marginal pressure earlier than larger provinces?",
         answer:
           "Nova Scotia's highest 21.0% provincial tax bracket begins at $157,124 of taxable income in 2026 (with combined federal + provincial marginal rates already in the mid-40s% above $97,417 and reaching 54.00% above $258,482), whereas Ontario's highest 13.16% core bracket starts at $220,000."
       },
       {
-        question: "Does a TFSA count as income for Ontario or Nova Scotia seniors receiving OAS?",
+        question: "Does a TFSA count as income for seniors receiving OAS?",
         answer:
-          "No. Growth and withdrawals inside a TFSA are completely excluded from net income (Line 23600), so TFSA cash flow never reduces Old Age Security, the Guaranteed Income Supplement (GIS), or provincial income-tested credits."
+          "No. Whether you live in Ontario, Nova Scotia, or elsewhere in Canada, growth and withdrawals inside a TFSA are completely excluded from net income (Line 23600), so TFSA cash flow never reduces Old Age Security, the Guaranteed Income Supplement (GIS), or provincial income-tested credits."
       },
       {
         question: "Can I transfer an existing taxable GIC directly into a TFSA mid-term?",
@@ -249,12 +249,12 @@ export const provincialInvestmentArticles: Article[] = [
           "Segregated funds are individual variable insurance contracts regulated under provincial Insurance Acts across Ontario, Nova Scotia, and the rest of Canada, allowing non-registered capital to pass directly to named beneficiaries outside the will and probate court (plus maturity/death guarantees)."
       },
       {
-        question: "How much is Ontario Estate Administration Tax on a $1,000,000 probated estate?",
+        question: "How much is provincial Estate Administration Tax on a $1,000,000 probated estate at 1.5%?",
         answer:
-          "The first $50,000 is exempt ($0). The remaining $950,000 is assessed at $15 per $1,000 (1.5%), equaling $14,250 in provincial Estate Administration Tax—separate from legal and accounting fees."
+          "In Ontario, the first $50,000 is exempt ($0), and the remaining $950,000 is assessed at $15 per $1,000 (1.5%), equaling $14,250 in provincial Estate Administration Tax—separate from legal and accounting fees."
       },
       {
-        question: "How much is Nova Scotia probate on a $1,000,000 probated estate?",
+        question: "How much is statutory court probate on a $1,000,000 estate under Atlantic top tiers (~1.695%)?",
         answer:
           "Nova Scotia charges $1,002.65 for the first $100,000 plus $16.95 per $1,000 on the remaining $900,000—totaling $16,257.65 in statutory court probate fees."
       }
@@ -382,7 +382,7 @@ export const provincialInvestmentArticles: Article[] = [
         id: "ontario-vs-nova-scotia-nuances",
         h2: "3. Key Provincial Alignment Differences to Coordinate With Your CPA",
         paragraphs: [
-          "Provincial corporate-tax alignment creates different break-even points. In Ontario, because the province's parallel SBD clawback tracks the federal $50,000–$150,000 passive grind—and because Ontario's active small business rate just stepped down to 11.2% in mid-2026—protecting the active rate while using dual-Will estate structuring for private corporate shares is critical for owners in Toronto, Ottawa, and Waterloo.",
+          "Provincial corporate-tax alignment creates different break-even points. In Ontario, because the province's parallel SBD clawback tracks the federal $50,000–$150,000 passive grind—and because Ontario's active small business rate stepped down to 11.2% effective July 1, 2026—protecting the active rate while using dual-Will estate structuring for private corporate shares is critical for owners in Toronto, Ottawa, and Waterloo.",
           "In Nova Scotia, the province expanded its own small business ceiling to $700,000 at a 1.5% provincial rate (saving Halifax, Sydney, and Annapolis Valley owners significant tax between $500k and $700k), yet corporate passive rates remain high (52.67% initial rate) and non-exempt estate assets face Nova Scotia's ~1.695% probate fee unless corporate succession or beneficiary structures are planned early."
         ]
       }
@@ -414,7 +414,7 @@ export const provincialInvestmentArticles: Article[] = [
           "No. Only realized capital gains (at the 50% taxable portion), interest, net rental income, and non-connected portfolio dividends count toward annual AAII. Unrealized appreciation inside long-term buy-and-hold equities does not trigger AAII until sold."
       },
       {
-        question: "What are the 2026 CCPC active vs. passive tax rates in Ontario and Nova Scotia?",
+        question: "What are the 2026 CCPC active vs. passive corporate tax rates in high-population provinces?",
         answer:
           "In Ontario, the combined active small business rate dropped to 11.2% effective July 1, 2026 (up to $500k), while corporate passive income faces a 50.17% initial rate. In Nova Scotia, active small business income faces 10.5% up to $500k and 16.5% from $500k–$700k, while passive corporate income faces 52.67% initially."
       },

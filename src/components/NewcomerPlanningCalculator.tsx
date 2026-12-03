@@ -346,7 +346,11 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                 {isFr ? "Bilan de survie financière" : "First-Year Runway Analysis"}
               </span>
               <span className="text-xs tabular-nums font-medium px-2 py-0.5 bg-white/10 rounded-[2px] text-[#f7f3eb]">
-                {calculations.runwayMonths} {isFr ? "mois d'autonomie" : "months runway"}
+                {calculations.netMonthlyBurn === 0
+                  ? isFr
+                    ? "Flux mensuel couvert"
+                    : "Monthly cash-flow covered"
+                  : `${calculations.runwayMonths} ${isFr ? "mois d'autonomie" : "months runway"}`}
               </span>
             </div>
 

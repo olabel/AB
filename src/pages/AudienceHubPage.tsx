@@ -458,7 +458,7 @@ export const AudienceHubPage: React.FC = () => {
               </h2>
               <p className="text-sm sm:text-base text-[#46423a] leading-relaxed">
                 {isFr
-                  ? "En vertu du paragraphe 125(5.1) de la Loi de l'impôt sur le revenu (LIR), chaque tranche de 1 $ de revenu de placement passif (RPAA) au-delà de 50 000 $ réduit le plafond de la Déduction pour petite entreprise (DPE) de 5 $. Lorsque les placements passifs atteignent 150 000 $, le plafond de 500 000 $ est intégralement éliminé, forçant vos bénéfices d'exploitation au taux d'imposition général de 26,5 % (ou plus selon la province) au lieu du taux préférentiel de 9 % ou 12,2 %."
+                  ? "En vertu du paragraphe 125(5.1) de la Loi de l'impôt sur le revenu (LIR), chaque tranche de 1 $ de revenu de placement passif (RPAA) au-delà de 50 000 $ réduit le plafond de la Déduction pour petite entreprise (DPE) de 5 $. Lorsque les placements passifs atteignent 150 000 $, le plafond de 500 000 $ est intégralement éliminé, forçant vos bénéfices d'exploitation au taux d'imposition général de 26,5 % (ou plus selon la province) au lieu du taux préférentiel de 9 % fédéral (ou ~10,5 % à 11,5 % combinés)."
                   : "Under Subsection 125(5.1) of the federal Income Tax Act, every $1 of corporate passive investment income (Adjusted Aggregate Investment Income, or AAII) exceeding $50,000 erodes $5 of your Canadian-Controlled Private Corporation's (CCPC) Small Business Deduction (SBD) limit. Once passive income reaches $150,000, your entire $500,000 active business limit is wiped out, forcing active operational profits from the 9% federal small business rate up to the 26.5%+ general corporate rate."}
               </p>
             </div>

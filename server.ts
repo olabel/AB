@@ -1,11 +1,6 @@
 
-import { getLatestFinancialNews } from "./src/services/newsService.ts";
-import {
-  handleContactSubmission,
-  handleConfirmSubscription,
-  isOriginAuthorized,
-} from "./src/server/apiHandlers.ts";
-import express, { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
+import express from "express";
 import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
@@ -24,7 +19,23 @@ import {
 } from "./src/config/seoMetadata.ts";
 import { buildRouteJsonLd } from "./src/config/schema.ts";
 
-dotenv.config();
+dotenv.config({ quiet: true });
+
+let apiHandlersPromise: Promise<typeof import("./src/server/apiHandlers.ts")> | null = null;
+function getApiHandlers() {
+  if (!apiHandlersPromise) {
+    apiHandlersPromise = import("./src/server/apiHandlers.ts");
+  }
+  return apiHandlersPromise;
+}
+
+let newsServicePromise: Promise<typeof import("./src/services/newsService.ts")> | null = null;
+function getNewsService() {
+  if (!newsServicePromise) {
+    newsServicePromise = import("./src/services/newsService.ts");
+  }
+  return newsServicePromise;
+}
 
 function getSemanticFallbackHtml(pathname: string): string {
   const p = pathname.toLowerCase().split("?")[0].replace(/\/+$/, "") || "/";
@@ -308,7 +319,8 @@ app.get("/BingSiteAuth.xml", (_req: Request, res: Response) => {
 // --------------------------------------------------------------------------
 // 5. Hardened Contact API Endpoint: POST /api/contact & OPTIONS preflight
 // --------------------------------------------------------------------------
-app.options(["/api/contact", "/api/subscribe"], (req: Request, res: Response) => {
+app.options(["/api/contact", "/api/subscribe"], async (req: Request, res: Response) => {
+  const { isOriginAuthorized } = await getApiHandlers();
   const origin = req.headers["origin"] as string | undefined;
   res.setHeader("Vary", "Origin");
   if (origin && isOriginAuthorized(origin, req.get("host"))) {
@@ -323,7 +335,14 @@ app.options(["/api/contact", "/api/subscribe"], (req: Request, res: Response) =>
 // --------------------------------------------------------------------------
 // 5a. Unified Contact & Subscription Ingestion Endpoint
 // --------------------------------------------------------------------------
-app.post(["/api/contact", "/api/subscribe"], handleContactSubmission);
+app.post(["/api/contact", "/api/subscribe"], async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleContactSubmission } = await getApiHandlers();
+    return await handleContactSubmission(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // --------------------------------------------------------------------------
 // 5b. Live Financial News Aggregation Endpoint: GET /api/news
@@ -334,6 +353,7 @@ app.get("/api/news", async (_req: Request, res: Response) => {
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Expires", "0");
   try {
+    const { getLatestFinancialNews } = await getNewsService();
     const items = await getLatestFinancialNews();
     return res.json({
       success: true,
@@ -354,9 +374,30 @@ app.get("/api/news", async (_req: Request, res: Response) => {
 // --------------------------------------------------------------------------
 // 5c. Cryptographically Verified CASL Double Opt-in Confirmation Endpoint
 // --------------------------------------------------------------------------
-app.get("/api/confirm-subscription", handleConfirmSubscription);
-app.post("/api/confirm-subscription", handleConfirmSubscription);
-app.options("/api/confirm-subscription", handleConfirmSubscription);
+app.get("/api/confirm-subscription", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleConfirmSubscription } = await getApiHandlers();
+    return await handleConfirmSubscription(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.post("/api/confirm-subscription", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleConfirmSubscription } = await getApiHandlers();
+    return await handleConfirmSubscription(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.options("/api/confirm-subscription", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleConfirmSubscription } = await getApiHandlers();
+    return await handleConfirmSubscription(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
 app.all("/api/confirm-subscription", (_req: Request, res: Response) => {
   res.setHeader("Allow", "GET, POST, OPTIONS");
   return res.status(405).json({ success: false, error: "method_not_allowed" });
@@ -711,10 +752,17 @@ function injectHeadMetadata(html: string, pathname: string): string {
 async function setupServer() {
   if (!isProduction) {
     let viteInstance: any = null;
+    const isHmrDisabled =
+      process.env.DISABLE_HMR === "true" ||
+      (process.env.DISABLE_HMR !== "false" && Boolean(process.env.APP_URL));
+
     const viteReady = (async () => {
       const { createServer: createViteServer } = await import("vite");
       viteInstance = await createViteServer({
-        server: { middlewareMode: true },
+        server: {
+          middlewareMode: true,
+          ...(isHmrDisabled ? { hmr: false, ws: false, watch: null } : {}),
+        },
         appType: "custom",
       });
       return viteInstance;
@@ -727,6 +775,9 @@ async function setupServer() {
     app.use(async (req: Request, res: Response, next: NextFunction) => {
       try {
         const vite = viteInstance || (await viteReady);
+        if (!vite) {
+          return next(new Error("Vite dev server failed to initialize."));
+        }
         return vite.middlewares(req, res, next);
       } catch (e) {
         next(e);
@@ -738,6 +789,9 @@ async function setupServer() {
       let vite: any = null;
       try {
         vite = viteInstance || (await viteReady);
+        if (!vite) {
+          return res.status(503).send("Development server is still initializing.");
+        }
         let template = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf-8");
         template = await vite.transformIndexHtml(url, template);
         const meta = getRouteMetadata(url);
@@ -772,8 +826,12 @@ async function setupServer() {
     });
   }
 
-  app.listen(PORT, HOST, () => {
+  const server = app.listen(PORT, HOST, () => {
     console.log(`Ahmed Bello server running on http://${HOST}:${PORT}`);
+  });
+  server.on("error", (err) => {
+    console.error("[Server Listen Error]:", err);
+    process.exit(1);
   });
 }
 

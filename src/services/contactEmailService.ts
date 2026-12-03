@@ -9,7 +9,7 @@ import { saveLeadToDatabase, recordEmailDeliveryStatus, recordSubscriberToDataba
 import { saveSubscriberViaAdmin, saveLeadViaAdmin } from "../server/firebaseAdmin.ts";
 import { siteConfig, getCtaLabel } from "../config/site.ts";
 
-export const DEFAULT_NOTIFICATION_RECIPIENTS = (process.env.CONTACT_TO_EMAIL || "").trim();
+export const DEFAULT_NOTIFICATION_RECIPIENTS = (process.env.CONTACT_TO_EMAIL || siteConfig.publicEmail).trim();
 
 export const VALID_PROVINCES = [
   "Alberta",
@@ -528,9 +528,9 @@ export function buildWelcomeActionAsset(
           subjectPrefix: "Your TFSA vs. RRSP Tax Action Summary",
           title: "3 Checks Before Funding Your Next Contribution",
           steps: [
-            "Confirm exact room inside CRA My Account (and remember any 2026 TFSA withdrawals do not restore room until January 1, avoiding the 1%/month over-contribution penalty).",
+            "Confirm exact room inside CRA My Account (and remember any withdrawals only restore TFSA room on January 1, avoiding the 1%/month over-contribution penalty — limit $7,000 for 2026, $7,500 for 2027).",
             "Compare your marginal bracket today vs. expected retirement income, especially if Old Age Security recovery tax or child-benefit income testing applies.",
-            "If picking RRSP for the upfront deduction ($33,810 max in 2026 at 18% of prior-year income), set aside or reinvest the refund immediately rather than absorbing it into lifestyle spending.",
+            "If picking RRSP for the upfront deduction (up to $33,810 in 2026 / $35,390 in 2027 at 18% of prior-year income), set aside or reinvest the refund immediately rather than absorbing it into lifestyle spending.",
           ],
           replyQuestion:
             "Are you optimizing right now for a home purchase, retirement income flexibility, or reducing this year's tax bill?",
@@ -646,7 +646,7 @@ export function buildWelcomeActionAsset(
         subjectPrefix: "Votre Synthèse Personnalisée & Liste d'Actions",
         title: "3 prochaines vérifications rapides",
         steps: [
-          "Confirmez vos droits de cotisation exacts dans Mon dossier ARC (CELI 7 000 $/an, REER jusqu'à 33 810 $/an selon 2026) avant de virer des fonds.",
+          "Confirmez vos droits de cotisation exacts dans Mon dossier ARC (CELI 7 000 $ en 2026 / 7 500 $ dès le 1er janv. 2027 ; REER jusqu'à 33 810 $ en 2026 / 35 390 $ en 2027) avant de virer des fonds.",
           "Vérifiez si votre employeur offre une cotisation de contrepartie avant d'allouer des liquidités ailleurs.",
           "Gardez votre coussin d'urgence séparé des placements à long terme pour ne jamais devoir liquider au mauvais moment.",
         ],
@@ -657,7 +657,7 @@ export function buildWelcomeActionAsset(
         subjectPrefix: "Your Customized Plan Calculation Breakdown",
         title: "3 Quick Verification Steps for Your Next Move",
         steps: [
-          "Verify your exact remaining room in CRA My Account (2026 TFSA annual limit $7,000; 2026 RRSP 18% up to $33,810) before transferring cash.",
+          "Verify your exact remaining room in CRA My Account (TFSA: $7,000 in 2026 / $7,500 Jan 1, 2027; RRSP 18% up to $33,810 in 2026 / $35,390 in 2027) before transferring cash.",
           "Capture any employer matching contributions first before funding lower-priority accounts.",
           "Keep short-term cash needs (next 1–3 years) out of volatile growth assets so timing never forces a bad sale.",
         ],
