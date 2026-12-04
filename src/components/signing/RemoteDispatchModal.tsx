@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import type { User } from "firebase/auth";
 import {
+  formatSigningAuthErrorMessage,
+  getStandaloneSigningUrl,
   isAuthorizedSigningAdmin,
+  isRunningInEmbeddedIframe,
   SIGNING_ADMIN_EMAIL,
   signInSigningAdminWithGoogle,
   signOutSigningAdmin,
@@ -53,6 +56,9 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
   const [expiryDays, setExpiryDays] = useState(7);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showNewTabOption, setShowNewTabOption] = useState<boolean>(() =>
+    isRunningInEmbeddedIframe()
+  );
   const [dispatchResult, setDispatchResult] = useState<EnvelopeDispatchResult | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
@@ -94,12 +100,12 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
     setAuthBusy(true);
     try {
       await signInSigningAdminWithGoogle();
-    } catch {
-      setErrorMsg(
-        isFr
-          ? "La connexion Google a été annulée ou bloquée. Réessayez."
-          : "Google sign-in was cancelled or blocked. Please retry."
-      );
+    } catch (err) {
+      const formatted = formatSigningAuthErrorMessage(err, isFr);
+      setErrorMsg(formatted.message);
+      if (formatted.showNewTabOption) {
+        setShowNewTabOption(true);
+      }
     } finally {
       setAuthBusy(false);
     }
@@ -263,29 +269,45 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
               )}
 
               {errorMsg && (
-                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs text-rose-800 flex items-start gap-2">
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs text-rose-800 flex items-start gap-2 leading-relaxed">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={handleGoogleSignIn}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <Lock className="w-4 h-4" aria-hidden="true" />
-                <span>
-                  {authBusy
-                    ? isFr
-                      ? "Connexion..."
-                      : "Signing In..."
-                    : isFr
-                      ? "Se connecter avec Google (Admin)"
-                      : "Sign In with Google (Admin)"}
-                </span>
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleGoogleSignIn}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {authBusy
+                      ? isFr
+                        ? "Connexion..."
+                        : "Signing In..."
+                      : isFr
+                        ? "Se connecter avec Google (Admin)"
+                        : "Sign In with Google (Admin)"}
+                  </span>
+                </button>
+
+                {showNewTabOption && (
+                  <a
+                    href={getStandaloneSigningUrl(isFr ? "/fr/sign?mode=client" : "/sign?mode=client")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4 text-slate-600" aria-hidden="true" />
+                    <span>
+                      {isFr ? "Ouvrir dans un nouvel onglet pour se connecter" : "Open Portal in New Tab to Sign In"}
+                    </span>
+                  </a>
+                )}
+              </div>
             </div>
           ) : dispatchResult ? (
             <div className="space-y-5">

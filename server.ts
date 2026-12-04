@@ -150,14 +150,28 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
   let cspDirectives: string;
   if (isProduction) {
-    if (isSigningRoute) {
+    if (isIntakeHost) {
       cspDirectives = [
         "default-src 'self'",
-        "script-src 'self' https://apis.google.com",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+      ].join("; ");
+    } else if (isSigningRoute) {
+      cspDirectives = [
+        "default-src 'self'",
+        "script-src 'self' https://apis.google.com https://www.gstatic.com",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob: https://lh3.googleusercontent.com",
         "font-src 'self' data:",
-        "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
+        "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://accounts.google.com",
         "frame-src https://gen-lang-client-0965908297.firebaseapp.com https://accounts.google.com",
         "worker-src 'self' blob:",
         "object-src 'none'",
@@ -165,7 +179,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         "form-action 'self'",
         "frame-ancestors 'none'",
       ].join("; ");
-    } else if (isIntakeHost || isPrivateRoute) {
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    } else if (isPrivateRoute) {
       cspDirectives = [
         "default-src 'self'",
         "script-src 'self'",
@@ -182,18 +197,19 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     } else {
       cspDirectives = [
         "default-src 'self'",
-        "script-src 'self' https://challenges.cloudflare.com",
+        "script-src 'self' https://challenges.cloudflare.com https://apis.google.com https://www.gstatic.com",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        "img-src 'self' data: blob: https://lh3.googleusercontent.com",
         "font-src 'self' data:",
-        "connect-src 'self' https://challenges.cloudflare.com",
-        "frame-src https://challenges.cloudflare.com",
+        "connect-src 'self' https://challenges.cloudflare.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://accounts.google.com",
+        "frame-src https://challenges.cloudflare.com https://gen-lang-client-0965908297.firebaseapp.com https://accounts.google.com",
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
         "frame-ancestors 'none'",
       ].join("; ");
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
     }
     res.setHeader("X-Frame-Options", "DENY");
   } else {
@@ -209,6 +225,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
       "form-action 'self'",
       "object-src 'none'",
     ].join("; ");
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   }
 
   res.setHeader("Content-Security-Policy", cspDirectives);
