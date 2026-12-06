@@ -315,7 +315,7 @@ export async function handleSigningSendInvite(req: any, res: any) {
     return res.status(400).json({ success: false, error: "invalid_signing_url" });
   }
 
-  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY);
+  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY || process.env.RESENT_API_KEY);
   if (!resendKey) {
     console.warn("[SIGNING INVITE]: RESEND_API_KEY is not configured; returning manual link fallback.");
     return res.status(200).json({
@@ -458,7 +458,7 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
     return res.status(403).json({ success: false, error: sessionCheck.reason });
   }
 
-  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY);
+  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY || process.env.RESENT_API_KEY);
   if (!resendKey) {
     return res.status(200).json({ success: true, emailSent: false });
   }

@@ -251,7 +251,11 @@ export async function handleContactSubmission(req: any, res: any) {
     rawBody.topic = "newsletter";
   }
 
-  const RESEND_API_KEY = (process.env.RESEND_API_KEY || "").trim() || undefined;
+  const RESEND_API_KEY =
+    (process.env.RESEND_API_KEY || process.env.RESENT_API_KEY || "")
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .trim() || undefined;
   const CONTACT_TO_EMAIL = (process.env.CONTACT_TO_EMAIL || siteConfig.publicEmail).trim();
   const CONTACT_FROM_EMAIL = (process.env.CONTACT_FROM_EMAIL || siteConfig.defaultFromEmail).trim();
   const hasSessionSecret = Boolean((process.env.SESSION_SECRET || process.env.TOKEN_SECRET || "").trim());
