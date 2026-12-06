@@ -21,7 +21,10 @@ import {
   signOutSigningAdmin,
   subscribeSigningAuth,
 } from "../../lib/firebaseClient.ts";
-import { createAndDispatchEnvelope } from "../../lib/signingEnvelopeStore.ts";
+import {
+  buildSigningMailtoHref,
+  createAndDispatchEnvelope,
+} from "../../lib/signingEnvelopeStore.ts";
 import { getResolvedCarrierName } from "../../lib/pdfSigningEngine.ts";
 import type {
   DocumentSetupState,
@@ -311,25 +314,43 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
             </div>
           ) : dispatchResult ? (
             <div className="space-y-5">
-              <div className="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-md text-sm text-emerald-950">
-                <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
-                  <p className="font-semibold">
-                    {isFr
-                      ? "Demande de signature créée et prête pour le destinataire"
-                      : "Signing Request Created & Ready for Recipient"}
-                  </p>
-                  <p className="text-xs text-emerald-900">
-                    {dispatchResult.emailSent
-                      ? isFr
-                        ? `Un courriel d'invitation sécurisé vient d'être envoyé à ${recipientEmail}.`
-                        : `An invitation email with the unique signing link was sent to ${recipientEmail}.`
-                      : isFr
-                        ? "Le lien unique sécurisé est prêt ci-dessous. Copiez-le et transmettez-le au destinataire par courriel ou messagerie."
-                        : "Email auto-dispatch is inactive in this environment; copy the unique recipient signing link below and share it directly."}
-                  </p>
+              {dispatchResult.emailSent ? (
+                <div className="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-md text-sm text-emerald-950">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="space-y-1">
+                    <p className="font-semibold">
+                      {isFr
+                        ? "Demande créée et courriel d'invitation envoyé"
+                        : "Signing Request Created & Invitation Email Sent"}
+                    </p>
+                    <p className="text-xs text-emerald-900">
+                      {isFr
+                        ? `Un courriel contenant le lien unique de signature vient d'être envoyé à ${recipientEmail}.`
+                        : `An invitation email with the unique signing link was sent to ${recipientEmail}.`}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-300 rounded-md text-sm text-amber-950"
+                >
+                  <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="space-y-1.5">
+                    <p className="font-semibold">
+                      {isFr
+                        ? "Lien créé — le courriel automatique n'a pas pu être envoyé"
+                        : "Signing Link Created — Automatic Email Was Not Sent"}
+                    </p>
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      {dispatchResult.emailMessage ||
+                        (isFr
+                          ? "L'envoi automatique par serveur est inactif. Utilisez « Envoyer par messagerie » ou copiez le lien ci-dessous pour le transmettre au destinataire."
+                          : "Server email auto-dispatch did not send. Click Open in Email App or copy the signing link below to send it directly.")}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
@@ -367,25 +388,44 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleResetAndClose();
-                    onOpenAdminInbox();
-                  }}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                <a
+                  href={buildSigningMailtoHref({
+                    recipientEmail,
+                    recipientName: setup.clientNames,
+                    carrierName: getResolvedCarrierName(setup),
+                    formCode: setup.formCode,
+                    signingUrl: dispatchResult.signingUrl,
+                    instructions: recipientNote,
+                    expiresAtIso: dispatchResult.expiresAtIso,
+                    isFr,
+                  })}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
                 >
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                  <span>{isFr ? "Voir la boîte d'envoi admin" : "Open Admin Requests Inbox"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetAndClose}
-                  className="min-h-[44px] inline-flex items-center justify-center px-5 py-2 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {isFr ? "Terminer" : "Done"}
-                </button>
+                  <Mail className="w-4 h-4 text-[#0f2942]" aria-hidden="true" />
+                  <span>{isFr ? "Ouvrir dans la messagerie" : "Open in Email App"}</span>
+                </a>
+
+                <div className="flex flex-wrap items-center gap-2 ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleResetAndClose();
+                      onOpenAdminInbox();
+                    }}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    <span>{isFr ? "Boîte d'envoi" : "Admin Inbox"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetAndClose}
+                    className="min-h-[44px] inline-flex items-center justify-center px-5 py-2 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {isFr ? "Terminer" : "Done"}
+                  </button>
+                </div>
               </div>
             </div>
           ) : (

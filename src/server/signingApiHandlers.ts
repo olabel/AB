@@ -66,8 +66,26 @@ function stripHeaderBreaks(raw: string, maxLen = 120): string {
     .slice(0, maxLen);
 }
 
+function cleanEnvValue(raw?: string): string {
+  return String(raw || "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
+}
+
+function resolveRequestHost(req: any): string | undefined {
+  const rawForwarded = req.headers?.["x-forwarded-host"];
+  const forwardedHost = Array.isArray(rawForwarded)
+    ? rawForwarded[0]
+    : typeof rawForwarded === "string"
+      ? rawForwarded.split(",")[0].trim()
+      : "";
+  if (forwardedHost) return forwardedHost;
+  return req.get ? req.get("host") : req.headers?.["host"];
+}
+
 function applyCorsHeaders(req: any, res: any): void {
-  const reqHost = req.get ? req.get("host") : req.headers?.["host"];
+  const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
   if (res.setHeader) {
     res.setHeader("Vary", "Origin");
@@ -168,25 +186,46 @@ async function sendViaResend(params: {
   apiKey: string;
   from: string;
   to: string;
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;
-}): Promise<boolean> {
+}): Promise<{ ok: boolean; status: number; detail?: string }> {
+  const payload: Record<string, unknown> = {
+    from: params.from,
+    to: [params.to],
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  };
+  if (params.replyTo) {
+    payload.reply_to = params.replyTo;
+  }
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${params.apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      from: params.from,
-      to: [params.to],
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-    }),
+    body: JSON.stringify(payload),
   });
-  return response.ok;
+
+  if (response.ok) {
+    return { ok: true, status: response.status };
+  }
+
+  let detail = `HTTP ${response.status}`;
+  try {
+    const errJson = (await response.json()) as { message?: string; name?: string };
+    if (typeof errJson?.message === "string" && errJson.message.trim()) {
+      detail = errJson.message.trim().slice(0, 220);
+    }
+  } catch {
+    // Keep HTTP status detail
+  }
+  console.warn(`[SIGNING RESEND ERROR] HTTP ${response.status} to ${params.to}: ${detail}`);
+  return { ok: false, status: response.status, detail };
 }
 
 /**
@@ -202,7 +241,7 @@ export async function handleSigningSendInvite(req: any, res: any) {
     return res.status(405).json({ success: false, error: "method_not_allowed" });
   }
 
-  const reqHost = req.get ? req.get("host") : req.headers?.["host"];
+  const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
   const referer = req.headers?.["referer"] as string | undefined;
   if (origin && !isOriginAuthorized(origin, reqHost)) {
@@ -276,16 +315,20 @@ export async function handleSigningSendInvite(req: any, res: any) {
     return res.status(400).json({ success: false, error: "invalid_signing_url" });
   }
 
-  const resendKey = (process.env.RESEND_API_KEY || "").trim();
+  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY);
   if (!resendKey) {
+    console.warn("[SIGNING INVITE]: RESEND_API_KEY is not configured; returning manual link fallback.");
     return res.status(200).json({
       success: true,
       emailSent: false,
-      message: "Email service not configured; share the copied signing link directly.",
+      reason: "resend_not_configured",
+      message:
+        "Server email delivery (RESEND_API_KEY) is not configured in this environment. Use Open in Email App or Copy Link below.",
     });
   }
 
-  const fromEmail = (process.env.CONTACT_FROM_EMAIL || siteConfig.defaultFromEmail).trim();
+  const fromEmail = cleanEnvValue(process.env.CONTACT_FROM_EMAIL) || siteConfig.defaultFromEmail;
+  const replyToEmail = cleanEnvValue(process.env.SIGNING_REPLY_TO_EMAIL) || SIGNING_ADMIN_EMAIL;
   const parsedExp = expiresAtIso ? new Date(expiresAtIso) : null;
   const expiryText =
     parsedExp && !Number.isNaN(parsedExp.getTime())
@@ -332,24 +375,30 @@ export async function handleSigningSendInvite(req: any, res: any) {
   const text = `${subject}\n\n${canonicalSigningUrl}\n\n${instructions ? `Note: ${instructions}\n` : ""}${expiryText ? `Expires: ${expiryText}` : ""}`;
 
   try {
-    const ok = await sendViaResend({
+    const sendRes = await sendViaResend({
       apiKey: resendKey,
       from: fromEmail,
       to: recipientEmail,
+      replyTo: replyToEmail,
       subject,
       html,
       text,
     });
     return res.status(200).json({
       success: true,
-      emailSent: ok,
-      message: ok ? "Invitation email sent." : "Email provider rejected delivery; use manual link.",
+      emailSent: sendRes.ok,
+      reason: sendRes.ok ? undefined : `resend_http_${sendRes.status}`,
+      message: sendRes.ok
+        ? "Invitation email sent."
+        : `Email provider rejected delivery (${sendRes.detail || `HTTP ${sendRes.status}`}). Share via Open in Email App or Copy Link.`,
     });
-  } catch {
+  } catch (err: any) {
+    console.warn("[SIGNING INVITE FETCH ERROR]:", err?.message || err);
     return res.status(200).json({
       success: true,
       emailSent: false,
-      message: "Email delivery unavailable; share copied link directly.",
+      reason: "resend_network_error",
+      message: "Email delivery service unreachable; share via Open in Email App or Copy Link.",
     });
   }
 }
@@ -367,7 +416,7 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
     return res.status(405).json({ success: false, error: "method_not_allowed" });
   }
 
-  const reqHost = req.get ? req.get("host") : req.headers?.["host"];
+  const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
   const referer = req.headers?.["referer"] as string | undefined;
   const isOriginValid =
@@ -409,7 +458,7 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
     return res.status(403).json({ success: false, error: sessionCheck.reason });
   }
 
-  const resendKey = (process.env.RESEND_API_KEY || "").trim();
+  const resendKey = cleanEnvValue(process.env.RESEND_API_KEY);
   if (!resendKey) {
     return res.status(200).json({ success: true, emailSent: false });
   }
@@ -421,11 +470,16 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
   const safeBaseUrl =
     origin && isOriginAuthorized(origin, reqHost)
       ? origin.replace(/\/+$/, "")
-      : (process.env.APP_URL || "https://www.ahmedbello.com").trim().replace(/\/+$/, "");
+      : (cleanEnvValue(process.env.APP_URL) || "https://www.ahmedbello.com").replace(/\/+$/, "");
   const inboxUrl = `${safeBaseUrl}/sign?admin=inbox`;
 
-  const fromEmail = (process.env.CONTACT_FROM_EMAIL || siteConfig.defaultFromEmail).trim();
-  const toAdvisor = (process.env.CONTACT_TO_EMAIL || SIGNING_ADMIN_EMAIL).trim();
+  const fromEmail = cleanEnvValue(process.env.CONTACT_FROM_EMAIL) || siteConfig.defaultFromEmail;
+  const rawAdvisorTargets = cleanEnvValue(process.env.CONTACT_TO_EMAIL) || SIGNING_ADMIN_EMAIL;
+  const toAdvisor =
+    rawAdvisorTargets
+      .split(/[,;\s]+/)
+      .map((e) => e.trim())
+      .find((e) => e.includes("@")) || SIGNING_ADMIN_EMAIL;
   const subject = stripHeaderBreaks(
     `Signed Form Returned: ${sessionCheck.formCode} — ${sessionCheck.clientDisplayName}`,
     180
@@ -449,16 +503,28 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
     </div>
   `;
 
+  const textBody = `${subject}\nSHA-256: ${signedSha256Hex}\nOpen inbox: ${inboxUrl}`;
+
   try {
-    const ok = await sendViaResend({
+    let sendRes = await sendViaResend({
       apiKey: resendKey,
       from: fromEmail,
       to: toAdvisor,
       subject,
       html,
-      text: `${subject}\nSHA-256: ${signedSha256Hex}\nOpen inbox: ${inboxUrl}`,
+      text: textBody,
     });
-    return res.status(200).json({ success: true, emailSent: ok });
+    if (!sendRes.ok && fromEmail !== "Ahmed Bello Notifications <onboarding@resend.dev>") {
+      sendRes = await sendViaResend({
+        apiKey: resendKey,
+        from: "Ahmed Bello Notifications <onboarding@resend.dev>",
+        to: toAdvisor,
+        subject,
+        html,
+        text: textBody,
+      });
+    }
+    return res.status(200).json({ success: true, emailSent: sendRes.ok });
   } catch {
     return res.status(200).json({ success: true, emailSent: false });
   }

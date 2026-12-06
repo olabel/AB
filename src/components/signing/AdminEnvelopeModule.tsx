@@ -33,6 +33,7 @@ import {
   subscribeSigningAuth,
 } from "../../lib/firebaseClient.ts";
 import {
+  buildSigningMailtoHref,
   deleteAdminEnvelope,
   downloadAdminSignedPdf,
   listAndSyncAdminEnvelopes,
@@ -71,6 +72,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [failedEmailEnvelope, setFailedEmailEnvelope] = useState<SigningEnvelopeRecord | null>(null);
 
   // Admin PDF inspection modal state
   const [inspectState, setInspectState] = useState<{
@@ -108,6 +110,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     if (!isAuthorizedSigningAdmin(user)) return;
     setLoading(true);
     setErrorMsg(null);
+    setFailedEmailEnvelope(null);
     try {
       const list = await listAndSyncAdminEnvelopes();
       setEnvelopes(list);
@@ -261,19 +264,27 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const handleResend = async (env: SigningEnvelopeRecord) => {
     setBusyId(env.id);
     setErrorMsg(null);
+    setFailedEmailEnvelope(null);
     try {
       const res = await resendAdminInviteEmail(env, isFr);
-      showToast(
-        res.emailSent
-          ? isFr
+      if (res.emailSent) {
+        showToast(
+          isFr
             ? `Invitation renvoyée à ${env.recipientEmail}`
             : `Invitation email resent to ${env.recipientEmail}`
-          : isFr
-            ? "Service courriel inactif : utilisez « Copier le lien » pour partager manuellement."
-            : "Email delivery is inactive; use Copy Link to send the link directly."
-      );
-      await loadInbox();
+        );
+        await loadInbox();
+      } else {
+        setFailedEmailEnvelope(env);
+        setErrorMsg(
+          res.message ||
+            (isFr
+              ? "Le courriel automatique n'a pas pu être envoyé. Utilisez « Ouvrir dans l'app courriel » ou « Copier le lien »."
+              : "Automatic email could not be sent. Use Open in Email App or Copy Link below.")
+        );
+      }
     } catch (err: any) {
+      setFailedEmailEnvelope(env);
       setErrorMsg(err?.message || "Unable to resend invite.");
     } finally {
       setBusyId(null);
@@ -549,9 +560,31 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
       )}
 
       {errorMsg && (
-        <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs text-rose-800 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{errorMsg}</span>
+        <div role="alert" className="p-3.5 bg-amber-50 border border-amber-300 rounded-md text-xs text-amber-950 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2 flex-1 min-w-[240px]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+            <span className="leading-relaxed">{errorMsg}</span>
+          </div>
+          {failedEmailEnvelope && (
+            <a
+              href={buildSigningMailtoHref({
+                recipientEmail: failedEmailEnvelope.recipientEmail,
+                recipientName: failedEmailEnvelope.clientNames,
+                carrierName: failedEmailEnvelope.carrierName,
+                formCode: failedEmailEnvelope.formCode,
+                signingUrl: `${window.location.origin}${isFr ? "/fr/sign" : "/sign"}?session=${encodeURIComponent(
+                  failedEmailEnvelope.sessionToken
+                )}`,
+                instructions: failedEmailEnvelope.recipientNote,
+                expiresAtIso: failedEmailEnvelope.expiresAtIso,
+                isFr,
+              })}
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0f2942] hover:bg-[#163859] text-white font-semibold whitespace-nowrap shrink-0 no-underline"
+            >
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isFr ? "Ouvrir dans l'app courriel" : "Open in Email App"}</span>
+            </a>
+          )}
         </div>
       )}
 
@@ -675,7 +708,22 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
                       </td>
 
                       <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        {renderStatus(env.status, env.expiresAtIso)}
+                        <div>{renderStatus(env.status, env.expiresAtIso)}</div>
+                        {env.status === "pending" && new Date(env.expiresAtIso).getTime() > Date.now() && (
+                          <p
+                            className={`text-[11px] mt-1 ${
+                              env.emailSent ? "text-emerald-700" : "text-amber-700"
+                            }`}
+                          >
+                            {env.emailSent
+                              ? isFr
+                                ? "Courriel envoyé"
+                                : "Email sent"
+                              : isFr
+                                ? "Courriel non envoyé automatiquement"
+                                : "Email not auto-sent"}
+                          </p>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4 align-top font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">

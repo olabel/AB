@@ -1,6 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Globe, Trash2, Lock, ArrowLeft, CheckCircle2, Inbox, FileSignature } from "lucide-react";
+import {
+  Globe,
+  Trash2,
+  Lock,
+  ArrowLeft,
+  CheckCircle2,
+  Inbox,
+  FileSignature,
+  LogOut,
+  ExternalLink,
+  AlertCircle,
+} from "lucide-react";
+import type { User } from "firebase/auth";
 import { SEO } from "../components/SEO.tsx";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { Step1DocumentSetup } from "../components/signing/Step1DocumentSetup.tsx";
@@ -10,6 +22,16 @@ import { Step4FinalOutput } from "../components/signing/Step4FinalOutput.tsx";
 import { RemoteDispatchModal } from "../components/signing/RemoteDispatchModal.tsx";
 import { AdminEnvelopeModule } from "../components/signing/AdminEnvelopeModule.tsx";
 import { RecipientSigningFlow } from "../components/signing/RecipientSigningFlow.tsx";
+import {
+  formatSigningAuthErrorMessage,
+  getStandaloneSigningUrl,
+  isAuthorizedSigningAdmin,
+  isRunningInEmbeddedIframe,
+  SIGNING_ADMIN_EMAIL,
+  signInSigningAdminWithGoogle,
+  signOutSigningAdmin,
+  subscribeSigningAuth,
+} from "../lib/firebaseClient.ts";
 import {
   assembleSignedPdf,
   generateSampleCarrierPdf,
@@ -94,6 +116,14 @@ export const DocumentSigningPage: React.FC = () => {
   const isAdminInboxQuery = searchParams.get("admin") === "inbox";
   const isClientLinkMode = searchParams.get("mode") === "client";
 
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [showNewTabOption, setShowNewTabOption] = useState<boolean>(() =>
+    isRunningInEmbeddedIframe()
+  );
+
   const [workspaceView, setWorkspaceView] = useState<"workspace" | "admin">(
     isAdminInboxQuery ? "admin" : "workspace"
   );
@@ -111,6 +141,8 @@ export const DocumentSigningPage: React.FC = () => {
   const [isAssembling, setIsAssembling] = useState(false);
   const [assemblyError, setAssemblyError] = useState<string | null>(null);
   const [wipedBanner, setWipedBanner] = useState(false);
+
+  const isAdmin = isAuthorizedSigningAdmin(authUser);
 
   const activeBlobUrlRef = useRef<string | null>(null);
   const cleanupSnapshotRef = useRef<{
@@ -133,7 +165,32 @@ export const DocumentSigningPage: React.FC = () => {
   };
 
   useEffect(() => {
+    const unsubAuth = subscribeSigningAuth((nextUser) => {
+      setAuthUser(nextUser);
+      setAuthReady(true);
+      if (isAuthorizedSigningAdmin(nextUser)) {
+        setAuthError(null);
+      } else {
+        // Purge any in-memory PDF/signature bytes when signed out or unauthorized
+        const snap = cleanupSnapshotRef.current;
+        snap.basePdfBytes?.fill(0);
+        snap.assembledBytes?.fill(0);
+        Object.values(snap.slots).forEach((cap) => cap.pngBytes.fill(0));
+        snap.advisorSig?.pngBytes.fill(0);
+        if (activeBlobUrlRef.current) {
+          URL.revokeObjectURL(activeBlobUrlRef.current);
+          activeBlobUrlRef.current = null;
+        }
+        setBasePdfBytes(null);
+        setAssemblyResult(null);
+        setCapturedBySlot({});
+        setDispatchOpen(false);
+        setStep("setup");
+      }
+    });
+
     return () => {
+      unsubAuth();
       const snap = cleanupSnapshotRef.current;
       snap.basePdfBytes?.fill(0);
       snap.assembledBytes?.fill(0);
@@ -218,6 +275,28 @@ export const DocumentSigningPage: React.FC = () => {
     } else {
       navigate(`/fr${location.pathname}${suffix}`);
     }
+  };
+
+  const handleGateSignIn = async () => {
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      await signInSigningAdminWithGoogle();
+    } catch (err) {
+      const formatted = formatSigningAuthErrorMessage(err, isFr);
+      setAuthError(formatted.message);
+      if (formatted.showNewTabOption) {
+        setShowNewTabOption(true);
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOutAndWipe = async () => {
+    handleWipeSession();
+    setWipedBanner(false);
+    await signOutSigningAdmin();
   };
 
   const handleUpdateSetup = (patch: Partial<DocumentSetupState>) => {
@@ -524,7 +603,7 @@ export const DocumentSigningPage: React.FC = () => {
           </div>
 
           {/* Zone 2: Clean Step Progress */}
-          {!recipientSessionToken && workspaceView === "workspace" ? (
+          {!recipientSessionToken && isAdmin && workspaceView === "workspace" ? (
             <nav
               aria-label={isFr ? "Étapes de signature" : "Workflow steps"}
               className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-md border border-slate-200"
@@ -568,7 +647,7 @@ export const DocumentSigningPage: React.FC = () => {
               <span>{isFr ? "EN" : "FR"}</span>
             </button>
 
-            {!recipientSessionToken && (
+            {!recipientSessionToken && isAdmin && workspaceView === "workspace" && (
               <button
                 type="button"
                 onClick={handleWipeSession}
@@ -580,11 +659,25 @@ export const DocumentSigningPage: React.FC = () => {
                 </span>
               </button>
             )}
+
+            {!recipientSessionToken && authUser && (
+              <button
+                type="button"
+                onClick={handleSignOutAndWipe}
+                title={authUser.email || undefined}
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {isFr ? "Déconnexion" : "Sign Out"}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Mobile Step Bar */}
-        {!recipientSessionToken && workspaceView === "workspace" && (
+        {!recipientSessionToken && isAdmin && workspaceView === "workspace" && (
           <div className="md:hidden border-t border-slate-200 bg-white px-4 py-2 flex items-center gap-1 overflow-x-auto">
             {visibleSteps.map((s) => {
               const active = step === s.id;
@@ -619,6 +712,92 @@ export const DocumentSigningPage: React.FC = () => {
             onExitToBlankWorkspace={() => navigate(isFr ? "/fr/sign" : "/sign")}
             isFr={isFr}
           />
+        ) : !authReady ? (
+          <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-md p-8 text-center space-y-3 my-8">
+            <div className="w-6 h-6 border-2 border-slate-300 border-t-[#0f2942] rounded-full animate-spin mx-auto" />
+            <p className="text-sm font-medium text-slate-600">
+              {isFr ? "Vérification de la session Google autorisée..." : "Checking authorized Google session..."}
+            </p>
+          </div>
+        ) : !isAdmin ? (
+          <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-md p-6 sm:p-8 space-y-5 my-4 sm:my-8">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0f2942]">
+                <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {isFr ? "Portail de signature protégé" : "Protected Advisor Signing Portal"}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+                {isFr
+                  ? "Connexion Google requise pour accéder à l'écosystème de signature"
+                  : "Sign in with Google to access the signing workspace"}
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {isFr
+                  ? `L'ensemble de cet espace — préparation des formulaires PDF, signature en personne, envoi à distance et réception des documents signés — est réservé au compte administrateur autorisé (${SIGNING_ADMIN_EMAIL}).`
+                  : `All signing tools — form preparation, in-person signature capture, remote link dispatch, and returned PDF inbox — are restricted to the authorized advisor account (${SIGNING_ADMIN_EMAIL}).`}
+              </p>
+            </div>
+
+            {authUser && !isAdmin && (
+              <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-md text-xs text-amber-900 flex items-center justify-between gap-3">
+                <span>
+                  {isFr
+                    ? `Connecté avec ${authUser.email}. Ce compte Google n'est pas autorisé pour ce portail.`
+                    : `Signed in as ${authUser.email}, which is not authorized for this signing portal.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => signOutSigningAdmin()}
+                  className="underline font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {isFr ? "Changer de compte" : "Switch Account"}
+                </button>
+              </div>
+            )}
+
+            {authError && (
+              <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 rounded-md text-xs text-rose-800 flex items-start gap-2 leading-relaxed">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleGateSignIn}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0f2942] hover:bg-[#163859] text-white disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {authBusy
+                    ? isFr
+                      ? "Connexion en cours..."
+                      : "Signing In..."
+                    : isFr
+                      ? "Se connecter avec Google"
+                      : "Sign In with Google"}
+                </span>
+              </button>
+
+              {showNewTabOption && (
+                <a
+                  href={getStandaloneSigningUrl(isFr ? "/fr/sign" : "/sign")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ExternalLink className="w-4 h-4 text-slate-600" aria-hidden="true" />
+                  <span>
+                    {isFr ? "Ouvrir dans un nouvel onglet" : "Open in New Tab to Sign In"}
+                  </span>
+                </a>
+              )}
+            </div>
+          </div>
         ) : (
           <>
             {/* Workspace vs Admin Requests Module Switch */}

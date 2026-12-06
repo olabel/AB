@@ -362,52 +362,160 @@ export async function createAndDispatchEnvelope(params: {
   const signingUrl = `${window.location.origin}${basePath}?session=${encodeURIComponent(sessionToken)}`;
 
   // 4. Ask server to email recipient via Resend (non-blocking if email service isn't configured)
-  let emailSent = false;
-  let emailMessage: string | undefined;
-  try {
-    const idToken = await currentUser.getIdToken();
-    const res = await fetch("/api/signing/send-invite", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${idToken}`,
-      },
-      body: JSON.stringify({
-        recipientEmail: trimmedEmail,
-        recipientName: clientNames,
-        carrierName,
-        formCode,
-        signingUrl,
-        instructions,
-        expiresAtIso: expiresAtDate.toISOString(),
-        language: params.isFr ? "fr" : "en",
-      }),
-    });
-    const body = await res.json().catch(() => ({}));
-    emailSent = Boolean(res.ok && body?.emailSent);
-    emailMessage = typeof body?.message === "string" ? body.message : undefined;
-    if (emailSent) {
-      try {
-        await updateDoc(doc(db, "signing_envelopes", envelopeId), {
-          emailSent: true,
-          updatedAt: serverTimestamp(),
-        });
-      } catch {
-        // Non-fatal metadata update
-      }
+  const inviteDispatch = await postSigningInviteRequest({
+    currentUser,
+    payload: {
+      recipientEmail: trimmedEmail,
+      recipientName: clientNames,
+      carrierName,
+      formCode,
+      signingUrl,
+      instructions,
+      expiresAtIso: expiresAtDate.toISOString(),
+      language: params.isFr ? "fr" : "en",
+    },
+  });
+
+  if (inviteDispatch.emailSent) {
+    try {
+      await updateDoc(doc(db, "signing_envelopes", envelopeId), {
+        emailSent: true,
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      // Non-fatal metadata update
     }
-  } catch {
-    emailSent = false;
   }
 
   return {
     envelopeId,
     sessionToken,
     signingUrl,
-    emailSent,
-    emailMessage,
+    emailSent: inviteDispatch.emailSent,
+    emailMessage: inviteDispatch.message,
     expiresAtIso: expiresAtDate.toISOString(),
   };
+}
+
+async function postSigningInviteRequest(params: {
+  currentUser: NonNullable<typeof auth.currentUser>;
+  payload: Record<string, unknown>;
+}): Promise<{ emailSent: boolean; message: string }> {
+  try {
+    let idToken = await params.currentUser.getIdToken();
+    let res = await fetch("/api/signing/send-invite", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(params.payload),
+    });
+
+    if (res.status === 401) {
+      idToken = await params.currentUser.getIdToken(true);
+      res = await fetch("/api/signing/send-invite", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(params.payload),
+      });
+    }
+
+    const body = (await res.json().catch(() => ({}))) as {
+      emailSent?: boolean;
+      message?: string;
+      error?: string;
+    };
+
+    if (!res.ok) {
+      return {
+        emailSent: false,
+        message:
+          body?.message ||
+          (body?.error
+            ? `Email request rejected (${body.error}).`
+            : `Email request failed (HTTP ${res.status}).`),
+      };
+    }
+
+    return {
+      emailSent: Boolean(body?.emailSent),
+      message:
+        typeof body?.message === "string" && body.message.trim()
+          ? body.message
+          : body?.emailSent
+            ? "Invitation email sent."
+            : "Email service unavailable; use Open in Email App or Copy Link.",
+    };
+  } catch (err: any) {
+    return {
+      emailSent: false,
+      message: err?.message
+        ? `Network error contacting email service (${err.message}).`
+        : "Network error contacting email service.",
+    };
+  }
+}
+
+export function buildSigningMailtoHref(params: {
+  recipientEmail: string;
+  recipientName?: string;
+  carrierName: string;
+  formCode: string;
+  signingUrl: string;
+  instructions?: string;
+  expiresAtIso?: string;
+  isFr?: boolean;
+}): string {
+  const {
+    recipientEmail,
+    recipientName,
+    carrierName,
+    formCode,
+    signingUrl,
+    instructions,
+    expiresAtIso,
+    isFr,
+  } = params;
+  const parsedExp = expiresAtIso ? new Date(expiresAtIso) : null;
+  const expiryText =
+    parsedExp && !Number.isNaN(parsedExp.getTime())
+      ? parsedExp.toLocaleDateString(isFr ? "fr-CA" : "en-CA")
+      : "";
+
+  const subject = isFr
+    ? `Signature demandee : ${formCode} (${carrierName})`
+    : `Signature Requested: ${formCode} (${carrierName})`;
+
+  const lines = isFr
+    ? [
+        `Bonjour${recipientName ? ` ${recipientName}` : ""},`,
+        "",
+        `Votre document (${carrierName} — ${formCode}) est pret pour votre signature manuscrite en ligne :`,
+        signingUrl,
+        ...(instructions ? ["", `Note : ${instructions}`] : []),
+        ...(expiryText ? ["", `Ce lien expire le ${expiryText}.`] : []),
+        "",
+        "Cordialement,",
+        "Ahmed Bello",
+      ]
+    : [
+        `Hello${recipientName ? ` ${recipientName}` : ""},`,
+        "",
+        `Your document (${carrierName} — ${formCode}) is ready for your hand-drawn signature:`,
+        signingUrl,
+        ...(instructions ? ["", `Note: ${instructions}`] : []),
+        ...(expiryText ? ["", `This private link expires on ${expiryText}.`] : []),
+        "",
+        "Warm regards,",
+        "Ahmed Bello",
+      ];
+
+  const cleanEmail = encodeURIComponent(recipientEmail.trim());
+  return `mailto:${cleanEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord[]> {
@@ -616,14 +724,9 @@ export async function resendAdminInviteEmail(
   const signingUrl = `${window.location.origin}${basePath}?session=${encodeURIComponent(
     envelope.sessionToken
   )}`;
-  const idToken = await currentUser.getIdToken();
-  const res = await fetch("/api/signing/send-invite", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${idToken}`,
-    },
-    body: JSON.stringify({
+  const dispatch = await postSigningInviteRequest({
+    currentUser,
+    payload: {
       recipientEmail: envelope.recipientEmail,
       recipientName: envelope.clientNames,
       carrierName: envelope.carrierName,
@@ -632,17 +735,15 @@ export async function resendAdminInviteEmail(
       instructions: envelope.recipientNote || "",
       expiresAtIso: envelope.expiresAtIso,
       language: isFr ? "fr" : "en",
-    }),
+    },
   });
-  const body = await res.json().catch(() => ({}));
-  const emailSent = Boolean(res.ok && body?.emailSent);
-  if (emailSent) {
+  if (dispatch.emailSent) {
     await updateDoc(doc(db, "signing_envelopes", envelope.id), {
       emailSent: true,
       updatedAt: serverTimestamp(),
     });
   }
-  return { emailSent, message: body?.message };
+  return { emailSent: dispatch.emailSent, message: dispatch.message };
 }
 
 export async function loadRecipientSigningSession(sessionToken: string): Promise<{
