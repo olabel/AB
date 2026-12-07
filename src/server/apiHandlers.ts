@@ -1,7 +1,7 @@
 // Centralized, unified API Handlers shared identically by Express server (server.ts)
 // and Vercel serverless functions (/api/*) to eliminate duplicated logic and drift.
 
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { checkIpRateLimit, processContactSubmission, recordConfirmedSubscriber, verifySubscriptionToken } from "../services/contactEmailService.ts";
 import { siteConfig } from "../config/site.ts";
 

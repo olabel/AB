@@ -1,7 +1,7 @@
-import { getApp, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { siteConfig } from "../config/site.ts";
 import { checkIpRateLimit } from "../services/contactEmailService.ts";
 import { isOriginAuthorized, resolveClientIp } from "./apiHandlers.ts";
@@ -9,6 +9,9 @@ import { isOriginAuthorized, resolveClientIp } from "./apiHandlers.ts";
 const SIGNING_ADMIN_EMAIL = (process.env.SIGNING_ADMIN_EMAIL || "olabel@gmail.com")
   .trim()
   .toLowerCase();
+
+const GOOGLE_SECURE_TOKEN_CERTS_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 
 interface FirebaseClientConfig {
   projectId: string;
@@ -18,9 +21,23 @@ interface FirebaseClientConfig {
 
 const notifiedTokensCache = new Map<string, number>();
 
+let cachedGoogleCerts: {
+  certs: Record<string, string>;
+  fetchedAtMs: number;
+  expiresAtMs: number;
+} | null = null;
+
 function getFirebaseClientConfig(): FirebaseClientConfig {
-  const configPath = path.resolve(process.cwd(), "firebase-applet-config.json");
-  if (fs.existsSync(configPath)) {
+  const candidates = [path.resolve(process.cwd(), "firebase-applet-config.json")];
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    candidates.push(path.resolve(dir, "../../firebase-applet-config.json"));
+  } catch {
+    // Ignore import.meta.url resolution issues
+  }
+
+  for (const configPath of candidates) {
+    if (!fs.existsSync(configPath)) continue;
     try {
       const cfg = JSON.parse(fs.readFileSync(configPath, "utf-8"));
       if (typeof cfg.projectId === "string" && cfg.projectId.trim()) {
@@ -34,20 +51,135 @@ function getFirebaseClientConfig(): FirebaseClientConfig {
         };
       }
     } catch {
-      // Fallback below
+      // Try next candidate
     }
   }
   return {
-    projectId: "gen-lang-client-0965908297",
-    apiKey: "",
-    firestoreDatabaseId: "ai-studio-ahmedbello-3f199e5d-2f68-40ab-9178-afc5562b8889",
+    projectId: (process.env.FIREBASE_PROJECT_ID || "gen-lang-client-0965908297").trim(),
+    apiKey: (process.env.FIREBASE_WEB_API_KEY || "").trim(),
+    firestoreDatabaseId: (
+      process.env.FIREBASE_DATABASE_ID ||
+      "ai-studio-ahmedbello-3f199e5d-2f68-40ab-9178-afc5562b8889"
+    ).trim(),
   };
 }
 
-function getAuthVerifier() {
+function parseMaxAgeSeconds(cacheControl: string | null): number {
+  if (!cacheControl) return 3600;
+  const match = /max-age=(\d+)/i.exec(cacheControl);
+  if (!match) return 3600;
+  const parsed = Number(match[1]);
+  if (!Number.isFinite(parsed)) return 3600;
+  return Math.max(60, Math.min(86400, parsed));
+}
+
+async function fetchGooglePublicCerts(forceRefresh = false): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (!forceRefresh && cachedGoogleCerts && cachedGoogleCerts.expiresAtMs > now) {
+    return cachedGoogleCerts.certs;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(GOOGLE_SECURE_TOKEN_CERTS_URL, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Google certs HTTP ${response.status}`);
+    }
+    const certs = (await response.json()) as Record<string, string>;
+    if (!certs || typeof certs !== "object" || Object.keys(certs).length === 0) {
+      throw new Error("Empty Google public certificates response");
+    }
+    const maxAgeSec = parseMaxAgeSeconds(response.headers.get("cache-control"));
+    cachedGoogleCerts = {
+      certs,
+      fetchedAtMs: now,
+      expiresAtMs: now + maxAgeSec * 1000,
+    };
+    return certs;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<{
+  uid: string;
+  email: string;
+  email_verified: boolean;
+}> {
+  if (!idToken || idToken.length > 8192) {
+    throw new Error("invalid_token_length");
+  }
+  const parts = idToken.split(".");
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    throw new Error("malformed_jwt");
+  }
+
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8")) as {
+    alg?: string;
+    kid?: string;
+  };
+  if (header?.alg !== "RS256" || typeof header?.kid !== "string" || !header.kid || header.kid.length > 128) {
+    throw new Error("invalid_jwt_header");
+  }
+
+  const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as {
+    aud?: string;
+    iss?: string;
+    sub?: string;
+    exp?: number;
+    iat?: number;
+    auth_time?: number;
+    email?: string;
+    email_verified?: boolean;
+  };
+
   const { projectId } = getFirebaseClientConfig();
-  const app = getApps().length > 0 ? getApp() : initializeApp({ projectId });
-  return getAuth(app);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (
+    !payload ||
+    typeof payload.exp !== "number" ||
+    payload.exp <= nowSec ||
+    typeof payload.iat !== "number" ||
+    payload.iat > nowSec + 300 ||
+    typeof payload.auth_time !== "number" ||
+    payload.auth_time > nowSec + 300 ||
+    payload.aud !== projectId ||
+    payload.iss !== `https://securetoken.google.com/${projectId}` ||
+    typeof payload.sub !== "string" ||
+    !payload.sub ||
+    payload.sub.length > 128
+  ) {
+    throw new Error("invalid_jwt_claims");
+  }
+
+  let certs = await fetchGooglePublicCerts(false);
+  let certPem = certs[header.kid];
+  if (!certPem && cachedGoogleCerts && Date.now() - cachedGoogleCerts.fetchedAtMs > 60_000) {
+    certs = await fetchGooglePublicCerts(true);
+    certPem = certs[header.kid];
+  }
+  if (typeof certPem !== "string" || !certPem.includes("-----BEGIN CERTIFICATE-----")) {
+    throw new Error("unknown_key_id");
+  }
+
+  const publicKey = crypto.createPublicKey(certPem);
+  const signatureBytes = Buffer.from(sigB64, "base64url");
+  const signedData = Buffer.from(`${headerB64}.${payloadB64}`, "utf8");
+  const isSignatureValid = crypto.verify("RSA-SHA256", signedData, publicKey, signatureBytes);
+  if (!isSignatureValid) {
+    throw new Error("invalid_jwt_signature");
+  }
+
+  return {
+    uid: payload.sub,
+    email: typeof payload.email === "string" ? payload.email : "",
+    email_verified: Boolean(payload.email_verified),
+  };
 }
 
 function escapeHtml(raw: string): string {
@@ -267,7 +399,7 @@ export async function handleSigningSendInvite(req: any, res: any) {
 
   let decoded;
   try {
-    decoded = await getAuthVerifier().verifyIdToken(idToken);
+    decoded = await verifyFirebaseIdToken(idToken);
   } catch {
     return res.status(401).json({ success: false, error: "invalid_token" });
   }
