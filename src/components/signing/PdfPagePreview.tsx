@@ -20,6 +20,7 @@ export interface PdfPagePreviewProps {
   ) => void;
   targetWidth?: number;
   emptyMessage?: string;
+  showSignerBadges?: boolean;
   isFr?: boolean;
 }
 
@@ -53,6 +54,7 @@ export const PdfPagePreview: React.FC<PdfPagePreviewProps> = ({
   onAdjustSlot,
   targetWidth = 760,
   emptyMessage = "Upload a base PDF or load the built-in sample carrier form to preview pages.",
+  showSignerBadges = false,
   isFr = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -339,6 +341,7 @@ export const PdfPagePreview: React.FC<PdfPagePreviewProps> = ({
                         <Move className="w-3 h-3 shrink-0 text-[#0f2942]" aria-hidden="true" />
                       )}
                       <span className="truncate">
+                        {showSignerBadges ? `[S${slot.signerIndex || 1}] ` : ""}
                         {slot.label}
                         {slot.optional ? (isFr ? " (Facult.)" : " (Opt.)") : ""}
                       </span>

@@ -36,12 +36,13 @@ import {
   buildSigningMailtoHref,
   deleteAdminEnvelope,
   downloadAdminSignedPdf,
+  getActiveSignatoryForEnvelope,
   listAndSyncAdminEnvelopes,
   resendAdminInviteEmail,
   updateAdminEnvelopeStatus,
 } from "../../lib/signingEnvelopeStore.ts";
 import { inspectPdfPageCount } from "../../lib/pdfSigningEngine.ts";
-import type { EnvelopeStatus, SigningEnvelopeRecord } from "../../types/signing.ts";
+import type { SigningEnvelopeRecord } from "../../types/signing.ts";
 import { PdfPagePreview } from "./PdfPagePreview.tsx";
 
 export interface AdminEnvelopeModuleProps {
@@ -70,9 +71,16 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [failedEmailEnvelope, setFailedEmailEnvelope] = useState<SigningEnvelopeRecord | null>(null);
+  const [failedEmailTarget, setFailedEmailTarget] = useState<{
+    envelope: SigningEnvelopeRecord;
+    recipientEmail: string;
+    recipientName: string;
+    signingUrl: string;
+    signerOrder: number;
+    totalSigners: number;
+  } | null>(null);
 
   // Admin PDF inspection modal state
   const [inspectState, setInspectState] = useState<{
@@ -110,7 +118,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     if (!isAuthorizedSigningAdmin(user)) return;
     setLoading(true);
     setErrorMsg(null);
-    setFailedEmailEnvelope(null);
+    setFailedEmailTarget(null);
     try {
       const list = await listAndSyncAdminEnvelopes();
       setEnvelopes(list);
@@ -169,12 +177,12 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [inspectState]);
 
-  const handleCopySigningLink = (env: SigningEnvelopeRecord) => {
+  const handleCopySessionUrl = (sessionToken: string, keyId: string) => {
     const basePath = isFr ? "/fr/sign" : "/sign";
-    const url = `${window.location.origin}${basePath}?session=${encodeURIComponent(env.sessionToken)}`;
+    const url = `${window.location.origin}${basePath}?session=${encodeURIComponent(sessionToken)}`;
     const markCopied = () => {
-      setCopiedId(env.id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === env.id ? null : prev)), 2200);
+      setCopiedKey(keyId);
+      window.setTimeout(() => setCopiedKey((prev) => (prev === keyId ? null : prev)), 2200);
     };
     const fallbackCopy = () => {
       try {
@@ -261,21 +269,29 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     setInspectState(null);
   };
 
-  const handleResend = async (env: SigningEnvelopeRecord) => {
+  const handleResend = async (env: SigningEnvelopeRecord, targetSessionToken?: string) => {
     setBusyId(env.id);
     setErrorMsg(null);
-    setFailedEmailEnvelope(null);
+    setFailedEmailTarget(null);
+    const active = getActiveSignatoryForEnvelope(env);
     try {
-      const res = await resendAdminInviteEmail(env, isFr);
+      const res = await resendAdminInviteEmail(env, isFr, targetSessionToken);
       if (res.emailSent) {
         showToast(
           isFr
-            ? `Invitation renvoyée à ${env.recipientEmail}`
-            : `Invitation email resent to ${env.recipientEmail}`
+            ? `Invitation renvoyée à ${res.recipientEmail}`
+            : `Invitation email resent to ${res.recipientEmail}`
         );
         await loadInbox();
       } else {
-        setFailedEmailEnvelope(env);
+        setFailedEmailTarget({
+          envelope: env,
+          recipientEmail: res.recipientEmail,
+          recipientName: res.recipientName,
+          signingUrl: res.signingUrl,
+          signerOrder: res.signerOrder,
+          totalSigners: res.totalSigners,
+        });
         setErrorMsg(
           res.message ||
             (isFr
@@ -284,7 +300,17 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
         );
       }
     } catch (err: any) {
-      setFailedEmailEnvelope(env);
+      const fallbackUrl = `${window.location.origin}${isFr ? "/fr/sign" : "/sign"}?session=${encodeURIComponent(
+        active.sessionToken
+      )}`;
+      setFailedEmailTarget({
+        envelope: env,
+        recipientEmail: active.email,
+        recipientName: active.name,
+        signingUrl: fallbackUrl,
+        signerOrder: active.order,
+        totalSigners: active.total,
+      });
       setErrorMsg(err?.message || "Unable to resend invite.");
     } finally {
       setBusyId(null);
@@ -431,7 +457,13 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     if (filter === "completed" && env.status !== "completed") return false;
     if (filter === "closed" && env.status !== "revoked" && env.status !== "archived") return false;
     if (!normalizedQ) return true;
+    const matchSignatory = env.signatories?.some(
+      (s) =>
+        s.name.toLowerCase().includes(normalizedQ) ||
+        s.email.toLowerCase().includes(normalizedQ)
+    );
     return (
+      Boolean(matchSignatory) ||
       env.clientNames.toLowerCase().includes(normalizedQ) ||
       env.recipientEmail.toLowerCase().includes(normalizedQ) ||
       env.formCode.toLowerCase().includes(normalizedQ) ||
@@ -439,13 +471,24 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     );
   });
 
-  const renderStatus = (status: EnvelopeStatus, expiresAtIso: string) => {
-    const expired = status === "pending" && new Date(expiresAtIso).getTime() <= Date.now();
-    if (status === "completed") {
+  const renderStatus = (env: SigningEnvelopeRecord) => {
+    const expired = env.status === "pending" && new Date(env.expiresAtIso).getTime() <= Date.now();
+    const total = env.totalSigners || env.signatories?.length || 1;
+    const active = getActiveSignatoryForEnvelope(env);
+
+    if (env.status === "completed") {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{isFr ? "Signé et retourné" : "Signed & Returned"}</span>
+          <span>
+            {total > 1
+              ? isFr
+                ? `Signé (${total}/${total})`
+                : `Signed (${total}/${total})`
+              : isFr
+                ? "Signé et retourné"
+                : "Signed & Returned"}
+          </span>
         </span>
       );
     }
@@ -457,15 +500,23 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
         </span>
       );
     }
-    if (status === "pending") {
+    if (env.status === "pending") {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f2942]">
           <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{isFr ? "En attente de signature" : "Awaiting Signature"}</span>
+          <span>
+            {total > 1
+              ? isFr
+                ? `Signataire ${active.order}/${total}`
+                : `Awaiting Signatory ${active.order}/${total}`
+              : isFr
+                ? "En attente de signature"
+                : "Awaiting Signature"}
+          </span>
         </span>
       );
     }
-    if (status === "revoked") {
+    if (env.status === "revoked") {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700">
           <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -565,18 +616,18 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
             <span className="leading-relaxed">{errorMsg}</span>
           </div>
-          {failedEmailEnvelope && (
+          {failedEmailTarget && (
             <a
               href={buildSigningMailtoHref({
-                recipientEmail: failedEmailEnvelope.recipientEmail,
-                recipientName: failedEmailEnvelope.clientNames,
-                carrierName: failedEmailEnvelope.carrierName,
-                formCode: failedEmailEnvelope.formCode,
-                signingUrl: `${window.location.origin}${isFr ? "/fr/sign" : "/sign"}?session=${encodeURIComponent(
-                  failedEmailEnvelope.sessionToken
-                )}`,
-                instructions: failedEmailEnvelope.recipientNote,
-                expiresAtIso: failedEmailEnvelope.expiresAtIso,
+                recipientEmail: failedEmailTarget.recipientEmail,
+                recipientName: failedEmailTarget.recipientName,
+                carrierName: failedEmailTarget.envelope.carrierName,
+                formCode: failedEmailTarget.envelope.formCode,
+                signingUrl: failedEmailTarget.signingUrl,
+                instructions: failedEmailTarget.envelope.recipientNote,
+                expiresAtIso: failedEmailTarget.envelope.expiresAtIso,
+                signerOrder: failedEmailTarget.signerOrder,
+                totalSigners: failedEmailTarget.totalSigners,
                 isFr,
               })}
               className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0f2942] hover:bg-[#163859] text-white font-semibold whitespace-nowrap shrink-0 no-underline"
@@ -677,7 +728,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-4">{isFr ? "Client & destinataire" : "Client & Recipient"}</th>
+                  <th className="py-3 px-4">{isFr ? "Client & destinataires" : "Client & Signatories"}</th>
                   <th className="py-3 px-4">{isFr ? "Document" : "Document"}</th>
                   <th className="py-3 px-4">{isFr ? "Statut" : "Status"}</th>
                   <th className="py-3 px-4">{isFr ? "Dates" : "Dates"}</th>
@@ -687,11 +738,58 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
               <tbody className="divide-y divide-slate-200 text-xs">
                 {filteredEnvelopes.map((env) => {
                   const isBusy = busyId === env.id;
+                  const activeSig = getActiveSignatoryForEnvelope(env);
+                  const hasMultiple = Boolean(env.signatories && env.signatories.length > 1);
+                  const isExpired =
+                    env.status === "pending" && new Date(env.expiresAtIso).getTime() <= Date.now();
+
                   return (
                     <tr key={env.id} className="hover:bg-slate-50/75 transition-colors">
-                      <td className="py-3.5 px-4 align-top">
+                      <td className="py-3.5 px-4 align-top space-y-1">
                         <p className="font-semibold text-slate-900 text-sm">{env.clientNames}</p>
-                        <p className="text-slate-600 font-mono text-[11px] mt-0.5">{env.recipientEmail}</p>
+                        {hasMultiple && env.signatories ? (
+                          <div className="space-y-1 pt-0.5">
+                            {env.signatories.map((sig) => (
+                              <div key={sig.sessionToken} className="flex items-center gap-1.5 text-[11px]">
+                                <span
+                                  className={`font-mono font-semibold ${
+                                    sig.status === "completed"
+                                      ? "text-emerald-700"
+                                      : sig.status === "pending"
+                                        ? "text-[#0f2942]"
+                                        : "text-slate-400"
+                                  }`}
+                                >
+                                  S{sig.order}
+                                </span>
+                                <span className="text-slate-700 truncate max-w-[130px]">{sig.name}</span>
+                                <span className="text-slate-500 font-mono truncate max-w-[160px]">
+                                  {sig.email}
+                                </span>
+                                {sig.status === "completed" ? (
+                                  <Check className="w-3 h-3 text-emerald-700 shrink-0" aria-hidden="true" />
+                                ) : env.status === "pending" && !isExpired ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopySessionUrl(sig.sessionToken, sig.sessionToken)}
+                                    title={isFr ? `Copier lien S${sig.order}` : `Copy link for Signatory ${sig.order}`}
+                                    className="text-[10px] underline text-[#0f2942] hover:text-slate-900 cursor-pointer shrink-0"
+                                  >
+                                    {copiedKey === sig.sessionToken
+                                      ? isFr
+                                        ? "Copié"
+                                        : "Copied"
+                                      : isFr
+                                        ? "Lien"
+                                        : "Link"}
+                                  </button>
+                                ) : null}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-slate-600 font-mono text-[11px]">{env.recipientEmail}</p>
+                        )}
                         {env.contractNumber && (
                           <p className="text-slate-400 font-mono text-[11px]">#{env.contractNumber}</p>
                         )}
@@ -708,20 +806,24 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
                       </td>
 
                       <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        <div>{renderStatus(env.status, env.expiresAtIso)}</div>
-                        {env.status === "pending" && new Date(env.expiresAtIso).getTime() > Date.now() && (
+                        <div>{renderStatus(env)}</div>
+                        {env.status === "pending" && !isExpired && (
                           <p
                             className={`text-[11px] mt-1 ${
-                              env.emailSent ? "text-emerald-700" : "text-amber-700"
+                              activeSig.emailSent ? "text-emerald-700" : "text-amber-700"
                             }`}
                           >
-                            {env.emailSent
+                            {activeSig.emailSent
                               ? isFr
                                 ? "Courriel envoyé"
                                 : "Email sent"
-                              : isFr
-                                ? "Courriel non envoyé automatiquement"
-                                : "Email not auto-sent"}
+                              : activeSig.order > 1
+                                ? isFr
+                                  ? "Auto-notifié / renvoi dispo"
+                                  : "Handoff active"
+                                : isFr
+                                  ? "Courriel non envoyé automatiquement"
+                                  : "Email not auto-sent"}
                           </p>
                         )}
                       </td>
@@ -778,53 +880,50 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
                             </>
                           )}
 
-                          {env.status === "pending" && (() => {
-                            const isExpired = new Date(env.expiresAtIso).getTime() <= Date.now();
-                            return (
-                              <>
-                                {!isExpired && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() => handleCopySigningLink(env)}
-                                      className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                                    >
-                                      {copiedId === env.id ? (
-                                        <>
-                                          <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                                          <span>{isFr ? "Copié" : "Copied"}</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                                          <span>{isFr ? "Copier le lien" : "Copy Link"}</span>
-                                        </>
-                                      )}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() => handleResend(env)}
-                                      className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                                    >
-                                      <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                                      <span>{isFr ? "Renvoyer" : "Resend"}</span>
-                                    </button>
-                                  </>
-                                )}
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => handleStatusChange(env, "revoked")}
-                                  className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                                >
-                                  <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>{isFr ? "Révoquer" : "Revoke"}</span>
-                                </button>
-                              </>
-                            );
-                          })()}
+                          {env.status === "pending" && (
+                            <>
+                              {!isExpired && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleCopySessionUrl(activeSig.sessionToken, env.id)}
+                                    className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                                  >
+                                    {copiedKey === env.id ? (
+                                      <>
+                                        <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                                        <span>{isFr ? "Copié" : "Copied"}</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                                        <span>{isFr ? "Copier le lien" : "Copy Link"}</span>
+                                      </>
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleResend(env, activeSig.sessionToken)}
+                                    className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                                  >
+                                    <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>{isFr ? "Renvoyer" : "Resend"}</span>
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleStatusChange(env, "revoked")}
+                                className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                              >
+                                <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>{isFr ? "Révoquer" : "Revoke"}</span>
+                              </button>
+                            </>
+                          )}
 
                           {(env.status === "revoked" || env.status === "archived") && (
                             <>

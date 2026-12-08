@@ -31,6 +31,8 @@ export interface SignatureSlotConfig {
   id: string;
   label: string;
   pageNumber: number; // 1-indexed
+  /** 1-based signatory number (1..5). Defaults to 1. */
+  signerIndex?: number;
   /** If true, this slot can be skipped without blocking document assembly */
   optional?: boolean;
   /** Normalized coordinates (0.0 to 1.0 relative to top-left of target page) */
@@ -96,6 +98,26 @@ export interface StrokeComplexityReport {
 
 export type EnvelopeStatus = "pending" | "completed" | "revoked" | "archived";
 
+export type SignatoryStatus = "waiting" | "pending" | "completed" | "revoked";
+
+export interface SignatoryDraft {
+  order: number;
+  name: string;
+  email: string;
+}
+
+export interface EnvelopeSignatoryRecord {
+  order: number;
+  name: string;
+  email: string;
+  sessionToken: string;
+  status: SignatoryStatus;
+  emailSent: boolean;
+  completedAtIso?: string;
+  signedSha256Hex?: string;
+  signedSlotCount?: number;
+}
+
 export interface SigningEnvelopeRecord {
   id: string;
   adminUid: string;
@@ -109,6 +131,9 @@ export interface SigningEnvelopeRecord {
   recipientNote?: string;
   status: EnvelopeStatus;
   emailSent: boolean;
+  totalSigners?: number;
+  currentSignerOrder?: number;
+  signatories?: EnvelopeSignatoryRecord[];
   expiresAtIso: string;
   createdAtIso: string;
   updatedAtIso: string;
@@ -129,12 +154,28 @@ export interface SigningSessionRecord {
   pageCount: number;
   basePdfChunkCount: number;
   slots: SignatureSlotConfig[];
-  status: "pending" | "completed" | "revoked";
+  status: "waiting" | "pending" | "completed" | "revoked";
+  signerOrder?: number;
+  totalSigners?: number;
+  prevSessionToken?: string;
+  nextSessionToken?: string;
+  nextSealedInvite?: string;
   expiresAtIso: string;
   signedPdfChunkCount?: number;
   signedSha256Hex?: string;
   signedFileName?: string;
   signedSlotCount?: number;
+}
+
+export interface EnvelopeDispatchSignatoryResult {
+  order: number;
+  name: string;
+  email: string;
+  sessionToken: string;
+  signingUrl: string;
+  status: SignatoryStatus;
+  emailSent: boolean;
+  emailMessage?: string;
 }
 
 export interface EnvelopeDispatchResult {
@@ -144,5 +185,6 @@ export interface EnvelopeDispatchResult {
   emailSent: boolean;
   emailMessage?: string;
   expiresAtIso: string;
+  signatories?: EnvelopeDispatchSignatoryResult[];
 }
 

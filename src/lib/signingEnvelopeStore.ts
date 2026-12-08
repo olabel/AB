@@ -33,6 +33,9 @@ import {
 import type {
   DocumentSetupState,
   EnvelopeDispatchResult,
+  EnvelopeDispatchSignatoryResult,
+  EnvelopeSignatoryRecord,
+  SignatoryDraft,
   SignatureSlotConfig,
   SigningEnvelopeRecord,
   SigningSessionRecord,
@@ -135,7 +138,8 @@ async function writeChunkSubcollection(
   subcollectionName: "base_chunks" | "signed_chunks",
   chunks: Array<{ index: number; dataB64: string; sha256Hex: string }>
 ): Promise<void> {
-  const BATCH_SIZE = 6;
+  // Keep batch size conservative (4) so security rule lookups stay well under Firestore's 20-lookup batch ceiling
+  const BATCH_SIZE = 4;
   for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
     const batch = writeBatch(db);
     const group = chunks.slice(i, i + BATCH_SIZE);
@@ -237,11 +241,16 @@ function sanitizeSlotsForDispatch(
     const safePage = Number.isFinite(s.pageNumber)
       ? Math.max(1, Math.min(pageCount, Math.round(s.pageNumber)))
       : 1;
+    const safeSignerIndex =
+      typeof s.signerIndex === "number" && Number.isFinite(s.signerIndex)
+        ? Math.max(1, Math.min(5, Math.round(s.signerIndex)))
+        : 1;
 
     return {
       id,
       label: String(s.label || `Signature ${idx + 1}`).trim().slice(0, 120) || `Signature ${idx + 1}`,
       pageNumber: safePage,
+      signerIndex: safeSignerIndex,
       optional: Boolean(s.optional),
       x: Number(safeX.toFixed(4)),
       y: Number(safeY.toFixed(4)),
@@ -251,11 +260,58 @@ function sanitizeSlotsForDispatch(
   });
 }
 
+async function postSealInvitesRequest(params: {
+  currentUser: NonNullable<typeof auth.currentUser>;
+  items: Array<Record<string, unknown>>;
+}): Promise<Record<string, string>> {
+  if (params.items.length === 0) return {};
+  try {
+    let idToken = await params.currentUser.getIdToken();
+    let res = await fetch("/api/signing/seal-invites", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ items: params.items }),
+    });
+
+    if (res.status === 401) {
+      idToken = await params.currentUser.getIdToken(true);
+      res = await fetch("/api/signing/seal-invites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ items: params.items }),
+      });
+    }
+
+    if (!res.ok) return {};
+    const body = (await res.json().catch(() => ({}))) as {
+      sealedByPrevToken?: Record<string, unknown>;
+    };
+    const out: Record<string, string> = {};
+    if (body?.sealedByPrevToken && typeof body.sealedByPrevToken === "object") {
+      for (const [k, v] of Object.entries(body.sealedByPrevToken)) {
+        if (typeof v === "string" && v.length > 0 && v.length <= 2048) {
+          out[k] = v;
+        }
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export async function createAndDispatchEnvelope(params: {
   setup: DocumentSetupState;
   slots: SignatureSlotConfig[];
   basePdfBytes: Uint8Array;
-  recipientEmail: string;
+  recipientEmail?: string;
+  signatories?: SignatoryDraft[];
   recipientNote: string;
   expiryDays: number;
   isFr?: boolean;
@@ -267,11 +323,38 @@ export async function createAndDispatchEnvelope(params: {
     throw new Error("Authorized admin Google sign-in is required to dispatch a signing link.");
   }
 
-  const trimmedEmail = params.recipientEmail.trim().toLowerCase().slice(0, 120);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    throw new Error("Please enter a valid recipient email address.");
-  }
+  const fallbackName = params.setup.clientNames.trim().slice(0, 160) || "Signing Client";
+  const rawSignatories: SignatoryDraft[] =
+    params.signatories && params.signatories.length > 0
+      ? params.signatories.slice(0, 5)
+      : [
+          {
+            order: 1,
+            name: fallbackName,
+            email: params.recipientEmail || "",
+          },
+        ];
 
+  const normalizedSignatories = rawSignatories.map((sig, idx) => {
+    const email = String(sig.email || "").trim().toLowerCase().slice(0, 120);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error(
+        params.isFr
+          ? `Veuillez saisir un courriel valide pour le signataire ${idx + 1}.`
+          : `Please enter a valid email address for Signatory ${idx + 1}.`
+      );
+    }
+    const name =
+      String(sig.name || "").trim().slice(0, 160) ||
+      (rawSignatories.length === 1 ? fallbackName : `Signatory ${idx + 1}`);
+    return {
+      order: idx + 1,
+      name,
+      email,
+    };
+  });
+
+  const totalSigners = normalizedSignatories.length;
   const verifiedPageCount = await inspectPdfPageCount(params.basePdfBytes);
   const safePageCount = Math.max(1, Math.min(MAX_PDF_PAGES, verifiedPageCount));
   const sanitizedSlots = sanitizeSlotsForDispatch(params.slots, safePageCount);
@@ -280,55 +363,143 @@ export async function createAndDispatchEnvelope(params: {
     throw new Error("At least one signature box must be placed before dispatching.");
   }
 
+  // Partition signature slots per signatory
+  const slotsPerSignatory: SignatureSlotConfig[][] = normalizedSignatories.map((sig) => {
+    if (totalSigners === 1) {
+      return sanitizedSlots;
+    }
+    return sanitizedSlots.filter((slot) => (slot.signerIndex || 1) === sig.order);
+  });
+
+  if (totalSigners > 1) {
+    const missingIdx = slotsPerSignatory.findIndex((list) => list.length === 0);
+    if (missingIdx >= 0) {
+      throw new Error(
+        params.isFr
+          ? `Assignez au moins une zone de signature au signataire ${missingIdx + 1} (${normalizedSignatories[missingIdx].name}).`
+          : `Assign at least one signature box to Signatory ${missingIdx + 1} (${normalizedSignatories[missingIdx].name}).`
+      );
+    }
+  }
+
   const carrierName = getResolvedCarrierName(params.setup).slice(0, 120) || "Carrier Form";
   const formCode = params.setup.formCode.trim().slice(0, 120) || "Untitled Form";
-  const clientNames = params.setup.clientNames.trim().slice(0, 160) || "Signing Client";
+  const clientNamesSummary = (
+    params.setup.clientNames.trim() ||
+    normalizedSignatories.map((s) => s.name).join(" & ")
+  ).slice(0, 160);
   const instructions = params.recipientNote.trim().slice(0, 500);
   const safeExpiryDays = Math.max(1, Math.min(30, Math.round(params.expiryDays || 7)));
 
   const chunks = await splitAndPrepareChunks(params.basePdfBytes);
   const envelopeId = `env_${Date.now()}_${generateRandomId(9)}`;
-  const sessionToken = generateRandomId(36); // 48 URL-safe chars (~288 bits)
+  const sessionTokens = normalizedSignatories.map(() => generateRandomId(36));
   const expiresAtDate = new Date(Date.now() + safeExpiryDays * 86_400_000);
   const expiresAtTs = Timestamp.fromDate(expiresAtDate);
+  const expiresAtIso = expiresAtDate.toISOString();
 
-  // 1. Create capability-token scoped session (no email or contract PII)
-  const sessionPath = `signing_sessions/${sessionToken}`;
-  try {
-    await setDoc(doc(db, "signing_sessions", sessionToken), {
-      envelopeId,
-      adminUid: currentUser.uid,
-      carrierName,
-      formCode,
-      clientDisplayName: clientNames,
-      instructions,
-      pageCount: safePageCount,
-      basePdfChunkCount: chunks.length,
-      slots: sanitizedSlots,
-      status: "pending",
-      expiresAt: expiresAtTs,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, sessionPath);
-  }
+  const basePath = params.isFr ? "/fr/sign" : "/sign";
+  const signingUrls = sessionTokens.map(
+    (tok) => `${window.location.origin}${basePath}?session=${encodeURIComponent(tok)}`
+  );
 
-  // 2. Upload base PDF chunks & 3. Create admin-private envelope record (clean rollback of subcollection + session on failure)
+  // Encrypt future sequential invites server-side so no email PII touches signing_sessions
+  const sealItems =
+    totalSigners > 1
+      ? normalizedSignatories.slice(0, -1).map((sig, idx) => {
+          const nextSig = normalizedSignatories[idx + 1];
+          return {
+            prevSessionToken: sessionTokens[idx],
+            nextSessionToken: sessionTokens[idx + 1],
+            recipientEmail: nextSig.email,
+            recipientName: nextSig.name,
+            carrierName,
+            formCode,
+            signingUrl: signingUrls[idx + 1],
+            instructions,
+            expiresAtIso,
+            language: params.isFr ? "fr" : "en",
+            signerOrder: nextSig.order,
+            totalSigners,
+            _prevName: sig.name,
+          };
+        })
+      : [];
+
+  const sealedByPrevToken =
+    sealItems.length > 0
+      ? await postSealInvitesRequest({ currentUser, items: sealItems })
+      : {};
+
+  // 1. Create capability-token scoped sessions (Signatory 1 pending, Signatory 2..N waiting)
+  const createdTokens: string[] = [];
   try {
-    await writeChunkSubcollection(sessionToken, "base_chunks", chunks);
+    for (let idx = 0; idx < totalSigners; idx++) {
+      const sig = normalizedSignatories[idx];
+      const tok = sessionTokens[idx];
+      const sessionPayload: Record<string, unknown> = {
+        envelopeId,
+        adminUid: currentUser.uid,
+        carrierName,
+        formCode,
+        clientDisplayName: sig.name,
+        instructions,
+        pageCount: safePageCount,
+        basePdfChunkCount: idx === 0 ? chunks.length : 0,
+        slots: slotsPerSignatory[idx],
+        status: idx === 0 ? "pending" : "waiting",
+        signerOrder: sig.order,
+        totalSigners,
+        expiresAt: expiresAtTs,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      if (idx > 0) {
+        sessionPayload.prevSessionToken = sessionTokens[idx - 1];
+      }
+      if (idx < totalSigners - 1) {
+        sessionPayload.nextSessionToken = sessionTokens[idx + 1];
+        if (sealedByPrevToken[tok]) {
+          sessionPayload.nextSealedInvite = sealedByPrevToken[tok];
+        }
+      }
+
+      const sessionPath = `signing_sessions/${tok}`;
+      try {
+        await setDoc(doc(db, "signing_sessions", tok), sessionPayload);
+        createdTokens.push(tok);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, sessionPath);
+      }
+    }
+
+    // 2. Upload base PDF chunks for Signatory 1
+    await writeChunkSubcollection(sessionTokens[0], "base_chunks", chunks);
+
+    // 3. Create admin-private envelope record
+    const signatoryRecords: EnvelopeSignatoryRecord[] = normalizedSignatories.map((sig, idx) => ({
+      order: sig.order,
+      name: sig.name,
+      email: sig.email,
+      sessionToken: sessionTokens[idx],
+      status: idx === 0 ? "pending" : "waiting",
+      emailSent: false,
+    }));
 
     const envelopePath = `signing_envelopes/${envelopeId}`;
     const envelopePayload: Record<string, unknown> = {
       adminUid: currentUser.uid,
       adminEmail: (currentUser.email || "").toLowerCase().slice(0, 120),
-      sessionToken,
+      sessionToken: sessionTokens[0],
       carrierName,
       formCode,
-      clientNames,
-      recipientEmail: trimmedEmail,
+      clientNames: clientNamesSummary,
+      recipientEmail: normalizedSignatories[0].email,
       status: "pending",
       emailSent: false,
+      totalSigners,
+      currentSignerOrder: 1,
+      signatories: signatoryRecords,
       expiresAt: expiresAtTs,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -348,31 +519,32 @@ export async function createAndDispatchEnvelope(params: {
   } catch (err) {
     try {
       const chunkRefs = chunks.map((ch) =>
-        doc(db, "signing_sessions", sessionToken, "base_chunks", `chunk_${ch.index}`)
+        doc(db, "signing_sessions", sessionTokens[0], "base_chunks", `chunk_${ch.index}`)
       );
       await deleteDocRefsBatched(chunkRefs);
     } catch {
       // Best-effort subcollection rollback
     }
-    await deleteDoc(doc(db, "signing_sessions", sessionToken)).catch(() => {});
+    await Promise.all(
+      createdTokens.map((tok) => deleteDoc(doc(db, "signing_sessions", tok)).catch(() => {}))
+    );
     throw err;
   }
 
-  const basePath = params.isFr ? "/fr/sign" : "/sign";
-  const signingUrl = `${window.location.origin}${basePath}?session=${encodeURIComponent(sessionToken)}`;
-
-  // 4. Ask server to email recipient via Resend (non-blocking if email service isn't configured)
+  // 4. Ask server to email Signatory 1 via Resend
   const inviteDispatch = await postSigningInviteRequest({
     currentUser,
     payload: {
-      recipientEmail: trimmedEmail,
-      recipientName: clientNames,
+      recipientEmail: normalizedSignatories[0].email,
+      recipientName: normalizedSignatories[0].name,
       carrierName,
       formCode,
-      signingUrl,
+      signingUrl: signingUrls[0],
       instructions,
-      expiresAtIso: expiresAtDate.toISOString(),
+      expiresAtIso,
       language: params.isFr ? "fr" : "en",
+      signerOrder: 1,
+      totalSigners,
     },
   });
 
@@ -380,6 +552,14 @@ export async function createAndDispatchEnvelope(params: {
     try {
       await updateDoc(doc(db, "signing_envelopes", envelopeId), {
         emailSent: true,
+        signatories: normalizedSignatories.map((sig, idx) => ({
+          order: sig.order,
+          name: sig.name,
+          email: sig.email,
+          sessionToken: sessionTokens[idx],
+          status: idx === 0 ? "pending" : "waiting",
+          emailSent: idx === 0,
+        })),
         updatedAt: serverTimestamp(),
       });
     } catch {
@@ -387,13 +567,27 @@ export async function createAndDispatchEnvelope(params: {
     }
   }
 
+  const dispatchSignatories: EnvelopeDispatchSignatoryResult[] = normalizedSignatories.map(
+    (sig, idx) => ({
+      order: sig.order,
+      name: sig.name,
+      email: sig.email,
+      sessionToken: sessionTokens[idx],
+      signingUrl: signingUrls[idx],
+      status: idx === 0 ? "pending" : "waiting",
+      emailSent: idx === 0 ? inviteDispatch.emailSent : false,
+      emailMessage: idx === 0 ? inviteDispatch.message : undefined,
+    })
+  );
+
   return {
     envelopeId,
-    sessionToken,
-    signingUrl,
+    sessionToken: sessionTokens[0],
+    signingUrl: signingUrls[0],
     emailSent: inviteDispatch.emailSent,
     emailMessage: inviteDispatch.message,
-    expiresAtIso: expiresAtDate.toISOString(),
+    expiresAtIso,
+    signatories: dispatchSignatories,
   };
 }
 
@@ -468,6 +662,8 @@ export function buildSigningMailtoHref(params: {
   signingUrl: string;
   instructions?: string;
   expiresAtIso?: string;
+  signerOrder?: number;
+  totalSigners?: number;
   isFr?: boolean;
 }): string {
   const {
@@ -478,6 +674,8 @@ export function buildSigningMailtoHref(params: {
     signingUrl,
     instructions,
     expiresAtIso,
+    signerOrder = 1,
+    totalSigners = 1,
     isFr,
   } = params;
   const parsedExp = expiresAtIso ? new Date(expiresAtIso) : null;
@@ -486,9 +684,16 @@ export function buildSigningMailtoHref(params: {
       ? parsedExp.toLocaleDateString(isFr ? "fr-CA" : "en-CA")
       : "";
 
+  const stepTag =
+    totalSigners > 1
+      ? isFr
+        ? ` (Signataire ${signerOrder}/${totalSigners})`
+        : ` (Signatory ${signerOrder} of ${totalSigners})`
+      : "";
+
   const subject = isFr
-    ? `Signature demandee : ${formCode} (${carrierName})`
-    : `Signature Requested: ${formCode} (${carrierName})`;
+    ? `Signature demandee${stepTag} : ${formCode} (${carrierName})`
+    : `Signature Requested${stepTag}: ${formCode} (${carrierName})`;
 
   const lines = isFr
     ? [
@@ -518,6 +723,21 @@ export function buildSigningMailtoHref(params: {
   return `mailto:${cleanEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+function parseEnvelopeSignatories(raw: unknown): EnvelopeSignatoryRecord[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  return raw.slice(0, 5).map((item: any, idx) => ({
+    order: typeof item?.order === "number" ? item.order : idx + 1,
+    name: String(item?.name || `Signatory ${idx + 1}`),
+    email: String(item?.email || ""),
+    sessionToken: String(item?.sessionToken || ""),
+    status: (item?.status as EnvelopeSignatoryRecord["status"]) || (idx === 0 ? "pending" : "waiting"),
+    emailSent: Boolean(item?.emailSent),
+    completedAtIso: item?.completedAtIso ? String(item.completedAtIso) : undefined,
+    signedSha256Hex: item?.signedSha256Hex ? String(item.signedSha256Hex) : undefined,
+    signedSlotCount: typeof item?.signedSlotCount === "number" ? item.signedSlotCount : undefined,
+  }));
+}
+
 export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord[]> {
   await validateFirestoreConnection();
   const currentUser = auth.currentUser;
@@ -541,6 +761,14 @@ export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord
   const records: SigningEnvelopeRecord[] = [];
   for (const docSnap of snap.docs) {
     const d = docSnap.data();
+    const signatories = parseEnvelopeSignatories(d.signatories);
+    const totalSigners =
+      typeof d.totalSigners === "number"
+        ? d.totalSigners
+        : signatories
+          ? signatories.length
+          : 1;
+
     const rec: SigningEnvelopeRecord = {
       id: docSnap.id,
       adminUid: String(d.adminUid || ""),
@@ -554,6 +782,10 @@ export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord
       recipientNote: d.recipientNote ? String(d.recipientNote) : undefined,
       status: (d.status as SigningEnvelopeRecord["status"]) || "pending",
       emailSent: Boolean(d.emailSent),
+      totalSigners,
+      currentSignerOrder:
+        typeof d.currentSignerOrder === "number" ? d.currentSignerOrder : 1,
+      signatories,
       expiresAtIso: timestampToIso(d.expiresAt),
       createdAtIso: timestampToIso(d.createdAt),
       updatedAtIso: timestampToIso(d.updatedAt),
@@ -564,18 +796,123 @@ export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord
       signedFileName: d.signedFileName ? String(d.signedFileName) : undefined,
     };
 
-    // Sync completed status from the isolated signing_session when still marked pending
-    if (rec.status === "pending" && rec.sessionToken) {
+    // Sync active multi-signatory or single-signatory session progress
+    if (rec.status === "pending" && rec.signatories && rec.signatories.length > 1) {
+      try {
+        let changed = false;
+        const updatedSigs: EnvelopeSignatoryRecord[] = [];
+        let lastSessionData: Record<string, any> | null = null;
+
+        for (const sig of rec.signatories) {
+          const sSnap = await getDoc(doc(db, "signing_sessions", sig.sessionToken));
+          if (sSnap.exists()) {
+            const sd = sSnap.data();
+            lastSessionData = sd;
+            const liveStatus = (sd.status as EnvelopeSignatoryRecord["status"]) || sig.status;
+            const nextSig: EnvelopeSignatoryRecord = { ...sig };
+            if (liveStatus !== sig.status) {
+              nextSig.status = liveStatus;
+              changed = true;
+            }
+            if (liveStatus === "completed") {
+              if (!nextSig.completedAtIso && sd.signedAt) {
+                nextSig.completedAtIso = timestampToIso(sd.signedAt);
+                changed = true;
+              }
+              if (typeof sd.signedSha256Hex === "string" && nextSig.signedSha256Hex !== sd.signedSha256Hex) {
+                nextSig.signedSha256Hex = sd.signedSha256Hex;
+                changed = true;
+              }
+              if (typeof sd.signedSlotCount === "number" && nextSig.signedSlotCount !== sd.signedSlotCount) {
+                nextSig.signedSlotCount = sd.signedSlotCount;
+                changed = true;
+              }
+            }
+            updatedSigs.push(nextSig);
+          } else {
+            updatedSigs.push(sig);
+          }
+        }
+
+        const activeSig = updatedSigs.find((s) => s.status === "pending");
+        const nextCurrentOrder = activeSig ? activeSig.order : updatedSigs.length;
+        if (nextCurrentOrder !== rec.currentSignerOrder) {
+          changed = true;
+        }
+
+        const allCompleted = updatedSigs.every((s) => s.status === "completed");
+        if (allCompleted && lastSessionData) {
+          const syncPatch: Record<string, unknown> = {
+            status: "completed",
+            currentSignerOrder: updatedSigs.length,
+            signatories: updatedSigs,
+            updatedAt: serverTimestamp(),
+            completedAt: lastSessionData.signedAt || serverTimestamp(),
+          };
+          if (
+            typeof lastSessionData.signedSha256Hex === "string" &&
+            /^[a-f0-9]{64}$/.test(lastSessionData.signedSha256Hex)
+          ) {
+            syncPatch.signedSha256Hex = lastSessionData.signedSha256Hex;
+            rec.signedSha256Hex = lastSessionData.signedSha256Hex;
+          }
+          if (
+            typeof lastSessionData.signedPdfChunkCount === "number" &&
+            Number.isInteger(lastSessionData.signedPdfChunkCount) &&
+            lastSessionData.signedPdfChunkCount >= 1 &&
+            lastSessionData.signedPdfChunkCount <= MAX_CHUNKS
+          ) {
+            syncPatch.signedPdfChunkCount = lastSessionData.signedPdfChunkCount;
+            rec.signedPdfChunkCount = lastSessionData.signedPdfChunkCount;
+          }
+          if (typeof lastSessionData.signedFileName === "string") {
+            const safeName = sanitizePdfFileName(
+              lastSessionData.signedFileName,
+              `${rec.formCode}-Signed.pdf`
+            );
+            syncPatch.signedFileName = safeName;
+            rec.signedFileName = safeName;
+          }
+          rec.status = "completed";
+          rec.currentSignerOrder = updatedSigs.length;
+          rec.signatories = updatedSigs;
+          rec.completedAtIso = lastSessionData.signedAt
+            ? timestampToIso(lastSessionData.signedAt)
+            : new Date().toISOString();
+          await updateDoc(doc(db, "signing_envelopes", rec.id), syncPatch);
+        } else if (changed) {
+          rec.currentSignerOrder = nextCurrentOrder;
+          rec.signatories = updatedSigs;
+          await updateDoc(doc(db, "signing_envelopes", rec.id), {
+            currentSignerOrder: nextCurrentOrder,
+            signatories: updatedSigs,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch {
+        // Non-fatal sync attempt
+      }
+    } else if (rec.status === "pending" && rec.sessionToken) {
       try {
         const sessionSnap = await getDoc(doc(db, "signing_sessions", rec.sessionToken));
         if (sessionSnap.exists()) {
           const sd = sessionSnap.data();
           if (sd.status === "completed") {
+            const updatedSingleSigs = rec.signatories?.map((s) => ({
+              ...s,
+              status: "completed" as const,
+              completedAtIso: sd.signedAt ? timestampToIso(sd.signedAt) : new Date().toISOString(),
+              signedSha256Hex: typeof sd.signedSha256Hex === "string" ? sd.signedSha256Hex : undefined,
+            }));
             const syncPatch: Record<string, unknown> = {
               status: "completed",
               updatedAt: serverTimestamp(),
               completedAt: sd.signedAt || serverTimestamp(),
             };
+            if (updatedSingleSigs) {
+              syncPatch.signatories = updatedSingleSigs;
+              rec.signatories = updatedSingleSigs;
+            }
             if (typeof sd.signedSha256Hex === "string" && /^[a-f0-9]{64}$/.test(sd.signedSha256Hex)) {
               syncPatch.signedSha256Hex = sd.signedSha256Hex;
               rec.signedSha256Hex = sd.signedSha256Hex;
@@ -610,15 +947,52 @@ export async function listAndSyncAdminEnvelopes(): Promise<SigningEnvelopeRecord
   return records;
 }
 
+export function getActiveSignatoryForEnvelope(envelope: SigningEnvelopeRecord): {
+  order: number;
+  total: number;
+  name: string;
+  email: string;
+  sessionToken: string;
+  emailSent: boolean;
+} {
+  if (envelope.signatories && envelope.signatories.length > 0) {
+    const active =
+      envelope.signatories.find((s) => s.status === "pending") ||
+      envelope.signatories[envelope.signatories.length - 1];
+    return {
+      order: active.order,
+      total: envelope.totalSigners || envelope.signatories.length,
+      name: active.name,
+      email: active.email,
+      sessionToken: active.sessionToken,
+      emailSent: active.emailSent,
+    };
+  }
+  return {
+    order: 1,
+    total: 1,
+    name: envelope.clientNames,
+    email: envelope.recipientEmail,
+    sessionToken: envelope.sessionToken,
+    emailSent: envelope.emailSent,
+  };
+}
+
 export async function downloadAdminSignedPdf(envelope: SigningEnvelopeRecord): Promise<{
   pdfBytes: Uint8Array;
   fileName: string;
   sha256Hex: string;
 }> {
-  const sessionPath = `signing_sessions/${envelope.sessionToken}`;
+  const completedSignatories = envelope.signatories?.filter((s) => s.status === "completed") || [];
+  const targetToken =
+    completedSignatories.length > 0
+      ? completedSignatories[completedSignatories.length - 1].sessionToken
+      : envelope.signatories?.[envelope.signatories.length - 1]?.sessionToken || envelope.sessionToken;
+
+  const sessionPath = `signing_sessions/${targetToken}`;
   let sessionSnap;
   try {
-    sessionSnap = await getDoc(doc(db, "signing_sessions", envelope.sessionToken));
+    sessionSnap = await getDoc(doc(db, "signing_sessions", targetToken));
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, sessionPath);
   }
@@ -632,11 +1006,7 @@ export async function downloadAdminSignedPdf(envelope: SigningEnvelopeRecord): P
     String(sd.signedFileName || envelope.signedFileName || `${envelope.formCode}-Signed.pdf`)
   );
 
-  const pdfBytes = await downloadAndVerifyChunks(
-    envelope.sessionToken,
-    "signed_chunks",
-    chunkCount
-  );
+  const pdfBytes = await downloadAndVerifyChunks(targetToken, "signed_chunks", chunkCount);
 
   const actualHash = await computeBytesSha256(pdfBytes);
   if (!expectedHash || actualHash !== expectedHash) {
@@ -644,7 +1014,6 @@ export async function downloadAdminSignedPdf(envelope: SigningEnvelopeRecord): P
     throw new Error("Signed PDF SHA-256 verification mismatch.");
   }
 
-  // Verify the reconstructed payload actually parses cleanly as an unencrypted PDF
   await inspectPdfPageCount(pdfBytes);
 
   return {
@@ -654,54 +1023,72 @@ export async function downloadAdminSignedPdf(envelope: SigningEnvelopeRecord): P
   };
 }
 
+function collectEnvelopeSessionTokens(envelope: SigningEnvelopeRecord): string[] {
+  const set = new Set<string>();
+  if (envelope.sessionToken) set.add(envelope.sessionToken);
+  if (envelope.signatories) {
+    for (const s of envelope.signatories) {
+      if (s.sessionToken) set.add(s.sessionToken);
+    }
+  }
+  return Array.from(set);
+}
+
 export async function updateAdminEnvelopeStatus(
   envelope: SigningEnvelopeRecord,
   nextStatus: "revoked" | "archived"
 ): Promise<void> {
   const envPath = `signing_envelopes/${envelope.id}`;
+  const envPatch: Record<string, unknown> = {
+    status: nextStatus,
+    updatedAt: serverTimestamp(),
+  };
+  if (nextStatus === "revoked" && envelope.signatories) {
+    envPatch.signatories = envelope.signatories.map((s) =>
+      s.status === "completed" ? s : { ...s, status: "revoked" as const }
+    );
+  }
+
   try {
-    await updateDoc(doc(db, "signing_envelopes", envelope.id), {
-      status: nextStatus,
-      updatedAt: serverTimestamp(),
-    });
+    await updateDoc(doc(db, "signing_envelopes", envelope.id), envPatch);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, envPath);
   }
 
-  if (nextStatus === "revoked" && envelope.sessionToken) {
-    const sessPath = `signing_sessions/${envelope.sessionToken}`;
-    try {
-      await updateDoc(doc(db, "signing_sessions", envelope.sessionToken), {
-        status: "revoked",
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error: any) {
-      if (error?.code !== "not-found") {
-        handleFirestoreError(error, OperationType.UPDATE, sessPath);
+  if (nextStatus === "revoked") {
+    const tokens = collectEnvelopeSessionTokens(envelope);
+    for (const tok of tokens) {
+      const sessPath = `signing_sessions/${tok}`;
+      try {
+        await updateDoc(doc(db, "signing_sessions", tok), {
+          status: "revoked",
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error: any) {
+        if (error?.code !== "not-found") {
+          handleFirestoreError(error, OperationType.UPDATE, sessPath);
+        }
       }
     }
   }
 }
 
 export async function deleteAdminEnvelope(envelope: SigningEnvelopeRecord): Promise<void> {
-  if (envelope.sessionToken) {
+  const tokens = collectEnvelopeSessionTokens(envelope);
+  for (const tok of tokens) {
     try {
-      const baseSnap = await getDocs(
-        collection(db, "signing_sessions", envelope.sessionToken, "base_chunks")
-      );
+      const baseSnap = await getDocs(collection(db, "signing_sessions", tok, "base_chunks"));
       if (!baseSnap.empty) {
         await deleteDocRefsBatched(baseSnap.docs.map((ch) => ch.ref));
       }
-      const signedSnap = await getDocs(
-        collection(db, "signing_sessions", envelope.sessionToken, "signed_chunks")
-      );
+      const signedSnap = await getDocs(collection(db, "signing_sessions", tok, "signed_chunks"));
       if (!signedSnap.empty) {
         await deleteDocRefsBatched(signedSnap.docs.map((ch) => ch.ref));
       }
-      await deleteDoc(doc(db, "signing_sessions", envelope.sessionToken));
+      await deleteDoc(doc(db, "signing_sessions", tok));
     } catch (error: any) {
       if (error?.code !== "not-found") {
-        handleFirestoreError(error, OperationType.DELETE, `signing_sessions/${envelope.sessionToken}`);
+        handleFirestoreError(error, OperationType.DELETE, `signing_sessions/${tok}`);
       }
     }
   }
@@ -714,40 +1101,81 @@ export async function deleteAdminEnvelope(envelope: SigningEnvelopeRecord): Prom
 
 export async function resendAdminInviteEmail(
   envelope: SigningEnvelopeRecord,
-  isFr: boolean
-): Promise<{ emailSent: boolean; message?: string }> {
+  isFr: boolean,
+  targetSessionToken?: string
+): Promise<{
+  emailSent: boolean;
+  message?: string;
+  recipientEmail: string;
+  recipientName: string;
+  signingUrl: string;
+  signerOrder: number;
+  totalSigners: number;
+}> {
   const currentUser = auth.currentUser;
   if (!isAuthorizedSigningAdmin(currentUser) || !currentUser) {
     throw new Error("Admin sign-in required.");
   }
+
+  const active = getActiveSignatoryForEnvelope(envelope);
+  const matchedSig =
+    targetSessionToken && envelope.signatories
+      ? envelope.signatories.find((s) => s.sessionToken === targetSessionToken)
+      : undefined;
+
+  const targetToken = matchedSig?.sessionToken || active.sessionToken;
+  const targetEmail = matchedSig?.email || active.email;
+  const targetName = matchedSig?.name || active.name;
+  const signerOrder = matchedSig?.order || active.order;
+  const totalSigners = envelope.totalSigners || envelope.signatories?.length || 1;
+
   const basePath = isFr ? "/fr/sign" : "/sign";
   const signingUrl = `${window.location.origin}${basePath}?session=${encodeURIComponent(
-    envelope.sessionToken
+    targetToken
   )}`;
+
   const dispatch = await postSigningInviteRequest({
     currentUser,
     payload: {
-      recipientEmail: envelope.recipientEmail,
-      recipientName: envelope.clientNames,
+      recipientEmail: targetEmail,
+      recipientName: targetName,
       carrierName: envelope.carrierName,
       formCode: envelope.formCode,
       signingUrl,
       instructions: envelope.recipientNote || "",
       expiresAtIso: envelope.expiresAtIso,
       language: isFr ? "fr" : "en",
+      signerOrder,
+      totalSigners,
     },
   });
+
   if (dispatch.emailSent) {
-    await updateDoc(doc(db, "signing_envelopes", envelope.id), {
+    const patch: Record<string, unknown> = {
       emailSent: true,
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (envelope.signatories) {
+      patch.signatories = envelope.signatories.map((s) =>
+        s.sessionToken === targetToken ? { ...s, emailSent: true } : s
+      );
+    }
+    await updateDoc(doc(db, "signing_envelopes", envelope.id), patch);
   }
-  return { emailSent: dispatch.emailSent, message: dispatch.message };
+
+  return {
+    emailSent: dispatch.emailSent,
+    message: dispatch.message,
+    recipientEmail: targetEmail,
+    recipientName: targetName,
+    signingUrl,
+    signerOrder,
+    totalSigners,
+  };
 }
 
 export async function loadRecipientSigningSession(sessionToken: string): Promise<{
-  status: "ready" | "completed" | "revoked" | "expired" | "not_found";
+  status: "ready" | "waiting" | "completed" | "revoked" | "expired" | "not_found";
   session?: SigningSessionRecord;
   basePdfBytes?: Uint8Array;
 }> {
@@ -788,6 +1216,11 @@ export async function loadRecipientSigningSession(sessionToken: string): Promise
     basePdfChunkCount: Number(d.basePdfChunkCount || 0),
     slots: validSlots,
     status: (d.status as SigningSessionRecord["status"]) || "pending",
+    signerOrder: typeof d.signerOrder === "number" ? d.signerOrder : 1,
+    totalSigners: typeof d.totalSigners === "number" ? d.totalSigners : 1,
+    prevSessionToken: d.prevSessionToken ? String(d.prevSessionToken) : undefined,
+    nextSessionToken: d.nextSessionToken ? String(d.nextSessionToken) : undefined,
+    nextSealedInvite: d.nextSealedInvite ? String(d.nextSealedInvite) : undefined,
     expiresAtIso,
     signedPdfChunkCount:
       typeof d.signedPdfChunkCount === "number" ? d.signedPdfChunkCount : undefined,
@@ -796,6 +1229,9 @@ export async function loadRecipientSigningSession(sessionToken: string): Promise
     signedSlotCount: typeof d.signedSlotCount === "number" ? d.signedSlotCount : undefined,
   };
 
+  if (session.status === "waiting") {
+    return { status: "waiting", session };
+  }
   if (session.status === "completed") {
     return { status: "completed", session };
   }
@@ -827,30 +1263,68 @@ export async function submitRecipientSignedPdf(params: {
   fileName: string;
   signedSlotCount: number;
   isFr?: boolean;
-}): Promise<{ returnedToAdmin: boolean; advisorNotified: boolean }> {
+}): Promise<{
+  returnedToAdmin: boolean;
+  forwardedToNextSigner: boolean;
+  advisorNotified: boolean;
+  nextSignerNotified: boolean;
+}> {
   const { session, pdfBytes, sha256Hex, fileName, signedSlotCount } = params;
   const safeFileName = sanitizePdfFileName(fileName, `${session.formCode}-Signed.pdf`);
   const chunks = await splitAndPrepareChunks(pdfBytes);
 
   await writeChunkSubcollection(session.sessionToken, "signed_chunks", chunks);
 
+  const safeSlotCount = Math.max(1, Math.min(25, Math.round(signedSlotCount)));
+  const hasNextSigner = Boolean(
+    session.nextSessionToken && /^[a-zA-Z0-9_-]{32,128}$/.test(session.nextSessionToken)
+  );
+
   const sessionPath = `signing_sessions/${session.sessionToken}`;
-  try {
-    await updateDoc(doc(db, "signing_sessions", session.sessionToken), {
+  if (hasNextSigner && session.nextSessionToken) {
+    // Stage cumulative signed PDF into next signatory's base_chunks before atomic handoff
+    await writeChunkSubcollection(session.nextSessionToken, "base_chunks", chunks);
+
+    const handoffBatch = writeBatch(db);
+    handoffBatch.update(doc(db, "signing_sessions", session.sessionToken), {
       status: "completed",
       signedPdfChunkCount: chunks.length,
       signedSha256Hex: sha256Hex,
       signedFileName: safeFileName,
-      signedSlotCount: Math.max(1, Math.min(25, Math.round(signedSlotCount))),
+      signedSlotCount: safeSlotCount,
       signedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, sessionPath);
+    handoffBatch.update(doc(db, "signing_sessions", session.nextSessionToken), {
+      status: "pending",
+      basePdfChunkCount: chunks.length,
+      updatedAt: serverTimestamp(),
+    });
+
+    try {
+      await handoffBatch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, sessionPath);
+    }
+  } else {
+    try {
+      await updateDoc(doc(db, "signing_sessions", session.sessionToken), {
+        status: "completed",
+        signedPdfChunkCount: chunks.length,
+        signedSha256Hex: sha256Hex,
+        signedFileName: safeFileName,
+        signedSlotCount: safeSlotCount,
+        signedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, sessionPath);
+    }
   }
 
-  // Non-blocking notification email to advisor (server independently verifies Firestore session state)
+  // Non-blocking notification to next signatory or advisor inbox
   let advisorNotified = false;
+  let nextSignerNotified = false;
   try {
     const res = await fetch("/api/signing/notify-completed", {
       method: "POST",
@@ -858,13 +1332,26 @@ export async function submitRecipientSignedPdf(params: {
       body: JSON.stringify({
         sessionToken: session.sessionToken,
         signedSha256Hex: sha256Hex,
+        ...(session.nextSealedInvite ? { nextSealedInvite: session.nextSealedInvite } : {}),
       }),
     });
     const body = await res.json().catch(() => ({}));
-    advisorNotified = Boolean(res.ok && body?.emailSent);
+    if (res.ok) {
+      if (hasNextSigner) {
+        nextSignerNotified = Boolean(body?.emailSent || body?.nextSignerNotified);
+      } else {
+        advisorNotified = Boolean(body?.emailSent || body?.advisorNotified);
+      }
+    }
   } catch {
     advisorNotified = false;
+    nextSignerNotified = false;
   }
 
-  return { returnedToAdmin: true, advisorNotified };
+  return {
+    returnedToAdmin: !hasNextSigner,
+    forwardedToNextSigner: hasNextSigner,
+    advisorNotified,
+    nextSignerNotified,
+  };
 }

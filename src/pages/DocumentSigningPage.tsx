@@ -75,6 +75,7 @@ function createDefaultSlots(): SignatureSlotConfig[] {
       id: "slot-primary-signature",
       label: "Client Primary Signature",
       pageNumber: 1,
+      signerIndex: 1,
       optional: false,
       x: 0.08,
       y: 0.72,
@@ -85,6 +86,7 @@ function createDefaultSlots(): SignatureSlotConfig[] {
       id: "slot-acknowledgement-initials",
       label: "Client Initials / Acknowledgement",
       pageNumber: 2,
+      signerIndex: 1,
       optional: true,
       x: 0.6,
       y: 0.72,
@@ -382,6 +384,7 @@ export const DocumentSigningPage: React.FC = () => {
         id: `slot-custom-${Date.now()}`,
         label: isFr ? `Initiales / Signature ${nextNum}` : `Additional Signature ${nextNum}`,
         pageNumber: defaultPage,
+        signerIndex: 1,
         optional: false,
         x: 0.1,
         y: Math.min(0.8, 0.25 + ((nextNum - 1) % 4) * 0.15),
@@ -935,6 +938,7 @@ export const DocumentSigningPage: React.FC = () => {
                   setup={setup}
                   slots={slots}
                   basePdfBytes={basePdfBytes}
+                  onUpdateSlot={handleUpdateSlot}
                   onClose={() => setDispatchOpen(false)}
                   onOpenAdminInbox={() => switchWorkspaceView("admin")}
                   isFr={isFr}

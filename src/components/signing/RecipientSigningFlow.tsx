@@ -27,7 +27,7 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
   isFr = false,
 }) => {
   const [loadState, setLoadState] = useState<
-    "loading" | "ready" | "completed" | "revoked" | "expired" | "not_found" | "error"
+    "loading" | "ready" | "waiting" | "completed" | "revoked" | "expired" | "not_found" | "error"
   >("loading");
   const [session, setSession] = useState<SigningSessionRecord | null>(null);
   const [basePdfBytes, setBasePdfBytes] = useState<Uint8Array | null>(null);
@@ -35,7 +35,15 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [assemblyResult, setAssemblyResult] = useState<AssemblyResult | null>(null);
-  const [advisorNotified, setAdvisorNotified] = useState(false);
+  const [submitOutcome, setSubmitOutcome] = useState<{
+    forwardedToNextSigner: boolean;
+    advisorNotified: boolean;
+    nextSignerNotified: boolean;
+  }>({
+    forwardedToNextSigner: false,
+    advisorNotified: false,
+    nextSignerNotified: false,
+  });
 
   const activeBlobUrlRef = useRef<string | null>(null);
   const memSnapshotRef = useRef<{
@@ -128,19 +136,44 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
     );
   }
 
+  if (loadState === "waiting" && session) {
+    const order = session.signerOrder || 2;
+    const total = session.totalSigners || 2;
+    return (
+      <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-md p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2 text-[#0f2942] font-semibold text-base">
+          <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>
+            {isFr
+              ? `En attente du signataire précédent (${order} sur ${total})`
+              : `Waiting for Previous Signatory (${order} of ${total})`}
+          </span>
+        </div>
+        <p className="text-sm font-medium text-slate-800">
+          {session.carrierName} · {session.formCode} · {session.clientDisplayName}
+        </p>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          {isFr
+            ? "Ce document suit un ordre de signature séquentiel. Votre lien personnel s'ouvrira automatiquement dès que le signataire précédent aura terminé sa partie, et une confirmation vous sera envoyée par courriel."
+            : "This document follows a sequential signing order. Your private link will unlock automatically as soon as the preceding signatory completes their turn, and you will be notified by email."}
+        </p>
+      </div>
+    );
+  }
+
   if (loadState === "completed" && session && !assemblyResult) {
     return (
       <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-md p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2 text-emerald-700 font-semibold text-base">
           <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>
-            {isFr ? "Ce formulaire a déjà été signé et retourné" : "This Form Has Already Been Signed & Returned"}
+            {isFr ? "Ce formulaire a déjà été signé" : "This Signing Step Has Already Been Completed"}
           </span>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
           {isFr
-            ? `Les signatures pour ${session.formCode} (${session.carrierName}) ont déjà été transmises au conseiller. Pour protéger votre confidentialité, ce lien à usage unique est maintenant verrouillé.`
-            : `Signatures for ${session.formCode} (${session.carrierName}) have already been returned to the advisor. To protect privacy, this single-use link is now locked.`}
+            ? `Vos signatures pour ${session.formCode} (${session.carrierName}) ont déjà été enregistrées. Pour protéger votre confidentialité, ce lien à usage unique est maintenant verrouillé.`
+            : `Your signatures for ${session.formCode} (${session.carrierName}) have already been recorded. To protect privacy, this single-use link is now locked.`}
         </p>
         {session.signedSha256Hex && (
           <p className="p-3 bg-slate-50 border border-slate-200 rounded font-mono text-[11px] text-slate-700 break-all tabular-nums">
@@ -187,6 +220,14 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
 
   if (!session) return null;
 
+  const isForwarded = Boolean(session.nextSessionToken);
+  const signerStepText =
+    (session.totalSigners || 1) > 1
+      ? isFr
+        ? `Signataire ${session.signerOrder || 1} sur ${session.totalSigners}`
+        : `Signatory ${session.signerOrder || 1} of ${session.totalSigners}`
+      : null;
+
   const virtualSetup: DocumentSetupState = {
     carrierPreset: "Other",
     customCarrierName: session.carrierName,
@@ -210,18 +251,30 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
           <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-semibold">
-              {isFr
-                ? "Document signé transmis avec succès à votre conseiller"
-                : "Signed Document Successfully Returned to Your Advisor"}
+              {submitOutcome.forwardedToNextSigner
+                ? isFr
+                  ? "Document signé transmis au signataire suivant"
+                  : "Signed Document Forwarded to Next Signatory"
+                : isFr
+                  ? "Document signé transmis avec succès à votre conseiller"
+                  : "Signed Document Successfully Returned to Your Advisor"}
             </p>
             <p className="text-xs text-emerald-900">
-              {advisorNotified
-                ? isFr
-                  ? "Votre conseiller a reçu une confirmation automatique. Vous pouvez enregistrer votre copie ci-dessous avant de fermer."
-                  : "Your advisor has been notified and can access the signed PDF immediately. Download your personal copy below before closing."
-                : isFr
-                  ? "Votre document signé est maintenant disponible dans l'espace de votre conseiller. Enregistrez votre copie ci-dessous avant de fermer."
-                  : "Your signed PDF has been securely returned to your advisor's portal. Download your personal copy below before closing."}
+              {submitOutcome.forwardedToNextSigner
+                ? submitOutcome.nextSignerNotified
+                  ? isFr
+                    ? "Le signataire suivant vient de recevoir son courriel d'invitation pour compléter le document. Vous pouvez enregistrer votre copie ci-dessous avant de fermer."
+                    : "The next signatory has been emailed their invitation with your signed PDF. Download your personal copy below before closing."
+                  : isFr
+                    ? "Vos signatures sont enregistrées et l'étape suivante est désormais prête pour le prochain signataire. Téléchargez votre copie ci-dessous avant de fermer."
+                    : "Your signatures are saved and the next signatory's link is now unlocked. Download your personal copy below before closing."
+                : submitOutcome.advisorNotified
+                  ? isFr
+                    ? "Votre conseiller a reçu une confirmation automatique. Vous pouvez enregistrer votre copie ci-dessous avant de fermer."
+                    : "Your advisor has been notified and can access the signed PDF immediately. Download your personal copy below before closing."
+                  : isFr
+                    ? "Votre document signé est maintenant disponible dans l'espace de votre conseiller. Enregistrez votre copie ci-dessous avant de fermer."
+                    : "Your signed PDF has been securely returned to your advisor's portal. Download your personal copy below before closing."}
             </p>
           </div>
         </div>
@@ -277,7 +330,11 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
       const blobUrl = URL.createObjectURL(blob);
       activeBlobUrlRef.current = blobUrl;
 
-      setAdvisorNotified(submitRes.advisorNotified);
+      setSubmitOutcome({
+        forwardedToNextSigner: submitRes.forwardedToNextSigner,
+        advisorNotified: submitRes.advisorNotified,
+        nextSignerNotified: submitRes.nextSignerNotified,
+      });
       setAssemblyResult({
         pdfBytes: assembled.pdfBytes,
         blobUrl,
@@ -306,7 +363,13 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
           <div className="flex items-center gap-2 text-xs font-medium text-[#0f2942]">
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
-              {isFr ? "Séance de signature à distance préparée" : "Prepared Remote Signing Request"}
+              {signerStepText
+                ? isFr
+                  ? `Séance de signature à distance · ${signerStepText}`
+                  : `Prepared Remote Signing Request · ${signerStepText}`
+                : isFr
+                  ? "Séance de signature à distance préparée"
+                  : "Prepared Remote Signing Request"}
             </span>
           </div>
           <p className="text-sm font-semibold text-slate-900">
@@ -342,8 +405,24 @@ export const RecipientSigningFlow: React.FC<RecipientSigningFlowProps> = ({
         onFinishSigning={handleRecipientFinish}
         isAssembling={submitting}
         backLabel={isFr ? "Quitter" : "Exit"}
-        finishLabel={isFr ? "Signer et retourner au conseiller" : "Sign & Return to Advisor"}
-        assemblingLabel={isFr ? "Envoi du PDF signé..." : "Returning Signed PDF..."}
+        finishLabel={
+          isForwarded
+            ? isFr
+              ? "Signer et transmettre au suivant"
+              : "Sign & Forward to Next Signatory"
+            : isFr
+              ? "Signer et retourner au conseiller"
+              : "Sign & Return to Advisor"
+        }
+        assemblingLabel={
+          isForwarded
+            ? isFr
+              ? "Transmission au signataire suivant..."
+              : "Forwarding to Next Signatory..."
+            : isFr
+              ? "Envoi du PDF signé..."
+              : "Returning Signed PDF..."
+        }
         isFr={isFr}
       />
     </div>

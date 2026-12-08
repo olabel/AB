@@ -19,6 +19,20 @@ interface FirebaseClientConfig {
   firestoreDatabaseId: string;
 }
 
+interface SealedInvitePayload {
+  e: string; // recipientEmail
+  n: string; // recipientName
+  c: string; // carrierName
+  f: string; // formCode
+  u: string; // signingUrl
+  i: string; // instructions
+  x: string; // expiresAtIso
+  l: "en" | "fr"; // language
+  o: number; // signerOrder
+  t: number; // totalSigners
+  nt: string; // nextSessionToken
+}
+
 const notifiedTokensCache = new Map<string, number>();
 
 let cachedGoogleCerts: {
@@ -205,6 +219,89 @@ function cleanEnvValue(raw?: string): string {
     .trim();
 }
 
+function getInviteSealingKey(): Buffer | null {
+  const secret = cleanEnvValue(
+    process.env.SIGNING_INVITE_SECRET ||
+      process.env.SESSION_SECRET ||
+      process.env.TOKEN_SECRET ||
+      process.env.RESEND_API_KEY ||
+      process.env.RESENT_API_KEY
+  );
+  if (!secret) return null;
+  return crypto
+    .createHash("sha256")
+    .update(`ahmedbello-signing-invite-v1:${secret}`, "utf8")
+    .digest();
+}
+
+function sealFutureInvite(payload: SealedInvitePayload, prevSessionToken: string): string | null {
+  const key = getInviteSealingKey();
+  if (!key) return null;
+
+  const trimmedPayload: SealedInvitePayload = {
+    ...payload,
+    i: payload.i.slice(0, 320),
+  };
+
+  let serialized = JSON.stringify(trimmedPayload);
+  if (serialized.length > 1300) {
+    trimmedPayload.i = trimmedPayload.i.slice(0, 120);
+    serialized = JSON.stringify(trimmedPayload);
+  }
+
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(Buffer.from(prevSessionToken, "utf8"));
+  const encrypted = Buffer.concat([cipher.update(serialized, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  const token = `v1.${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+  return token.length <= 2048 ? token : null;
+}
+
+function unsealFutureInvite(sealed: string, prevSessionToken: string): SealedInvitePayload | null {
+  const key = getInviteSealingKey();
+  if (!key || !sealed || sealed.length > 2048) return null;
+  const parts = sealed.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") return null;
+
+  try {
+    const iv = Buffer.from(parts[1], "base64url");
+    const tag = Buffer.from(parts[2], "base64url");
+    const ciphertext = Buffer.from(parts[3], "base64url");
+    if (iv.length !== 12 || tag.length !== 16) return null;
+
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAAD(Buffer.from(prevSessionToken, "utf8"));
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
+    const parsed = JSON.parse(decrypted) as Partial<SealedInvitePayload>;
+    if (
+      typeof parsed?.e !== "string" ||
+      typeof parsed?.u !== "string" ||
+      typeof parsed?.nt !== "string" ||
+      typeof parsed?.c !== "string" ||
+      typeof parsed?.f !== "string"
+    ) {
+      return null;
+    }
+    return {
+      e: parsed.e.trim().toLowerCase().slice(0, 120),
+      n: stripHeaderBreaks(parsed.n || "", 160),
+      c: stripHeaderBreaks(parsed.c, 120),
+      f: stripHeaderBreaks(parsed.f, 120),
+      u: parsed.u.trim(),
+      i: typeof parsed.i === "string" ? parsed.i.trim().slice(0, 500) : "",
+      x: typeof parsed.x === "string" ? parsed.x.trim().slice(0, 40) : "",
+      l: parsed.l === "fr" ? "fr" : "en",
+      o: typeof parsed.o === "number" ? parsed.o : 2,
+      t: typeof parsed.t === "number" ? parsed.t : 2,
+      nt: parsed.nt.trim(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function resolveRequestHost(req: any): string | undefined {
   const rawForwarded = req.headers?.["x-forwarded-host"];
   const forwardedHost = Array.isArray(rawForwarded)
@@ -243,20 +340,13 @@ function buildCanonicalSigningUrl(rawUrl: string, reqHost?: string): string | nu
   }
 }
 
-/**
- * Verifies a completed signing session directly via the Firestore REST API using
- * the public Firebase Web API key (enforcing deployed firestore.rules without requiring Admin SDK IAM).
- */
-async function fetchCompletedSessionVerification(
-  sessionToken: string,
-  expectedSha256Hex: string
-): Promise<
-  | { verified: true; carrierName: string; formCode: string; clientDisplayName: string }
-  | { verified: false; reason: string }
-> {
+async function fetchFirestoreSessionDoc(sessionToken: string): Promise<{
+  ok: boolean;
+  fields?: Record<string, { stringValue?: string; integerValue?: string }>;
+}> {
   const cfg = getFirebaseClientConfig();
   if (!cfg.apiKey) {
-    return { verified: false, reason: "firebase_api_key_unavailable" };
+    return { ok: false };
   }
 
   const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -275,30 +365,65 @@ async function fetchCompletedSessionVerification(
       signal: controller.signal,
     });
     if (!response.ok) {
-      return { verified: false, reason: "session_not_found_or_denied" };
+      return { ok: false };
     }
     const docJson = (await response.json()) as {
-      fields?: Record<string, { stringValue?: string }>;
+      fields?: Record<string, { stringValue?: string; integerValue?: string }>;
     };
-    const fields = docJson?.fields || {};
-    const status = fields.status?.stringValue || "";
-    const storedHash = (fields.signedSha256Hex?.stringValue || "").toLowerCase();
-
-    if (status !== "completed" || storedHash !== expectedSha256Hex) {
-      return { verified: false, reason: "session_not_completed_or_hash_mismatch" };
-    }
-
-    return {
-      verified: true,
-      carrierName: stripHeaderBreaks(fields.carrierName?.stringValue || "Carrier", 120),
-      formCode: stripHeaderBreaks(fields.formCode?.stringValue || "Document", 120),
-      clientDisplayName: stripHeaderBreaks(fields.clientDisplayName?.stringValue || "Client", 160),
-    };
+    return { ok: true, fields: docJson?.fields || {} };
   } catch {
-    return { verified: false, reason: "session_verification_unavailable" };
+    return { ok: false };
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+/**
+ * Verifies a completed signing session directly via the Firestore REST API using
+ * the public Firebase Web API key (enforcing deployed firestore.rules without requiring Admin SDK IAM).
+ */
+async function fetchCompletedSessionVerification(
+  sessionToken: string,
+  expectedSha256Hex: string
+): Promise<
+  | {
+      verified: true;
+      carrierName: string;
+      formCode: string;
+      clientDisplayName: string;
+      signerOrder: number;
+      totalSigners: number;
+      nextSessionToken: string;
+      nextSealedInvite: string;
+    }
+  | { verified: false; reason: string }
+> {
+  const docRes = await fetchFirestoreSessionDoc(sessionToken);
+  if (!docRes.ok || !docRes.fields) {
+    return { verified: false, reason: "session_not_found_or_denied" };
+  }
+
+  const fields = docRes.fields;
+  const status = fields.status?.stringValue || "";
+  const storedHash = (fields.signedSha256Hex?.stringValue || "").toLowerCase();
+
+  if (status !== "completed" || storedHash !== expectedSha256Hex) {
+    return { verified: false, reason: "session_not_completed_or_hash_mismatch" };
+  }
+
+  const signerOrderRaw = Number(fields.signerOrder?.integerValue || 1);
+  const totalSignersRaw = Number(fields.totalSigners?.integerValue || 1);
+
+  return {
+    verified: true,
+    carrierName: stripHeaderBreaks(fields.carrierName?.stringValue || "Carrier", 120),
+    formCode: stripHeaderBreaks(fields.formCode?.stringValue || "Document", 120),
+    clientDisplayName: stripHeaderBreaks(fields.clientDisplayName?.stringValue || "Client", 160),
+    signerOrder: Number.isFinite(signerOrderRaw) ? Math.max(1, Math.min(5, signerOrderRaw)) : 1,
+    totalSigners: Number.isFinite(totalSignersRaw) ? Math.max(1, Math.min(5, totalSignersRaw)) : 1,
+    nextSessionToken: (fields.nextSessionToken?.stringValue || "").trim(),
+    nextSealedInvite: (fields.nextSealedInvite?.stringValue || "").trim(),
+  };
 }
 
 function recordNotificationSent(sessionToken: string): boolean {
@@ -358,6 +483,230 @@ async function sendViaResend(params: {
   }
   console.warn(`[SIGNING RESEND ERROR] HTTP ${response.status} to ${params.to}: ${detail}`);
   return { ok: false, status: response.status, detail };
+}
+
+function buildInviteEmailContent(params: {
+  recipientName: string;
+  carrierName: string;
+  formCode: string;
+  canonicalSigningUrl: string;
+  instructions: string;
+  expiresAtIso: string;
+  isFr: boolean;
+  signerOrder?: number;
+  totalSigners?: number;
+  isSequentialHandoff?: boolean;
+}) {
+  const {
+    recipientName,
+    carrierName,
+    formCode,
+    canonicalSigningUrl,
+    instructions,
+    expiresAtIso,
+    isFr,
+    signerOrder = 1,
+    totalSigners = 1,
+    isSequentialHandoff = false,
+  } = params;
+
+  const parsedExp = expiresAtIso ? new Date(expiresAtIso) : null;
+  const expiryText =
+    parsedExp && !Number.isNaN(parsedExp.getTime())
+      ? parsedExp.toLocaleDateString(isFr ? "fr-CA" : "en-CA")
+      : "";
+
+  const stepSuffix =
+    totalSigners > 1
+      ? isFr
+        ? ` (Signataire ${signerOrder} sur ${totalSigners})`
+        : ` (Signatory ${signerOrder} of ${totalSigners})`
+      : "";
+
+  const subject = stripHeaderBreaks(
+    isFr
+      ? `Signature demandée${stepSuffix} : ${formCode} (${carrierName})`
+      : `Signature Requested${stepSuffix}: ${formCode} (${carrierName})`,
+    180
+  );
+
+  const bodyLead = isSequentialHandoff
+    ? isFr
+      ? `Le signataire précédent a complété sa partie du document (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}). C'est maintenant votre tour d'apposer votre signature manuscrite.`
+      : `The previous signatory has completed their portion of (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}). It is now your turn to apply your hand-drawn signature.`
+    : isFr
+      ? `Un document (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}) est prêt pour votre signature manuscrite en ligne.`
+      : `A document (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}) is ready for your hand-drawn signature.`;
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto; padding: 24px; line-height: 1.6;">
+      <p style="font-size: 13px; color: #475569; margin: 0 0 8px;">Ahmed Bello · Licensed Financial Solutions${stepSuffix ? ` · ${escapeHtml(stepSuffix.trim())}` : ""}</p>
+      <h1 style="font-size: 20px; margin: 0 0 16px; color: #0f2942;">${escapeHtml(subject)}</h1>
+      <p>${isFr ? `Bonjour ${escapeHtml(recipientName || "")},` : `Hello ${escapeHtml(recipientName || "")},`}</p>
+      <p>${bodyLead}</p>
+      ${
+        instructions
+          ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 13px;">${escapeHtml(instructions)}</div>`
+          : ""
+      }
+      <p style="margin: 24px 0;">
+        <a href="${escapeHtml(canonicalSigningUrl)}" style="display: inline-block; background: #0f2942; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 6px;">
+          ${isFr ? "Ouvrir et signer le document" : "Review & Sign Document"}
+        </a>
+      </p>
+      ${
+        expiryText
+          ? `<p style="font-size: 12px; color: #64748b;">
+              ${
+                isFr
+                  ? `Ce lien personnel et chiffré expire le ${escapeHtml(expiryText)}.`
+                  : `This private tokenized link expires on ${escapeHtml(expiryText)}.`
+              }
+            </p>`
+          : ""
+      }
+    </div>
+  `;
+
+  const text = `${subject}\n\n${canonicalSigningUrl}\n\n${instructions ? `Note: ${instructions}\n` : ""}${expiryText ? `Expires: ${expiryText}` : ""}`;
+
+  return { subject, html, text };
+}
+
+/**
+ * POST /api/signing/seal-invites
+ * Authenticated Admin-only endpoint encrypting future sequential signatory invites
+ * with AES-256-GCM bound to prevSessionToken so no email PII is stored in signing_sessions.
+ */
+export async function handleSigningSealInvites(req: any, res: any) {
+  applyCorsHeaders(req, res);
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST") {
+    res.setHeader?.("Allow", "POST, OPTIONS");
+    return res.status(405).json({ success: false, error: "method_not_allowed" });
+  }
+
+  const reqHost = resolveRequestHost(req);
+  const origin = req.headers?.["origin"] as string | undefined;
+  const referer = req.headers?.["referer"] as string | undefined;
+  if (origin && !isOriginAuthorized(origin, reqHost)) {
+    return res.status(403).json({ success: false, error: "unauthorized_origin" });
+  }
+  if (!origin && referer && !isOriginAuthorized(referer, reqHost)) {
+    return res.status(403).json({ success: false, error: "unauthorized_origin" });
+  }
+
+  const clientIp = resolveClientIp(req);
+  if (!checkIpRateLimit(clientIp)) {
+    return res.status(429).json({ success: false, error: "rate_limit_exceeded" });
+  }
+
+  const authHeader = String(req.headers?.["authorization"] || "");
+  if (!authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ success: false, error: "missing_bearer_token" });
+  }
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken) {
+    return res.status(401).json({ success: false, error: "empty_token" });
+  }
+
+  let decoded;
+  try {
+    decoded = await verifyFirebaseIdToken(idToken);
+  } catch {
+    return res.status(401).json({ success: false, error: "invalid_token" });
+  }
+
+  if (!decoded.email_verified || decoded.email?.toLowerCase() !== SIGNING_ADMIN_EMAIL) {
+    return res.status(403).json({ success: false, error: "forbidden_admin_only" });
+  }
+
+  let body = req.body;
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return res.status(400).json({ success: false, error: "invalid_json" });
+    }
+  }
+  body = body || {};
+
+  const items = Array.isArray(body.items) ? body.items : null;
+  if (!items || items.length === 0 || items.length > 4) {
+    return res.status(400).json({ success: false, error: "invalid_seal_items" });
+  }
+
+  if (!getInviteSealingKey()) {
+    return res.status(200).json({
+      success: true,
+      sealingEnabled: false,
+      sealedByPrevToken: {},
+    });
+  }
+
+  const sealedByPrevToken: Record<string, string> = {};
+  for (const rawItem of items) {
+    if (!rawItem || typeof rawItem !== "object") {
+      return res.status(400).json({ success: false, error: "invalid_seal_item" });
+    }
+    const prevSessionToken = typeof rawItem.prevSessionToken === "string" ? rawItem.prevSessionToken.trim() : "";
+    const nextSessionToken = typeof rawItem.nextSessionToken === "string" ? rawItem.nextSessionToken.trim() : "";
+    const recipientEmail =
+      typeof rawItem.recipientEmail === "string" ? rawItem.recipientEmail.trim().toLowerCase().slice(0, 120) : "";
+    const recipientName =
+      typeof rawItem.recipientName === "string" ? stripHeaderBreaks(rawItem.recipientName, 160) : "";
+    const carrierName =
+      typeof rawItem.carrierName === "string" ? stripHeaderBreaks(rawItem.carrierName, 120) : "";
+    const formCode =
+      typeof rawItem.formCode === "string" ? stripHeaderBreaks(rawItem.formCode, 120) : "";
+    const signingUrl =
+      typeof rawItem.signingUrl === "string" ? buildCanonicalSigningUrl(rawItem.signingUrl.trim(), reqHost) : null;
+    const instructions =
+      typeof rawItem.instructions === "string" ? rawItem.instructions.trim().slice(0, 500) : "";
+    const expiresAtIso =
+      typeof rawItem.expiresAtIso === "string" ? rawItem.expiresAtIso.trim().slice(0, 40) : "";
+    const language: "en" | "fr" = rawItem.language === "fr" ? "fr" : "en";
+    const signerOrder = Number(rawItem.signerOrder || 2);
+    const totalSigners = Number(rawItem.totalSigners || 2);
+
+    if (
+      !/^[a-zA-Z0-9_-]{32,128}$/.test(prevSessionToken) ||
+      !/^[a-zA-Z0-9_-]{32,128}$/.test(nextSessionToken) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail) ||
+      !carrierName ||
+      !formCode ||
+      !signingUrl
+    ) {
+      return res.status(400).json({ success: false, error: "invalid_seal_item_fields" });
+    }
+
+    const sealed = sealFutureInvite(
+      {
+        e: recipientEmail,
+        n: recipientName,
+        c: carrierName,
+        f: formCode,
+        u: signingUrl,
+        i: instructions,
+        x: expiresAtIso,
+        l: language,
+        o: Math.max(2, Math.min(5, Math.round(signerOrder))),
+        t: Math.max(2, Math.min(5, Math.round(totalSigners))),
+        nt: nextSessionToken,
+      },
+      prevSessionToken
+    );
+
+    if (sealed) {
+      sealedByPrevToken[prevSessionToken] = sealed;
+    }
+  }
+
+  return res.status(200).json({
+    success: true,
+    sealingEnabled: true,
+    sealedByPrevToken,
+  });
 }
 
 /**
@@ -438,6 +787,14 @@ export async function handleSigningSendInvite(req: any, res: any) {
   const expiresAtIso =
     typeof body.expiresAtIso === "string" ? body.expiresAtIso.trim().slice(0, 40) : "";
   const isFr = body.language === "fr";
+  const signerOrder =
+    typeof body.signerOrder === "number" && Number.isFinite(body.signerOrder)
+      ? Math.max(1, Math.min(5, Math.round(body.signerOrder)))
+      : 1;
+  const totalSigners =
+    typeof body.totalSigners === "number" && Number.isFinite(body.totalSigners)
+      ? Math.max(1, Math.min(5, Math.round(body.totalSigners)))
+      : 1;
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail) || !formCode || !carrierName) {
     return res.status(400).json({ success: false, error: "invalid_invite_payload" });
@@ -461,50 +818,18 @@ export async function handleSigningSendInvite(req: any, res: any) {
 
   const fromEmail = cleanEnvValue(process.env.CONTACT_FROM_EMAIL) || siteConfig.defaultFromEmail;
   const replyToEmail = cleanEnvValue(process.env.SIGNING_REPLY_TO_EMAIL) || SIGNING_ADMIN_EMAIL;
-  const parsedExp = expiresAtIso ? new Date(expiresAtIso) : null;
-  const expiryText =
-    parsedExp && !Number.isNaN(parsedExp.getTime())
-      ? parsedExp.toLocaleDateString(isFr ? "fr-CA" : "en-CA")
-      : "";
 
-  const subject = stripHeaderBreaks(
-    isFr
-      ? `Signature demandée : ${formCode} (${carrierName})`
-      : `Signature Requested: ${formCode} (${carrierName})`,
-    180
-  );
-
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto; padding: 24px; line-height: 1.6;">
-      <p style="font-size: 13px; color: #475569; margin: 0 0 8px;">Ahmed Bello · Licensed Financial Solutions</p>
-      <h1 style="font-size: 20px; margin: 0 0 16px; color: #0f2942;">${escapeHtml(subject)}</h1>
-      <p>${isFr ? `Bonjour ${escapeHtml(recipientName || "")},` : `Hello ${escapeHtml(recipientName || "")},`}</p>
-      <p>${
-        isFr
-          ? `Un document (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}) est prêt pour votre signature manuscrite en ligne.`
-          : `A document (${escapeHtml(carrierName)} — ${escapeHtml(formCode)}) is ready for your hand-drawn signature.`
-      }</p>
-      ${
-        instructions
-          ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 13px;">${escapeHtml(instructions)}</div>`
-          : ""
-      }
-      <p style="margin: 24px 0;">
-        <a href="${escapeHtml(canonicalSigningUrl)}" style="display: inline-block; background: #0f2942; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 6px;">
-          ${isFr ? "Ouvrir et signer le document" : "Review & Sign Document"}
-        </a>
-      </p>
-      <p style="font-size: 12px; color: #64748b;">
-        ${
-          isFr
-            ? `Ce lien personnel et chiffré expire le ${escapeHtml(expiryText)}.`
-            : `This private tokenized link expires on ${escapeHtml(expiryText)}.`
-        }
-      </p>
-    </div>
-  `;
-
-  const text = `${subject}\n\n${canonicalSigningUrl}\n\n${instructions ? `Note: ${instructions}\n` : ""}${expiryText ? `Expires: ${expiryText}` : ""}`;
+  const { subject, html, text } = buildInviteEmailContent({
+    recipientName,
+    carrierName,
+    formCode,
+    canonicalSigningUrl,
+    instructions,
+    expiresAtIso,
+    isFr,
+    signerOrder,
+    totalSigners,
+  });
 
   try {
     const sendRes = await sendViaResend({
@@ -538,7 +863,9 @@ export async function handleSigningSendInvite(req: any, res: any) {
 /**
  * POST /api/signing/notify-completed
  * Origin-checked, rate-limited notification endpoint verifying session completion
- * against Firestore before notifying the advisor's inbox.
+ * against Firestore. If nextSessionToken exists, verifies it unlocked to 'pending'
+ * and emails the next sequential signatory using the sealed invite; otherwise
+ * notifies the advisor's inbox that all signatories have finished.
  */
 export async function handleSigningNotifyCompleted(req: any, res: any) {
   applyCorsHeaders(req, res);
@@ -591,12 +918,111 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
   }
 
   const resendKey = cleanEnvValue(process.env.RESEND_API_KEY || process.env.RESENT_API_KEY);
+  const fromEmail = cleanEnvValue(process.env.CONTACT_FROM_EMAIL) || siteConfig.defaultFromEmail;
+  const replyToEmail = cleanEnvValue(process.env.SIGNING_REPLY_TO_EMAIL) || SIGNING_ADMIN_EMAIL;
+
+  // Multi-signatory sequential handoff: email Signatory k+1 when nextSessionToken unlocked cleanly
+  if (sessionCheck.nextSessionToken && /^[a-zA-Z0-9_-]{32,128}$/.test(sessionCheck.nextSessionToken)) {
+    const nextDoc = await fetchFirestoreSessionDoc(sessionCheck.nextSessionToken);
+    const nextStatus = nextDoc.ok ? nextDoc.fields?.status?.stringValue : "";
+    if (nextStatus !== "pending") {
+      return res.status(200).json({
+        success: true,
+        handedOff: false,
+        emailSent: false,
+        nextSignerNotified: false,
+      });
+    }
+
+    if (!recordNotificationSent(sessionToken)) {
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: false,
+        nextSignerNotified: false,
+        duplicate: true,
+      });
+    }
+
+    if (!resendKey) {
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: false,
+        nextSignerNotified: false,
+      });
+    }
+
+    const sealedRaw =
+      sessionCheck.nextSealedInvite ||
+      (typeof body.nextSealedInvite === "string" ? body.nextSealedInvite.trim() : "");
+    const unsealed = sealedRaw ? unsealFutureInvite(sealedRaw, sessionToken) : null;
+
+    if (!unsealed || unsealed.nt !== sessionCheck.nextSessionToken) {
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: false,
+        nextSignerNotified: false,
+      });
+    }
+
+    const canonicalUrl = buildCanonicalSigningUrl(unsealed.u, reqHost);
+    if (!canonicalUrl) {
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: false,
+        nextSignerNotified: false,
+      });
+    }
+
+    const { subject, html, text } = buildInviteEmailContent({
+      recipientName: unsealed.n,
+      carrierName: unsealed.c,
+      formCode: unsealed.f,
+      canonicalSigningUrl: canonicalUrl,
+      instructions: unsealed.i,
+      expiresAtIso: unsealed.x,
+      isFr: unsealed.l === "fr",
+      signerOrder: unsealed.o,
+      totalSigners: unsealed.t,
+      isSequentialHandoff: true,
+    });
+
+    try {
+      const sendRes = await sendViaResend({
+        apiKey: resendKey,
+        from: fromEmail,
+        to: unsealed.e,
+        replyTo: replyToEmail,
+        subject,
+        html,
+        text,
+      });
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: sendRes.ok,
+        nextSignerNotified: sendRes.ok,
+      });
+    } catch {
+      return res.status(200).json({
+        success: true,
+        handedOff: true,
+        emailSent: false,
+        nextSignerNotified: false,
+      });
+    }
+  }
+
+  // Final signatory (or single signatory): notify advisor inbox
   if (!resendKey) {
-    return res.status(200).json({ success: true, emailSent: false });
+    return res.status(200).json({ success: true, handedOff: false, emailSent: false });
   }
 
   if (!recordNotificationSent(sessionToken)) {
-    return res.status(200).json({ success: true, emailSent: false, duplicate: true });
+    return res.status(200).json({ success: true, handedOff: false, emailSent: false, duplicate: true });
   }
 
   const safeBaseUrl =
@@ -605,26 +1031,35 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
       : (cleanEnvValue(process.env.APP_URL) || "https://www.ahmedbello.com").replace(/\/+$/, "");
   const inboxUrl = `${safeBaseUrl}/sign?admin=inbox`;
 
-  const fromEmail = cleanEnvValue(process.env.CONTACT_FROM_EMAIL) || siteConfig.defaultFromEmail;
   const rawAdvisorTargets = cleanEnvValue(process.env.CONTACT_TO_EMAIL) || SIGNING_ADMIN_EMAIL;
   const toAdvisor =
     rawAdvisorTargets
       .split(/[,;\s]+/)
       .map((e) => e.trim())
       .find((e) => e.includes("@")) || SIGNING_ADMIN_EMAIL;
+
+  const multiSignerBadge =
+    sessionCheck.totalSigners > 1
+      ? ` (All ${sessionCheck.totalSigners} Signatories Completed)`
+      : "";
+
   const subject = stripHeaderBreaks(
-    `Signed Form Returned: ${sessionCheck.formCode} — ${sessionCheck.clientDisplayName}`,
+    `Signed Form Returned: ${sessionCheck.formCode} — ${sessionCheck.clientDisplayName}${multiSignerBadge}`,
     180
   );
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto; padding: 24px; line-height: 1.6;">
       <h2 style="font-size: 18px; color: #0f2942; margin: 0 0 12px;">${escapeHtml(subject)}</h2>
-      <p>A client has signed and submitted a prepared PDF back to your portal inbox.</p>
+      <p>${
+        sessionCheck.totalSigners > 1
+          ? `All ${sessionCheck.totalSigners} signatories have sequentially signed and returned the cumulative PDF to your portal inbox.`
+          : "A client has signed and submitted a prepared PDF back to your portal inbox."
+      }</p>
       <ul style="padding-left: 18px; font-size: 14px;">
         <li><strong>Carrier:</strong> ${escapeHtml(sessionCheck.carrierName)}</li>
         <li><strong>Form:</strong> ${escapeHtml(sessionCheck.formCode)}</li>
-        <li><strong>Client:</strong> ${escapeHtml(sessionCheck.clientDisplayName)}</li>
+        <li><strong>Client / Signer:</strong> ${escapeHtml(sessionCheck.clientDisplayName)}</li>
         <li><strong>SHA-256:</strong> <code>${escapeHtml(signedSha256Hex)}</code></li>
       </ul>
       <p style="margin: 20px 0;">
@@ -656,8 +1091,18 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
         text: textBody,
       });
     }
-    return res.status(200).json({ success: true, emailSent: sendRes.ok });
+    return res.status(200).json({
+      success: true,
+      handedOff: false,
+      emailSent: sendRes.ok,
+      advisorNotified: sendRes.ok,
+    });
   } catch {
-    return res.status(200).json({ success: true, emailSent: false });
+    return res.status(200).json({
+      success: true,
+      handedOff: false,
+      emailSent: false,
+      advisorNotified: false,
+    });
   }
 }

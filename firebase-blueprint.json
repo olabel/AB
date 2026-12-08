@@ -163,6 +163,18 @@
           "type": "boolean",
           "description": "Whether an invitation email was dispatched via Resend"
         },
+        "totalSigners": {
+          "type": "integer",
+          "description": "Total number of sequential signatories (1..5)"
+        },
+        "currentSignerOrder": {
+          "type": "integer",
+          "description": "1-based order of the currently active signatory"
+        },
+        "signatories": {
+          "type": "array",
+          "description": "Bounded ordered list (max 5) of signatory statuses, emails, and session tokens"
+        },
         "expiresAt": {
           "type": "string",
           "format": "date-time",
@@ -266,8 +278,35 @@
         },
         "status": {
           "type": "string",
-          "enum": ["pending", "completed", "revoked"],
+          "enum": ["waiting", "pending", "completed", "revoked"],
           "description": "Signing session state"
+        },
+        "signerOrder": {
+          "type": "integer",
+          "description": "1-based signatory order in multi-signatory envelopes"
+        },
+        "totalSigners": {
+          "type": "integer",
+          "description": "Total signatories in envelope (1..5)"
+        },
+        "prevSessionToken": {
+          "type": "string",
+          "description": "Predecessor signatory session token for atomic handoff validation",
+          "minLength": 32,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nextSessionToken": {
+          "type": "string",
+          "description": "Successor signatory session token unlocked on completion",
+          "minLength": 32,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nextSealedInvite": {
+          "type": "string",
+          "description": "Server-encrypted AES-256-GCM invite payload for next signatory (unreadable without server key)",
+          "maxLength": 2048
         },
         "expiresAt": {
           "type": "string",

@@ -639,6 +639,30 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
+                        {/* Signatory Assignment Selector */}
+                        <label
+                          className="text-xs text-slate-600 flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="sr-only">{isFr ? "Signataire assigné" : "Assigned signer"}</span>
+                          <select
+                            aria-label={
+                              isFr ? `Signataire pour ${slot.label}` : `Assigned signer for ${slot.label}`
+                            }
+                            value={slot.signerIndex || 1}
+                            onChange={(e) =>
+                              onUpdateSlot(slot.id, { signerIndex: Number(e.target.value) })
+                            }
+                            className="min-h-[38px] px-2 py-1 text-xs font-medium bg-white border border-slate-300 rounded text-slate-800 focus:outline-none focus:border-[#0f2942]"
+                          >
+                            {[1, 2, 3, 4, 5].map((num) => (
+                              <option key={num} value={num}>
+                                {isFr ? `Signataire ${num}` : `Signer ${num}`}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+
                         {/* Required vs Optional Switch */}
                         <div
                           className="inline-flex rounded border border-slate-300 bg-white p-0.5 text-xs"
@@ -928,6 +952,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
             onTapPlaceSlot={handleTapPlace}
             onSelectSlot={(id) => setActiveSlotId(id)}
             onAdjustSlot={(id, patch) => onUpdateSlot(id, patch)}
+            showSignerBadges={slots.some((s) => (s.signerIndex || 1) > 1)}
             isFr={isFr}
             emptyMessage={
               isFr

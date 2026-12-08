@@ -449,6 +449,22 @@ app.all("/api/confirm-subscription", (_req: Request, res: Response) => {
 // --------------------------------------------------------------------------
 // 5d. Remote Signing Email Dispatch & Return Notification Endpoints
 // --------------------------------------------------------------------------
+app.options("/api/signing/seal-invites", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningSealInvites } = await getSigningApiHandlers();
+    return await handleSigningSealInvites(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
+app.post("/api/signing/seal-invites", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handleSigningSealInvites } = await getSigningApiHandlers();
+    return await handleSigningSealInvites(req, res);
+  } catch (err) {
+    next(err);
+  }
+});
 app.options("/api/signing/send-invite", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { handleSigningSendInvite } = await getSigningApiHandlers();

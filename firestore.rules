@@ -55,6 +55,15 @@ service cloud.firestore {
         request.time < get(/databases/$(database)/documents/signing_sessions/$(token)).data.expiresAt;
     }
 
+    function canStageNextBaseChunks(nextToken) {
+      return isValidSessionTokenId(nextToken) &&
+        exists(/databases/$(database)/documents/signing_sessions/$(nextToken)) &&
+        get(/databases/$(database)/documents/signing_sessions/$(nextToken)).data.status == 'waiting' &&
+        request.time < get(/databases/$(database)/documents/signing_sessions/$(nextToken)).data.expiresAt &&
+        get(/databases/$(database)/documents/signing_sessions/$(nextToken)).data.keys().hasAny(['prevSessionToken']) &&
+        hasActivePendingSession(get(/databases/$(database)/documents/signing_sessions/$(nextToken)).data.prevSessionToken);
+    }
+
     function isValidEnvelopeData(data) {
       return data.keys().hasAll([
           'adminUid',
@@ -82,6 +91,9 @@ service cloud.firestore {
           'recipientNote',
           'status',
           'emailSent',
+          'totalSigners',
+          'currentSignerOrder',
+          'signatories',
           'expiresAt',
           'createdAt',
           'updatedAt',
@@ -102,6 +114,9 @@ service cloud.firestore {
         (!data.keys().hasAny(['recipientNote']) || (data.recipientNote is string && data.recipientNote.size() <= 500)) &&
         data.status in ['pending', 'completed', 'revoked', 'archived'] &&
         data.emailSent is bool &&
+        (!data.keys().hasAny(['totalSigners']) || (data.totalSigners is int && data.totalSigners >= 1 && data.totalSigners <= 5)) &&
+        (!data.keys().hasAny(['currentSignerOrder']) || (data.currentSignerOrder is int && data.currentSignerOrder >= 1 && data.currentSignerOrder <= 5)) &&
+        (!data.keys().hasAny(['signatories']) || (data.signatories is list && data.signatories.size() >= 1 && data.signatories.size() <= 5 && data.signatories[0] is map)) &&
         data.expiresAt is timestamp &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
@@ -138,6 +153,11 @@ service cloud.firestore {
           'basePdfChunkCount',
           'slots',
           'status',
+          'signerOrder',
+          'totalSigners',
+          'prevSessionToken',
+          'nextSessionToken',
+          'nextSealedInvite',
           'expiresAt',
           'createdAt',
           'updatedAt',
@@ -154,9 +174,18 @@ service cloud.firestore {
         data.clientDisplayName is string && data.clientDisplayName.size() >= 1 && data.clientDisplayName.size() <= 160 &&
         data.instructions is string && data.instructions.size() <= 500 &&
         data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 150 &&
-        data.basePdfChunkCount is int && data.basePdfChunkCount >= 1 && data.basePdfChunkCount <= 80 &&
+        (
+          data.status in ['waiting', 'revoked']
+            ? (data.basePdfChunkCount is int && data.basePdfChunkCount >= 0 && data.basePdfChunkCount <= 80)
+            : (data.basePdfChunkCount is int && data.basePdfChunkCount >= 1 && data.basePdfChunkCount <= 80)
+        ) &&
         data.slots is list && data.slots.size() >= 1 && data.slots.size() <= 25 && data.slots[0] is map &&
-        data.status in ['pending', 'completed', 'revoked'] &&
+        data.status in ['waiting', 'pending', 'completed', 'revoked'] &&
+        (!data.keys().hasAny(['signerOrder']) || (data.signerOrder is int && data.signerOrder >= 1 && data.signerOrder <= 5)) &&
+        (!data.keys().hasAny(['totalSigners']) || (data.totalSigners is int && data.totalSigners >= 1 && data.totalSigners <= 5)) &&
+        (!data.keys().hasAny(['prevSessionToken']) || isValidSessionTokenId(data.prevSessionToken)) &&
+        (!data.keys().hasAny(['nextSessionToken']) || isValidSessionTokenId(data.nextSessionToken)) &&
+        (!data.keys().hasAny(['nextSealedInvite']) || (data.nextSealedInvite is string && data.nextSealedInvite.size() <= 2048)) &&
         data.expiresAt is timestamp &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
@@ -203,7 +232,35 @@ service cloud.firestore {
         isValidPdfFileName(data.signedFileName) &&
         data.signedSlotCount is int && data.signedSlotCount >= 1 && data.signedSlotCount <= 25 &&
         exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/signed_chunks/chunk_0) &&
-        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/signed_chunks/$('chunk_' + string(data.signedPdfChunkCount - 1)));
+        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/signed_chunks/$('chunk_' + string(data.signedPdfChunkCount - 1))) &&
+        (
+          !oldData.keys().hasAny(['nextSessionToken']) || (
+            getAfter(/databases/$(database)/documents/signing_sessions/$(oldData.nextSessionToken)).data.status == 'pending' &&
+            getAfter(/databases/$(database)/documents/signing_sessions/$(oldData.nextSessionToken)).data.updatedAt == request.time
+          )
+        );
+    }
+
+    function isValidSigningSessionActivateNext(sessionToken, data, oldData) {
+      return oldData.status == 'waiting' &&
+        request.time < oldData.expiresAt &&
+        oldData.keys().hasAny(['prevSessionToken']) &&
+        data.status == 'pending' &&
+        data.diff(oldData).affectedKeys().hasOnly([
+          'status',
+          'basePdfChunkCount',
+          'updatedAt'
+        ]) &&
+        data.envelopeId == oldData.envelopeId &&
+        data.adminUid == oldData.adminUid &&
+        data.createdAt == oldData.createdAt &&
+        data.updatedAt == request.time &&
+        data.basePdfChunkCount is int && data.basePdfChunkCount >= 1 && data.basePdfChunkCount <= 80 &&
+        get(/databases/$(database)/documents/signing_sessions/$(oldData.prevSessionToken)).data.status == 'pending' &&
+        request.time < get(/databases/$(database)/documents/signing_sessions/$(oldData.prevSessionToken)).data.expiresAt &&
+        getAfter(/databases/$(database)/documents/signing_sessions/$(oldData.prevSessionToken)).data.status == 'completed' &&
+        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/base_chunks/chunk_0) &&
+        exists(/databases/$(database)/documents/signing_sessions/$(sessionToken)/base_chunks/$('chunk_' + string(data.basePdfChunkCount - 1)));
     }
 
     function isValidChunkDoc(data, chunkId) {
@@ -260,6 +317,8 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'status',
           'emailSent',
+          'currentSignerOrder',
+          'signatories',
           'updatedAt',
           'completedAt',
           'signedSha256Hex',
@@ -276,7 +335,7 @@ service cloud.firestore {
         isAdmin() || (
           isValidSessionTokenId(sessionToken) &&
           resource != null &&
-          existing().status in ['pending', 'completed'] &&
+          existing().status in ['waiting', 'pending', 'completed'] &&
           request.time < existing().expiresAt
         )
       );
@@ -284,7 +343,10 @@ service cloud.firestore {
         isAdmin() &&
         isValidSigningSessionShape(incoming()) &&
         incoming().adminUid == request.auth.uid &&
-        incoming().status == 'pending' &&
+        (
+          incoming().status == 'pending' ||
+          (incoming().status == 'waiting' && incoming().keys().hasAny(['prevSessionToken']))
+        ) &&
         incoming().expiresAt > request.time &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
@@ -299,7 +361,11 @@ service cloud.firestore {
         isValidSigningSessionShape(incoming()) && (
         isAdmin()
           ? isValidSigningSessionAdminUpdate(incoming(), existing())
-          : isValidSigningSessionRecipientComplete(sessionToken, incoming(), existing())
+          : (
+              existing().status == 'pending'
+                ? isValidSigningSessionRecipientComplete(sessionToken, incoming(), existing())
+                : isValidSigningSessionActivateNext(sessionToken, incoming(), existing())
+            )
       );
       allow delete: if isValidId(sessionToken) && isAdmin();
 
@@ -307,10 +373,15 @@ service cloud.firestore {
         allow list: if isAdmin();
         allow get: if isValidId(chunkId) && (isAdmin() || hasActivePendingSession(sessionToken));
         allow create: if isValidId(chunkId) &&
-          isAdmin() &&
-          isValidChunkDoc(incoming(), chunkId) &&
-          exists(/databases/$(database)/documents/signing_sessions/$(sessionToken));
-        allow update, delete: if isValidId(chunkId) && isAdmin();
+          isValidChunkDoc(incoming(), chunkId) && (
+            (isAdmin() && exists(/databases/$(database)/documents/signing_sessions/$(sessionToken))) ||
+            canStageNextBaseChunks(sessionToken)
+          );
+        allow update: if isValidId(chunkId) &&
+          isValidChunkDoc(incoming(), chunkId) && (
+            isAdmin() || canStageNextBaseChunks(sessionToken)
+          );
+        allow delete: if isValidId(chunkId) && isAdmin();
       }
 
       match /signed_chunks/{chunkId} {
