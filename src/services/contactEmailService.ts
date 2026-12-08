@@ -185,26 +185,33 @@ const ipSubmissions = new Map<string, { count: number; resetTime: number }>();
 const IP_RATE_LIMIT_MAX = 8;
 const IP_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
-export function checkIpRateLimit(ip: string): boolean {
+export function checkIpRateLimit(
+  ip: string,
+  options?: { scope?: string; max?: number; windowMs?: number }
+): boolean {
   const now = Date.now();
+  const maxLimit = options?.max ?? IP_RATE_LIMIT_MAX;
+  const windowMs = options?.windowMs ?? IP_RATE_LIMIT_WINDOW_MS;
+  const bucketKey = options?.scope ? `${options.scope}:${ip}` : ip;
+
   const state = loadPersistedLimits();
-  const entry = state.ips[ip] || ipSubmissions.get(ip);
+  const entry = state.ips[bucketKey] || ipSubmissions.get(bucketKey);
 
   if (!entry || now > entry.resetTime) {
-    const updated = { count: 1, resetTime: now + IP_RATE_LIMIT_WINDOW_MS };
-    ipSubmissions.set(ip, updated);
-    state.ips[ip] = updated;
+    const updated = { count: 1, resetTime: now + windowMs };
+    ipSubmissions.set(bucketKey, updated);
+    state.ips[bucketKey] = updated;
     savePersistedLimits(state);
     return true;
   }
 
-  if (entry.count >= IP_RATE_LIMIT_MAX) {
+  if (entry.count >= maxLimit) {
     return false;
   }
 
   entry.count += 1;
-  ipSubmissions.set(ip, entry);
-  state.ips[ip] = entry;
+  ipSubmissions.set(bucketKey, entry);
+  state.ips[bucketKey] = entry;
   savePersistedLimits(state);
   return true;
 }

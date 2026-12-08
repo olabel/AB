@@ -779,15 +779,111 @@ export const ArticlePage: React.FC = () => {
             {/* 2b. Structured H2 Sections (if provided) */}
             {article.sections &&
               article.sections.map((sec, sIdx) => (
-                <section key={sec.id || `sec-${sIdx}`} id={sec.id || `sec-${sIdx}`} className="space-y-4 prose-editorial">
+                <section key={sec.id || `sec-${sIdx}`} id={sec.id || `sec-${sIdx}`} className="space-y-5 prose-editorial">
                   <h2 className="h3 text-[#1c1b18] border-b border-[#ece6da] pb-2 font-serif text-xl sm:text-2xl">
                     {sec.h2}
                   </h2>
+
                   {sec.paragraphs.map((p, pIdx) => (
                     <p key={`sp-${pIdx}`} className="leading-relaxed text-sm sm:text-base text-[#46423a]">
                       {p}
                     </p>
                   ))}
+
+                  {sec.bullets && sec.bullets.length > 0 && (
+                    <ul className="space-y-2.5 text-sm sm:text-base text-[#46423a]">
+                      {sec.bullets.map((b, bIdx) => (
+                        <li key={`sb-${bIdx}`} className="leading-relaxed">
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {sec.table && (
+                    <div className="overflow-x-auto my-4 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] p-4 sm:p-5">
+                      <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead>
+                          <tr className="border-b-2 border-[#2e4a3b]">
+                            {sec.table.head.map((th, thIdx) => (
+                              <th
+                                key={`sth-${thIdx}`}
+                                className="py-2.5 px-3 font-semibold text-[#1c1b18] text-[11px] sm:text-xs uppercase tracking-wider"
+                              >
+                                {th}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#ece6da]">
+                          {sec.table.rows.map((row, rIdx) => (
+                            <tr key={`sr-${rIdx}`} className="hover:bg-[#f7f3eb]/70">
+                              {row.map((cell, cIdx) => (
+                                <td
+                                  key={`sc-${cIdx}`}
+                                  className={`py-3 px-3 align-top ${
+                                    cIdx === 0
+                                      ? "font-semibold text-[#1c1b18] sm:w-[34%]"
+                                      : "text-[#46423a] tabular-nums"
+                                  }`}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {sec.subsections && sec.subsections.length > 0 && (
+                    <div className="space-y-5 pt-1">
+                      {sec.subsections.map((sub, subIdx) => (
+                        <div
+                          key={`sub-${subIdx}`}
+                          className="p-5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] space-y-2.5"
+                        >
+                          <h3 className="font-serif text-base sm:text-lg font-medium text-[#1c1b18]">
+                            {sub.h3}
+                          </h3>
+                          {sub.paragraphs?.map((sp, spIdx) => (
+                            <p key={`subp-${spIdx}`} className="text-xs sm:text-sm text-[#46423a] leading-relaxed">
+                              {sp}
+                            </p>
+                          ))}
+                          {sub.bullets && sub.bullets.length > 0 && (
+                            <ul className="space-y-1.5 text-xs sm:text-sm text-[#46423a] list-none p-0">
+                              {sub.bullets.map((sb, sbIdx) => (
+                                <li key={`subb-${sbIdx}`} className="flex items-start gap-2 leading-relaxed">
+                                  <span className="text-[#2e4a3b] font-bold mt-0.5" aria-hidden="true">&bull;</span>
+                                  <span>{sb}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {sec.callout && (
+                    <div className="py-5 px-5 sm:px-6 bg-[#fcfaf5] border-y border-[#2e4a3b]/40 space-y-2 my-4">
+                      {sec.callout.label && (
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-[#75581f] block">
+                          {sec.callout.label}
+                        </span>
+                      )}
+                      <p className="font-serif italic text-base sm:text-lg text-[#1c1b18] leading-relaxed">
+                        {sec.callout.quote}
+                      </p>
+                      {sec.callout.note && (
+                        <p className="text-xs sm:text-sm text-[#46423a] leading-relaxed pt-1">
+                          {sec.callout.note}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </section>
               ))}
 

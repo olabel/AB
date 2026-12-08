@@ -535,6 +535,47 @@ export const HomePage: React.FC = () => {
               <span>{isFr ? "Tous les essais →" : "All strategic briefings →"}</span>
             </Link>
           </div>
+
+          <div className="pt-3 border-t border-[#2e4a3b]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <p className="small text-[#ece6da]/90">
+              <span className="text-[#d6c298] font-medium">
+                {isFr ? "Plan directeur & Modes d'emploi :" : "Core Blueprint & How-Tos:"}
+              </span>{" "}
+              <Link
+                to={`${prefix}/education/canadian-financial-planning-prepare-for-and-against`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Quoi prévoir et contre quoi se protéger (7 étapes)" : "Prepare For & Against (7-Layer Guide)"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/education/how-to-calculate-tfsa-contribution-room-avoid-cra-penalty`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Calculer ses droits CELI (pénalité 1 %)" : "How to Calculate Exact TFSA Room"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/education/how-to-solve-asset-rich-cash-poor-retirement-canada`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Riche en actifs, pauvre en liquidités" : "Solve Asset-Rich, Cash-Poor Retirement"}
+              </Link>
+              {" · "}
+              <Link
+                to={`${prefix}/education/how-to-audit-canadian-income-protection-before-investing`}
+                className="underline decoration-[#d6c298]/50 hover:text-white"
+              >
+                {isFr ? "Audit protection du revenu (20 min)" : "20-Min Income Protection Audit"}
+              </Link>
+            </p>
+            <Link
+              to={`${prefix}/education`}
+              className="arrow-link text-xs shrink-0"
+            >
+              <span>{isFr ? "Bibliothèque éducative →" : "Education library →"}</span>
+            </Link>
+          </div>
         </div>
       </section>
 

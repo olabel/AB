@@ -5,6 +5,17 @@ import type { Request, Response } from "express";
 import { checkIpRateLimit, processContactSubmission, recordConfirmedSubscriber, verifySubscriptionToken } from "../services/contactEmailService.ts";
 import { siteConfig } from "../config/site.ts";
 
+export function resolveRequestHost(req: any): string | undefined {
+  const rawForwarded = req.headers?.["x-forwarded-host"];
+  const forwardedHost = Array.isArray(rawForwarded)
+    ? rawForwarded[0]
+    : typeof rawForwarded === "string"
+      ? rawForwarded.split(",")[0].trim()
+      : "";
+  if (forwardedHost) return forwardedHost;
+  return req.get ? req.get("host") : req.headers?.["host"];
+}
+
 /**
  * Strict Origin / Referer Validation:
  * Only exact production domains and trusted environment preview hosts are authorized.
@@ -185,7 +196,7 @@ export async function verifyTurnstileToken(
  * Unified Handler for /api/contact and /api/subscribe
  */
 export async function handleContactSubmission(req: any, res: any) {
-  const reqHost = req.get ? req.get("host") : req.headers?.["host"];
+  const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
   const referer = req.headers?.["referer"] as string | undefined;
 
@@ -308,7 +319,7 @@ export async function handleContactSubmission(req: any, res: any) {
  * Unified Handler for /api/confirm-subscription (CASL Double Opt-in)
  */
 export async function handleConfirmSubscription(req: any, res: any) {
-  const reqHost = req.get ? req.get("host") : req.headers?.["host"];
+  const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
 
   if (res.setHeader) {

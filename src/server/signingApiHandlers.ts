@@ -4,7 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { siteConfig } from "../config/site.ts";
 import { checkIpRateLimit } from "../services/contactEmailService.ts";
-import { isOriginAuthorized, resolveClientIp } from "./apiHandlers.ts";
+import { isOriginAuthorized, resolveClientIp, resolveRequestHost } from "./apiHandlers.ts";
 
 const SIGNING_ADMIN_EMAIL = (process.env.SIGNING_ADMIN_EMAIL || "olabel@gmail.com")
   .trim()
@@ -302,17 +302,6 @@ function unsealFutureInvite(sealed: string, prevSessionToken: string): SealedInv
   }
 }
 
-function resolveRequestHost(req: any): string | undefined {
-  const rawForwarded = req.headers?.["x-forwarded-host"];
-  const forwardedHost = Array.isArray(rawForwarded)
-    ? rawForwarded[0]
-    : typeof rawForwarded === "string"
-      ? rawForwarded.split(",")[0].trim()
-      : "";
-  if (forwardedHost) return forwardedHost;
-  return req.get ? req.get("host") : req.headers?.["host"];
-}
-
 function applyCorsHeaders(req: any, res: any): void {
   const reqHost = resolveRequestHost(req);
   const origin = req.headers?.["origin"] as string | undefined;
@@ -597,7 +586,7 @@ export async function handleSigningSealInvites(req: any, res: any) {
   }
 
   const clientIp = resolveClientIp(req);
-  if (!checkIpRateLimit(clientIp)) {
+  if (!checkIpRateLimit(clientIp, { scope: "signing", max: 40 })) {
     return res.status(429).json({ success: false, error: "rate_limit_exceeded" });
   }
 
@@ -733,7 +722,7 @@ export async function handleSigningSendInvite(req: any, res: any) {
   }
 
   const clientIp = resolveClientIp(req);
-  if (!checkIpRateLimit(clientIp)) {
+  if (!checkIpRateLimit(clientIp, { scope: "signing", max: 40 })) {
     return res.status(429).json({ success: false, error: "rate_limit_exceeded" });
   }
 
@@ -887,7 +876,7 @@ export async function handleSigningNotifyCompleted(req: any, res: any) {
   }
 
   const clientIp = resolveClientIp(req);
-  if (!checkIpRateLimit(clientIp)) {
+  if (!checkIpRateLimit(clientIp, { scope: "signing", max: 40 })) {
     return res.status(429).json({ success: false, error: "rate_limit_exceeded" });
   }
 

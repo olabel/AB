@@ -180,6 +180,39 @@ export const HowIHelpPage: React.FC = () => {
           <MoneyStructureStudio />
           <StructuralCaseStudies />
           <StructureDiagnostic />
+
+          <div className="card-editorial p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="space-y-1.5 max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#75581f] block">
+                {isFr ? "Cadre de référence complet" : "Complete Strategic Framework"}
+              </span>
+              <h3 className="font-serif text-lg sm:text-xl text-[#1c1b18] font-medium">
+                {isFr
+                  ? "Planification financière au Canada : quoi prévoir et contre quoi se protéger"
+                  : "Financial Planning in Canada: What to Prepare For and What to Prepare Against"}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#46423a] leading-relaxed">
+                {isFr
+                  ? "Consultez les 12 risques patrimoniaux, le comparatif des comptes (CELI, REER, CELIAPP, REEE, REEI), la fondation en 7 couches et nos modes d'emploi pratiques."
+                  : "Walk through all 12 household risks, matching insurance vs. savings, the Canadian financial toolkit table, and the 7-layer foundation."}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+              <Link
+                to={`${prefix}/education/canadian-financial-planning-prepare-for-and-against`}
+                className="btn btn-primary text-xs py-2.5 px-4 inline-flex items-center justify-center gap-1.5"
+              >
+                <span>{isFr ? "Lire le plan directeur" : "Read 7-Layer Guide"}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                to={`${prefix}/education/how-to-audit-canadian-income-protection-before-investing`}
+                className="btn btn-ghost text-xs py-2.5 px-4 inline-flex items-center justify-center gap-1.5"
+              >
+                <span>{isFr ? "Audit protection 20 min" : "Income Protection Audit"}</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

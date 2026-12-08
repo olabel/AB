@@ -22,10 +22,24 @@ export interface ArticleMisunderstanding {
   reality: string;
 }
 
+export interface ArticleSubsection {
+  h3: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
 export interface ArticleSection {
   id?: string;
   h2: string;
   paragraphs: string[];
+  bullets?: string[];
+  table?: ArticleExampleTable;
+  subsections?: ArticleSubsection[];
+  callout?: {
+    label?: string;
+    quote: string;
+    note?: string;
+  };
 }
 
 export interface ArticleFaq {

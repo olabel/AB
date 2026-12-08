@@ -150,6 +150,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
 
   const handleSignIn = async () => {
     setErrorMsg(null);
+    setFailedEmailTarget(null);
     setAuthBusy(true);
     try {
       await signInSigningAdminWithGoogle();
@@ -210,6 +211,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const handleDownloadSigned = async (env: SigningEnvelopeRecord) => {
     setBusyId(env.id);
     setErrorMsg(null);
+    setFailedEmailTarget(null);
     try {
       const { pdfBytes, fileName } = await downloadAdminSignedPdf(env);
       const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
@@ -236,6 +238,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const handleInspectSigned = async (env: SigningEnvelopeRecord) => {
     setBusyId(env.id);
     setErrorMsg(null);
+    setFailedEmailTarget(null);
     try {
       const { pdfBytes, fileName, sha256Hex } = await downloadAdminSignedPdf(env);
       const totalPages = await inspectPdfPageCount(pdfBytes);
@@ -274,6 +277,17 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     setErrorMsg(null);
     setFailedEmailTarget(null);
     const active = getActiveSignatoryForEnvelope(env);
+    const matchedSig =
+      targetSessionToken && env.signatories
+        ? env.signatories.find((s) => s.sessionToken === targetSessionToken)
+        : undefined;
+    const fallbackTarget = {
+      sessionToken: matchedSig?.sessionToken || active.sessionToken,
+      email: matchedSig?.email || active.email,
+      name: matchedSig?.name || active.name,
+      order: matchedSig?.order || active.order,
+      total: env.totalSigners || env.signatories?.length || active.total,
+    };
     try {
       const res = await resendAdminInviteEmail(env, isFr, targetSessionToken);
       if (res.emailSent) {
@@ -301,15 +315,15 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
       }
     } catch (err: any) {
       const fallbackUrl = `${window.location.origin}${isFr ? "/fr/sign" : "/sign"}?session=${encodeURIComponent(
-        active.sessionToken
+        fallbackTarget.sessionToken
       )}`;
       setFailedEmailTarget({
         envelope: env,
-        recipientEmail: active.email,
-        recipientName: active.name,
+        recipientEmail: fallbackTarget.email,
+        recipientName: fallbackTarget.name,
         signingUrl: fallbackUrl,
-        signerOrder: active.order,
-        totalSigners: active.total,
+        signerOrder: fallbackTarget.order,
+        totalSigners: fallbackTarget.total,
       });
       setErrorMsg(err?.message || "Unable to resend invite.");
     } finally {
@@ -320,6 +334,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
   const handleStatusChange = async (env: SigningEnvelopeRecord, next: "revoked" | "archived") => {
     setBusyId(env.id);
     setErrorMsg(null);
+    setFailedEmailTarget(null);
     try {
       await updateAdminEnvelopeStatus(env, next);
       await loadInbox();
@@ -343,6 +358,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
     setBusyId(env.id);
     setConfirmDeleteId(null);
     setErrorMsg(null);
+    setFailedEmailTarget(null);
     try {
       await deleteAdminEnvelope(env);
       await loadInbox();

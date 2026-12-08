@@ -363,10 +363,10 @@ app.get("/BingSiteAuth.xml", (_req: Request, res: Response) => {
 // 5. Hardened Contact API Endpoint: POST /api/contact & OPTIONS preflight
 // --------------------------------------------------------------------------
 app.options(["/api/contact", "/api/subscribe"], async (req: Request, res: Response) => {
-  const { isOriginAuthorized } = await getApiHandlers();
+  const { isOriginAuthorized, resolveRequestHost } = await getApiHandlers();
   const origin = req.headers["origin"] as string | undefined;
   res.setHeader("Vary", "Origin");
-  if (origin && isOriginAuthorized(origin, req.get("host"))) {
+  if (origin && isOriginAuthorized(origin, resolveRequestHost(req))) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");

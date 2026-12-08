@@ -210,6 +210,100 @@ export const EducationLibraryPage: React.FC = () => {
             </Link>
           </div>
 
+          {/* Flagship Blueprint + Fresh 2026–2027 Practical How-Tos */}
+          <div className="p-6 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#d6cebd] pb-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#75581f] font-semibold uppercase tracking-wider">
+                  <span>{isFr ? "Guide Stratégique Phare" : "Flagship Strategic Blueprint"}</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{isFr ? "Fondation en 7 étapes" : "7-Layer Financial Foundation"}</span>
+                </div>
+                <h3 className="font-serif text-xl sm:text-2xl text-[#1c1b18] font-medium">
+                  <Link
+                    to={`${prefix}/education/canadian-financial-planning-prepare-for-and-against`}
+                    className="hover:text-[#2e4a3b] transition-colors"
+                  >
+                    {isFr
+                      ? "Planification financière au Canada : quoi prévoir et contre quoi se protéger"
+                      : "Financial Planning in Canada: What to Prepare For and What to Prepare Against"}
+                  </Link>
+                </h3>
+                <p className="text-xs sm:text-sm text-[#46423a] leading-relaxed">
+                  {isFr
+                    ? "Bâtir, protéger, préserver et transmettre son patrimoine : les 12 risques majeurs, les outils canadiens (CELI, REER, CELIAPP, REEE, REEI) et l'ordre de priorité en 7 étapes."
+                    : "Build wealth, protect wealth, preserve wealth, transfer wealth: the 12 household risks, matching insurance vs. savings, TFSA/RRSP/FHSA tools, and the 7-layer priority order."}
+                </p>
+              </div>
+              <Link
+                to={`${prefix}/education/canadian-financial-planning-prepare-for-and-against`}
+                className="btn btn-primary text-xs py-2.5 px-4 inline-flex items-center gap-1.5 shrink-0"
+              >
+                <span>{isFr ? "Lire le plan complet" : "Read Full Blueprint"}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Link
+                to={`${prefix}/education/how-to-calculate-tfsa-contribution-room-avoid-cra-penalty`}
+                className="p-4 bg-[#fcfaf5] border border-[#d6cebd] hover:border-[#2e4a3b] rounded-[2px] transition-colors flex flex-col justify-between gap-2 group"
+              >
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75581f]">
+                    {isFr ? "Mode d'emploi · CELI 2026–2027" : "How-To · TFSA Limits"}
+                  </span>
+                  <h4 className="font-serif text-base text-[#1c1b18] group-hover:text-[#2e4a3b] leading-snug">
+                    {isFr
+                      ? "Calculer vos droits CELI exacts sans pénalité de 1 %"
+                      : "How to Calculate Exact TFSA Room & Avoid 1% Penalties"}
+                  </h4>
+                </div>
+                <span className="text-xs font-semibold text-[#2e4a3b] inline-flex items-center gap-1">
+                  {isFr ? "Lire le guide" : "Read guide"} <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                </span>
+              </Link>
+
+              <Link
+                to={`${prefix}/education/how-to-solve-asset-rich-cash-poor-retirement-canada`}
+                className="p-4 bg-[#fcfaf5] border border-[#d6cebd] hover:border-[#2e4a3b] rounded-[2px] transition-colors flex flex-col justify-between gap-2 group"
+              >
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75581f]">
+                    {isFr ? "Mode d'emploi · Retraite & SV" : "How-To · Retirement Liquidity"}
+                  </span>
+                  <h4 className="font-serif text-base text-[#1c1b18] group-hover:text-[#2e4a3b] leading-snug">
+                    {isFr
+                      ? "Régler l'effet « riche en actifs, pauvre en liquidités »"
+                      : "How to Solve the Asset-Rich, Cash-Poor Retirement Squeeze"}
+                  </h4>
+                </div>
+                <span className="text-xs font-semibold text-[#2e4a3b] inline-flex items-center gap-1">
+                  {isFr ? "Lire le guide" : "Read guide"} <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                </span>
+              </Link>
+
+              <Link
+                to={`${prefix}/education/how-to-audit-canadian-income-protection-before-investing`}
+                className="p-4 bg-[#fcfaf5] border border-[#d6cebd] hover:border-[#2e4a3b] rounded-[2px] transition-colors flex flex-col justify-between gap-2 group"
+              >
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75581f]">
+                    {isFr ? "Mode d'emploi · Protection 20 min" : "How-To · Protection Audit"}
+                  </span>
+                  <h4 className="font-serif text-base text-[#1c1b18] group-hover:text-[#2e4a3b] leading-snug">
+                    {isFr
+                      ? "Auditer protection du revenu et coussin avant d'investir"
+                      : "How to Audit Income Protection & Emergency Buffers"}
+                  </h4>
+                </div>
+                <span className="text-xs font-semibold text-[#2e4a3b] inline-flex items-center gap-1">
+                  {isFr ? "Lire le guide" : "Read guide"} <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                </span>
+              </Link>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* Islamic Investing Feature */}
             <Link

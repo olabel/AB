@@ -983,7 +983,9 @@ export async function downloadAdminSignedPdf(envelope: SigningEnvelopeRecord): P
   fileName: string;
   sha256Hex: string;
 }> {
-  const completedSignatories = envelope.signatories?.filter((s) => s.status === "completed") || [];
+  const completedSignatories = (
+    envelope.signatories?.filter((s) => s.status === "completed") || []
+  ).sort((a, b) => a.order - b.order);
   const targetToken =
     completedSignatories.length > 0
       ? completedSignatories[completedSignatories.length - 1].sessionToken

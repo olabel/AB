@@ -3,6 +3,7 @@ import { atlanticAndNicheArticles } from "./atlanticAndNicheArticles.ts";
 import { rdspArticle } from "./rdspArticle.ts";
 import { december2026TrendingArticles } from "./december2026TrendingArticles.ts";
 import { provincialInvestmentArticles } from "./provincialInvestmentArticles.ts";
+import { financialPlanningAndHowToArticles } from "./financialPlanningAndHowToArticles.ts";
 
 export const categories: Category[] = [
   {
@@ -4582,6 +4583,7 @@ const rawArticles: Article[] = [
 
 const allRawArticles: Article[] = [
   rdspArticle,
+  ...financialPlanningAndHowToArticles,
   ...december2026TrendingArticles,
   ...provincialInvestmentArticles,
   ...rawArticles,

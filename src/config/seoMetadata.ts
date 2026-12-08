@@ -1017,6 +1017,30 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     description:
       "Stratégies SPCC pour l'Ontario (11,2 % / 50,17 %) et la Nouvelle-Écosse (plafond 700 k$ / 52,67 %) face au seuil passif de 50 000 $.",
   },
+  "canadian-financial-planning-prepare-for-and-against": {
+    seoTitle: "Plan financier : prévoir et se protéger",
+    title: "Planification financière au Canada : quoi prévoir et contre quoi se protéger",
+    description:
+      "Stratégie financière complète au Canada : objectifs de vie, 12 risques majeurs, outils CELI/REER/CELIAPP et fondation en 7 étapes.",
+  },
+  "how-to-calculate-tfsa-contribution-room-avoid-cra-penalty": {
+    seoTitle: "Calculer ses droits CELI sans pénalité 1 %",
+    title: "Comment calculer vos droits de cotisation CELI exacts (et éviter la pénalité de 1 %)",
+    description:
+      "Méthode étape par étape pour vérifier vos droits CELI exacts (7 000 $ en 2026 ; 7 500 $ en 2027) et éviter la pénalité mensuelle de 1 %.",
+  },
+  "how-to-solve-asset-rich-cash-poor-retirement-canada": {
+    seoTitle: "Retraite riche en actifs, pauvre en liquidités",
+    title: "Comment régler le manque de liquidités à la retraite malgré un actif immobilier important",
+    description:
+      "Comparer la vente de propriété, la marge hypothécaire, le prêt inversé et le décaissement CELI/REER sans déclencher la récupération SV.",
+  },
+  "how-to-audit-canadian-income-protection-before-investing": {
+    seoTitle: "Audit protection du revenu & réserve d'urgence",
+    title: "Comment auditer votre protection du revenu et votre coussin d'urgence avant d'investir",
+    description:
+      "Audit pratique : réserve de 3 à 6 mois, pièges fiscaux de l'assurance invalidité collective et assurance vie temporaire vs prêt hypothécaire.",
+  },
 };
 
 export const TRANSLATED_FR_ARTICLE_SLUGS = new Set<string>([]);
