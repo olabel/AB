@@ -100,7 +100,7 @@ export const provincialInvestmentArticles: Article[] = [
       table: {
         head: ["Scenario (2026 Rates)", "Taxable GIC Interest", "Taxable Capital Gain (50% Inc.)", "TFSA Sheltered (0% Tax)"],
         rows: [
-          ["Ontario Top Bracket (53.53% / >$258,482)", "2.09% net ($2,091 kept)", "3.29% net ($3,296 kept)", "4.50% net ($4,500 kept)"],
+          ["Ontario Top Bracket (53.53% / >$258,482)", "2.09% net ($2,091 kept)", "3.30% net ($3,296 kept)", "4.50% net ($4,500 kept)"],
           ["Nova Scotia Top Bracket (54.00% / >$258,482)", "2.07% net ($2,070 kept)", "3.29% net ($3,285 kept)", "4.50% net ($4,500 kept)"],
           ["Ontario Upper-Middle (~43.41% Surtax Zone)", "2.55% net ($2,547 kept)", "3.52% net ($3,523 kept)", "4.50% net ($4,500 kept)"],
           ["Nova Scotia $157k–$181k Bracket (50.32%)", "2.24% net ($2,236 kept)", "3.37% net ($3,368 kept)", "4.50% net ($4,500 kept)"]
@@ -367,7 +367,7 @@ export const provincialInvestmentArticles: Article[] = [
         h2: "1. The Double Pinch: 50%+ Passive Tax Plus the SBD Grind",
         paragraphs: [
           "Every $1,000 of interest, foreign dividends, or taxable rental income earned inside a CCPC faces an initial combined corporate tax rate of 50.17% in Ontario (38.67% federal + 11.5% Ontario) or 52.67% in Nova Scotia (38.67% federal + 14.0% Nova Scotia). While 30.67 percentage points sit in Refundable Dividend Tax on Hand (RDTOH) until taxable personal dividends are declared, keeping funds inside the company drags annual compounding down sharply.",
-          "At the same time, generating $100,000 of passive AAII shrinks your federal $500,000 small business limit to $250,000. In Ontario, losing SBD status pushes active profits from 11.2% (July 2026 rate) to 26.5% (+15.3 points). In Nova Scotia, losing federal SBD pushes active income below $500,000 from 10.5% to 16.5%—and losing SBD completely above $700,000 hits 29.0%."
+          "At the same time, generating $100,000 of passive AAII shrinks your federal $500,000 small business limit to $250,000. In Ontario—which decoupled from the federal clawback—losing federal SBD lifts active profits from 11.2% (July 2026 rate) to 17.2% up to $500k (+6.0 points, vs. 26.5% above $500k). In Nova Scotia, the province pairs a $700,000 cap with a 7:1 provincial grind: losing federal SBD lifts tax <=$500k from 10.5% to 16.5%, and the 7:1 grind reduces NS's $700k cap to $350k (pushing $350k–$500k to 29.0% at $100k AAII, and hitting 29.0% on all profits at $150k AAII)."
         ]
       },
       {
@@ -382,8 +382,8 @@ export const provincialInvestmentArticles: Article[] = [
         id: "ontario-vs-nova-scotia-nuances",
         h2: "3. Key Provincial Alignment Differences to Coordinate With Your CPA",
         paragraphs: [
-          "Provincial corporate-tax alignment creates different break-even points. In Ontario, because the province's parallel SBD clawback tracks the federal $50,000–$150,000 passive grind—and because Ontario's active small business rate stepped down to 11.2% effective July 1, 2026—protecting the active rate while using dual-Will estate structuring for private corporate shares is critical for owners in Toronto, Ottawa, and Waterloo.",
-          "In Nova Scotia, the province expanded its own small business ceiling to $700,000 at a 1.5% provincial rate (saving Halifax, Sydney, and Annapolis Valley owners significant tax between $500k and $700k), yet corporate passive rates remain high (52.67% initial rate) and non-exempt estate assets face Nova Scotia's ~1.695% probate fee unless corporate succession or beneficiary structures are planned early."
+          "Provincial corporate-tax alignment creates different break-even points. In Ontario, because the province decoupled from the federal $50,000–$150,000 passive grind (preserving its 2.2% provincial small business rate effective July 1, 2026 up to $500k), crossing $50k AAII triggers a 6.0% federal SBD surcharge (11.2% to 17.2%) rather than a full jump to 26.5%—making T4/dividend integration and dual-Will estate planning essential for owners in Toronto, Ottawa, and Waterloo.",
+          "In Nova Scotia, the province sets a $700,000 small business ceiling at a 1.5% provincial rate (saving Halifax, Sydney, and Annapolis Valley owners tax between $500k and $700k), yet it applies a 7:1 passive income grind that wipes out the entire $700,000 provincial limit at $150,000 AAII alongside a 52.67% initial passive rate and Nova Scotia's ~1.695% probate fee."
         ]
       }
     ],

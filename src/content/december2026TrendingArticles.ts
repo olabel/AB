@@ -165,155 +165,158 @@ export const december2026TrendingArticles: Article[] = [
   {
     slug: "bank-of-canada-rate-decision-mortgage-renewal-playbook",
     kind: "insight",
-    title: "Bank of Canada at 2.50% (Dec 9 Watch): A Simple Mortgage Renewal Playbook",
-    seoTitle: "BoC 2.50% Rate Watch: Mortgage Renewals",
+    title: "Bank of Canada Hikes to 2.75% (Prime 4.95%): What It Means for Prospective Buyers & Existing Homeowners",
+    seoTitle: "BoC 2.75% Hike: Buyers & Homeowners",
     description:
-      "Ahead of the Bank of Canada Dec 9 rate call (2.50% overnight, 4.70% prime), see how variable vs fixed renewals and B-20 straight switches affect cash flow.",
+      "After the Bank of Canada raised its overnight rate to 2.75% on Dec 9, 2026 (4.95% prime), see how variable payments, HELOCs, renewals, and buyer stress tests shift.",
     question:
-      "With the Bank of Canada policy rate back up to 2.50% ahead of its December 9, 2026 announcement, how should renewing homeowners compare fixed, variable, and lender switches?",
+      "With the Bank of Canada hiking its policy rate a second straight time to 2.75% (4.95% prime) on December 9, 2026, what changes for prospective buyers and existing homeowners?",
     category: "debt-credit",
     figuresAsOf:
-      "December 2, 2026 (Bank of Canada 2.50% overnight rate set Oct 28, 2026; chartered bank prime 4.70%; OSFI B-20 rules)",
+      "December 9, 2026 (Bank of Canada 2.75% overnight rate; chartered bank prime 4.95%; Bank Rate 3.00%; OSFI B-20 rules)",
     datePublished: "2026-12-02T10:30:00-05:00",
-    dateModified: "2026-12-02T10:30:00-05:00",
+    dateModified: "2026-12-09T14:45:00-05:00",
     problem:
-      "After nine months at 2.25%, the Bank of Canada's 25-basis-point hike on October 28 reminded borrowers that rate cycles do not move in a straight line—yet many homeowners still auto-sign their lender's first renewal letter without checking bond-driven fixed rates or stress-test-free transfers.",
+      "After seven straight holds at 2.25%, two consecutive +25 bps hikes in October and December 2026 lifted the Bank of Canada overnight rate to 2.75% and big-bank prime to 4.95%—squeezing both renewing homeowners on floating rates and prospective buyers qualifying under OSFI's stress test.",
     overview: [
-      "Heading into the final scheduled Bank of Canada decision of 2026 on December 9, the overnight policy rate sits at 2.50% and big-bank prime rates sit at 4.70%. That recent 25-basis-point nudge was a healthy reminder: variable mortgages and HELOCs react immediately to Bank of Canada decisions, while 3- and 5-year fixed mortgage rates track Government of Canada bond yields.",
-      "If your mortgage matures in the next 4 to 12 months, you do not need to forecast where interest rates will land in 2028. A simple three-step playbook protects your monthly cash flow and preserves your registered savings."
+      "On December 9, 2026, the Bank of Canada raised its target for the overnight rate by another 25 basis points to 2.75% (Bank Rate 3.00%, deposit rate 2.70%), following October 28's +25 bps increase. Governor Tiff Macklem noted that inflation remains stubborn and revised GDP growth (2.4% across Q1–Q3 2026) left less economic slack than earlier thought, placing the overnight rate near the middle of the BoC's estimated 2.25%–3.25% neutral range.",
+      "Chartered banks pass the move straight into prime lending—pushing prime from 4.70% to 4.95% (+50 bps cumulative since September). Because Canada's mortgage market splits sharply between prime-linked floating credit and bond-linked fixed terms, prospective homebuyers and existing homeowners face very different next steps."
     ],
     sections: [
       {
-        id: "fixed-vs-variable-triggers",
-        h2: "1. Check Your Payment Structure Before December 9",
+        id: "existing-homeowners-variable-and-heloc",
+        h2: "1. Existing Homeowners: Variable Payments, Static Triggers & HELOCs at 4.95% Prime",
         paragraphs: [
-          "Not all variable mortgages behave alike when prime moves to 4.70%. With an adjustable-payment variable mortgage, your monthly payment rises or falls automatically with each rate move. With a static-payment variable mortgage, your monthly payment stays frozen until a trigger point is hit—meaning more of each payment silently shifts from principal reduction to interest.",
-          "Meanwhile, fixed-rate renewals do not wait for Bank of Canada meeting dates; lenders reprice 3- and 5-year fixed terms daily as 5-year Government of Canada bond yields move."
+          "If you carry an adjustable-payment variable mortgage or a Home Equity Line of Credit (HELOC), the December 9 hike hits your next billing cycle immediately. Across autumn's combined +50 bps hikes (4.45% to 4.95% prime), a $500,000 adjustable variable mortgage at Prime - 0.45% (rising from 4.00% to 4.50% over 25 years) increases by ~$137/month (~$1,644/year), while a $100,000 HELOC at Prime + 0.50% (4.95% to 5.45%) adds $500/year in interest-only carrying costs.",
+          "If you hold a static-payment variable mortgage, your monthly debit stays temporarily flat—but less goes toward principal. On that same $500,000 balance, keeping the September payment of $2,630/month unchanged while the rate climbs to 4.50% stretches your effective payoff schedule by 31 months (to 27 years and 7 months), setting up a sharper reset jump at renewal unless you boost payments voluntarily."
         ]
       },
       {
-        id: "b20-straight-switch-leverage",
-        h2: "2. Use OSFI's Straight-Switch Exemption 120 Days Out",
+        id: "existing-homeowners-renewals-b20",
+        h2: "2. Existing Homeowners Facing 2027 Renewal: Bond Yields & Straight-Switch Leverage",
         paragraphs: [
-          "Under OSFI's Guideline B-20 exemption, homeowners holding an uninsured mortgage can switch directly to a new federally regulated lender at renewal without re-passing the stress test—provided they do not increase the loan balance or extend the remaining amortization.",
-          "Your existing bank knows whether you have compared competing written quotes. Soliciting rate-hold quotes 90 to 120 days before renewal locks in downside protection if bond yields spike, while keeping you free to take a lower offer if rates ease."
+          "Do not assume fixed renewal rates automatically jump 25 bps every time the Bank of Canada hikes. Three- and five-year fixed mortgage rates price off Government of Canada bond yields, which already bake in anticipated policy moves—meaning fixed offers sometimes move less than prime, or shift ahead of the Bank's announcement.",
+          "Under OSFI's Guideline B-20 straight-switch exemption, uninsured mortgage holders can move directly to a competing federally regulated lender at renewal without re-passing the stress test, provided loan balance and remaining amortization do not increase. Collecting written rate-hold quotes 90 to 120 days before maturity preserves switching leverage while preventing an unnecessary panic sale of TFSA or RRSP savings."
         ]
       },
       {
-        id: "keep-emergency-buffer-intact",
-        h2: "3. Protect Liquid Reserves Before Throwing Cash at Principal",
+        id: "prospective-homebuyers-stress-test-and-rate-holds",
+        h2: "3. Prospective Homebuyers: B-20 Stress Test Squeeze, Rate Holds & Cash Buffers",
         paragraphs: [
-          "When renewal quotes jump from 2% to the 4.5%–5.2% zone, the reflex is to liquidate a TFSA or RRSP to shrink the balance. Remember that RRSP withdrawals trigger full marginal tax and permanently destroy room, while draining all liquid TFSA cash leaves the household exposed if income pauses.",
-          "Also watch Bill C-43's proposed CRA mortgage income verification mechanism: cleaner digital verification should speed underwriting over time, but strong credit, low non-mortgage debt, and a 3-to-6-month emergency buffer remain your best renewal insurance."
+          "For buyers shopping this winter, higher prime raises the OSFI B-20 variable Minimum Qualifying Rate (contract rate + 2.00%). Moving from 6.00% (September's 4.00% variable + 2.00%) to 6.50% (December's 4.50% variable + 2.00%) trims maximum borrowing capacity on a $140,000 household income (~$3,900/mo max mortgage P&I) from ~$609,559 to ~$582,243 on a 25-year amortization—a cumulative reduction of roughly $27,316 (-4.5%)—and from ~$655,657 to ~$622,603 (-$33,054) for eligible 30-year first-time or new-build mortgages.",
+          "Three practical moves protect prospective buyers right now: (a) obtain a written 90- to 120-day fixed pre-approval rate hold immediately so bond volatility cannot erode qualification mid-search; (b) confirm whether a competitive 3- or 5-year fixed rate now qualifies you more safely than variable under OSFI's 4.5x LTI and GDS/TDS caps; and (c) stack up to $40,000 FHSA + $60,000 RRSP HBP without touching the 1.5%–2.0%+ cash reserve needed for closing costs, land transfer taxes, and post-move emergencies."
         ]
       }
     ],
     checklist: {
-      title: "Four-Step Mortgage Renewal Prep Before Maturity",
+      title: "Action Checklist for Buyers & Homeowners After the Hike to 2.75%",
       items: [
-        "Pull your mortgage statement today to confirm maturity date, remaining amortization, and whether your charge is Standard or Collateral.",
-        "If variable, check whether higher prime (4.70%) raised your payment or pushed back your amortization schedule.",
-        "Request competing written renewal quotes 120 days before maturity to use your OSFI straight-switch leverage.",
-        "Model renewal payment shocks against TFSA growth in our Mortgage Renewal Calculator before liquidating registered investments."
+        "Existing variable borrowers: confirm whether your monthly payment rises at 4.95% prime or whether your amortization is extending silently toward a trigger reset.",
+        "Existing 2027 renewers: collect competing written 3- and 5-year quotes 120 days before maturity using OSFI's uninsured straight-switch rule.",
+        "HELOC & line-of-credit holders: review floating spreads (5.45%–5.95% HELOCs) and convert lingering consumer balances into a structured paydown plan.",
+        "Prospective homebuyers: lock a 90–120 day fixed rate hold, recalculate B-20 qualifying power at current offers, and keep closing costs separate from your emergency reserve."
       ]
     },
     faqs: [
       {
-        question: "What is the Bank of Canada policy rate right now in December 2026?",
+        question: "What is Canada's Bank of Canada policy rate and prime rate after December 9, 2026?",
         answer:
-          "Following its 25-basis-point increase on October 28, 2026, the Bank of Canada's overnight policy rate is 2.50% (chartered bank prime is 4.70%). The final scheduled announcement of 2026 is Wednesday, December 9."
+          "On December 9, 2026, the Bank of Canada increased its overnight policy rate by 25 basis points to 2.75% (Bank Rate 3.00%, deposit rate 2.70%). Canadian chartered banks lifted their prime rate accordingly from 4.70% to 4.95%."
       },
       {
-        question: "Can I switch mortgage lenders at renewal without redoing the stress test?",
+        question: "How much does the 2.75% hike cost existing variable-rate homeowners and HELOC borrowers?",
         answer:
-          "Yes, for a straight switch (same principal balance and remaining amortization), OSFI rules exempt uninsured residential mortgage renewals at federally regulated lenders from re-qualifying under the Minimum Qualifying Rate stress test."
+          "On a $500,000 adjustable variable mortgage (Prime - 0.45%, 25-year amortization), December's hike adds ~$69/month ($137/month or ~$1,644/year cumulative since September). On a $100,000 HELOC at Prime + 0.50% (5.45%), annual interest-only cost rises by $250/year ($500/year since September)."
       },
       {
-        question: "How does a 5-year fixed rate differ from a variable rate at renewal?",
+        question: "Does a higher Bank of Canada rate reduce how much a first-time buyer can borrow?",
         answer:
-          "Variable rates move directly with the Bank of Canada overnight rate and lender prime (4.70%), whereas 3- and 5-year fixed rates track Government of Canada bond yields and often carry much steeper interest-rate differential (IRD) penalties if broken early."
+          "Directly for variable-rate pre-approvals: yes, because OSFI's B-20 stress test qualifies borrowers at the greater of 5.25% or contract rate + 2.00%. Across Q4's +50 bps hikes, variable borrowing power fell roughly 4%–5% unless the buyer locks a lower fixed-rate quote."
       },
       {
-        question: "Should I drain my TFSA to pay down my mortgage at renewal?",
+        question: "Can existing homeowners switch lenders at renewal without redoing the stress test?",
         answer:
-          "Only after protecting a liquid emergency buffer and comparing long-term tax-free compounding. Spending all TFSA cash turns liquid emergency capital into illiquid home equity that cannot easily be borrowed back during an income shock."
+          "Yes, for an uninsured straight switch (same remaining balance and same remaining amortization), OSFI rules allow transferring to a competing federally regulated lender without re-qualifying under the Minimum Qualifying Rate stress test."
       },
       {
-        question: "How does Bill C-43 affect Canadian mortgages?",
+        question: "Should I drain my TFSA to pay down my mortgage or boost my down payment right now?",
         answer:
-          "Bill C-43 includes legislative steps toward optional CRA-verified mortgage income data to streamline lender verification and curb application fraud, though standard credit and debt-service checks still govern approval."
+          "Never zero out your liquid emergency fund (3–6 months of core expenses). For buyers, maximize tax-deductible FHSA ($8,000/yr; $40k lifetime) before RRSP HBP ($60,000); for renewers, compare after-tax cash flow impact in our calculator before converting liquid TFSA assets into illiquid home equity."
       }
     ],
     example: {
-      title: "Quick Renewal Comparison ($450,000 Remaining, 20-Year Amortization)",
+      title: "Dollar Impact Across Existing Homeowners & Prospective Buyers (4.95% Prime)",
       intro:
-        "Hypothetical figures showing how a 0.50% rate difference from shopping 120 days early compares to auto-signing a bank's first renewal offer.",
+        "Verified Canadian semi-annual compounding math showing the autumn +50 bps shift (4.45% -> 4.95% prime) plus 120-day renewal shopping impact.",
       table: {
-        head: ["Renewal Path", "Illustrative 5-Year Rate", "Monthly Payment", "5-Year Interest Cost"],
+        head: ["Household Scenario", "Before Q4 Hikes (Sep 2026)", "After Dec 9 Hike (2.75% BoC)", "Practical Takeaway"],
         rows: [
-          ["Auto-Sign Bank Renewal Offer", "4.89% fixed", "$2,928 / mo", "~$100,150"],
-          ["Shopped Straight-Switch Quote (120 Days Early)", "4.39% fixed", "$2,806 / mo", "~$89,400"],
-          ["Savings From Comparing Offers", "-0.50% rate gap", "$122 / mo saved", "~$10,750 saved over 5 yrs"]
+          ["Existing Adjustable Variable ($500k, 25 yr, P-0.45%)", "4.00% ($2,630 / mo)", "4.50% ($2,767 / mo)", "+$137 / mo (+$1,644 / yr)"],
+          ["Existing Static Variable ($500k, payment held at $2,630)", "300 mos remaining", "331 mos effective (+31 mos)", "Boost payment to stop drift"],
+          ["Existing HELOC ($100k balance @ Prime + 0.50%)", "4.95% ($4,950 / yr)", "5.45% ($5,450 / yr)", "+$500 / yr interest-only"],
+          ["2027 Fixed Renewal ($450k, 20 yr): Auto-Sign vs Shopped", "4.89% bank offer ($2,930 / mo)", "4.39% straight-switch ($2,811 / mo)", "Saves $119 / mo (~$10,543 / 5 yrs)"],
+          ["Prospective Buyer ($140k income, 25 yr, Var. B-20 Test)", "6.00% MQR (~$609,559 max)", "6.50% MQR (~$582,243 max)", "-$27,316 variable capacity (-4.5%)"]
         ]
       },
       notes: [
-        "Illustrative math assuming monthly compounding on a Canadian fixed-rate mortgage; actual quotes vary by insured vs. uninsured status and lender."
+        "Fixed and variable mortgages modeled using Canadian semi-annual compounding; prospective buyer max assumes $3,900/mo maximum P&I after $650/mo property tax and heat within a 39% GDS ceiling (30-yr FTHB variable max shifts from ~$655,657 to ~$622,603).",
+        "Actual lender rates depend on insured vs. uninsured LTV, credit score, and Government of Canada 3- and 5-year bond yields."
       ]
     },
     misunderstandings: [
       {
-        myth: "If the Bank of Canada holds on December 9, fixed mortgage rates cannot rise.",
+        myth: "Fixed mortgage rates move automatically by +0.25% on Bank of Canada announcement days.",
         reality:
-          "Fixed mortgage rates track 3- and 5-year Government of Canada bond yields, which reprice daily based on inflation data and US Treasury yields—even between BoC meetings."
+          "Fixed mortgage pricing tracks 3- and 5-year Government of Canada bond yields—not overnight prime—so bond markets often price hikes in weeks before or reprice differently based on inflation expectations."
       },
       {
-        myth: "Collateral mortgages switch just as easily as standard-charge mortgages.",
+        myth: "A static-payment variable mortgage shields you completely from rate hikes.",
         reality:
-          "Switching a collateral-charge mortgage to a new lender can require legal discharge/re-registration fees, which is why asking the new lender to cover transfer costs matters."
+          "While monthly withdrawals stay unchanged until a trigger point, higher prime slows principal repayment and adds years of extra interest unless you voluntarily raise payments or make lump-sum prepayments."
       },
       {
-        myth: "The lowest headline rate always has the lowest total cost.",
+        myth: "Pre-approvals automatically lock your maximum purchase price for four months regardless of variable vs. fixed.",
         reality:
-          "Big-bank posted-rate IRD penalties can cost thousands more than monoline lender formulas if you sell or refinance mid-term."
+          "A standard variable rate commitment floats with prime until closing—meaning a +25 bps BoC hike can still lower your final qualifying power unless you hold a guaranteed fixed rate."
       }
     ],
     tradeoffs: [
-      "Locking a 3- or 5-year fixed rate buys budget certainty, at the cost of potentially higher early-break IRD penalties.",
-      "Staying variable keeps break penalties predictable (typically 3 months' interest) while exposing monthly cash flow or amortization to Bank of Canada hikes.",
-      "Extending amortization lowers today's monthly payment stress, but adds total interest paid unless you resume prepayments later."
+      "Locking a 3- or 5-year fixed rate gives buyers and renewers qualification and budget certainty, at the cost of potentially larger IRD penalties if breaking early.",
+      "Staying variable keeps prepayment penalties predictable (typically 3 months' interest) while exposing payments, trigger thresholds, and B-20 qualifying power to any additional hikes.",
+      "Putting every spare dollar into a down payment or lump-sum prepayment shrinks debt slightly, but leaves no cash cushion if moving costs, special assessments, or job transitions hit."
     ],
     questions: [
-      "Could our household comfortably absorb another 0.50% increase in prime without touching retirement savings?",
-      "If there is any chance we sell or move within 3–5 years, how does the lender calculate its prepayment penalty?",
-      "Have we received written competing renewal quotes at least 90–120 days ahead of maturity?"
+      "As a homeowner, can our monthly budget handle another +0.50% in prime without dipping into retirement savings or credit lines?",
+      "As a prospective buyer, have we secured a 90–120 day fixed rate hold and stress-tested closing costs plus 3–6 months of post-closing cash reserves?",
+      "If renewing in the next 4–12 months, have we gathered competing written straight-switch quotes at least 120 days ahead of maturity?"
     ],
     sources: [
       {
-        label: "Bank of Canada — Policy Interest Rate & Scheduled Dates",
+        label: "Bank of Canada — Policy Interest Rate & Dec 9, 2026 Decision",
         url: "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
-        note: "Official 2.50% overnight target rate (Oct 28, 2026) and December 9, 2026 announcement calendar."
+        note: "Official 2.75% overnight target rate (+25 bps Dec 9, 2026; Bank Rate 3.00%, deposit rate 2.70%)."
       },
       {
-        label: "OSFI — Guideline B-20 Uninsured Straight-Switch Policy",
+        label: "OSFI — Guideline B-20 Qualifying Rate & Uninsured Straight-Switch Policy",
         url: "https://www.osfi-bsif.gc.ca/en/news/osfi-removes-underwriting-barriers-straight-switches-uninsured-mortgages",
-        note: "Official confirmation removing stress-test barriers for straight uninsured switches at renewal."
+        note: "Official federal MQR stress-test rules and exemption removing barriers for straight uninsured switches at renewal."
       },
       {
-        label: "Financial Consumer Agency of Canada — Renewing Your Mortgage",
+        label: "Financial Consumer Agency of Canada — Buying & Renewing a Mortgage",
         url: "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/renew-mortgage.html",
-        note: "Federal consumer guidance on renewal timelines, rate shopping, and prepayment penalty disclosures."
+        note: "Federal guidance on fixed vs. variable structures, trigger rates, and renewal shopping."
       }
     ],
     related: [
       "canadian-mortgage-renewal-shock-liquidity-trap",
       "switching-uninsured-mortgages-without-osfi-stress-test",
-      "canada-new-laws-december-2026-january-2027-guide",
-      "savings-or-debt-first"
+      "personal-line-of-credit-vs-heloc-canada",
+      "canada-new-laws-december-2026-january-2027-guide"
     ],
     contactTopic: "mortgage",
-    invitationAbout: "planning a 2027 mortgage renewal, fixed-vs-variable decision, or household liquidity review",
+    invitationAbout: "stress-testing a home purchase, variable mortgage, or 2027 renewal after the BoC hike to 2.75%",
     url: "/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook",
-    readingMinutes: 4
+    readingMinutes: 5
   },
   {
     slug: "2027-ccpc-salary-vs-dividends-lower-cpp-rate",

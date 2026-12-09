@@ -982,10 +982,10 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
       "Ce qui change au Canada en déc. 2026 et janv. 2027 : projet C-43, baisse RPC à 5,75 %, CELI à 7 500 $, système bancaire ouvert et frais CRTC.",
   },
   "bank-of-canada-rate-decision-mortgage-renewal-playbook": {
-    seoTitle: "Taux BdC à 2,50 % : renouveler en 2027",
-    title: "Taux directeur à 2,50 % (déc. 2026) : plan simple pour votre renouvellement hypothécaire",
+    seoTitle: "BdC à 2,75 % : acheteurs & propriétaires",
+    title: "Taux directeur à 2,75 % (préf. 4,95 %) : impact pour acheteurs et propriétaires",
     description:
-      "À l'approche du 9 déc. (taux directeur à 2,50 %, préf. 4,70 %), comparez taux fixe vs variable et transfert sans test de résistance au renouvellement.",
+      "Après la hausse du 9 déc. 2026 à 2,75 % (préf. 4,95 %), voyez l'effet sur prêts variables, marges HELOC, renouvellements et test de résistance des acheteurs.",
   },
   "2027-ccpc-salary-vs-dividends-lower-cpp-rate": {
     seoTitle: "SPCC 2027 : salaire vs dividendes (5,75 %)",

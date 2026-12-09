@@ -1722,26 +1722,26 @@ const rawArticles: Article[] = [
       "Over $350 billion in Canadian residential mortgages originated during the historic sub-2.5% rate window are confronting renewal at rates 250 to 350 basis points higher. For an average Canadian household carrying a $500,000 balance, this translates to an immediate payment shock of $600 to $1,200 per month. The intuitive, emotionally seductive reaction advocated across mainstream internet forums is simple: \"Raid your investments, pay down the debt, and secure a guaranteed return equal to your mortgage rate.\"",
       "Yet from an institutional balance-sheet perspective, this conventional wisdom commits a critical error: it evaluates debt in a vacuum rather than assessing total household capital efficiency. A home is an illiquid asset. It cannot buy groceries, cover an unexpected medical emergency, or sustain mortgage service during a temporary career interruption. When a family liquidates liquid capital to prepay mortgage principal, they convert liquid sovereignty into illiquid drywall.",
       "The asymmetry deepens when registered accounts are involved. An RRSP withdrawal is not merely taxed at your full marginal income tax rate (triggering immediate withholding tax of up to 30% plus top-up liability at tax filing); it permanently extinguishes that contribution room forever. You cannot \"re-contribute\" those funds when rates stabilize. You have effectively paid the Canada Revenue Agency up to 40%–53% in preventable tax drag simply to reduce a 5% debt.",
-      "Even within a Tax-Free Savings Account (TFSA), where contribution room is recovered the following calendar year, the opportunity cost is substantial. A $50,000 TFSA compounded over 15 to 20 years in a balanced global portfolio at a historic 6.5% real return grows completely tax-free to over $176,000. Using that $50,000 to prepay a 5.2% mortgage saves interest over the 5-year term, but deprives the family of irreplaceable tax-free compounding that would otherwise fund their retirement and insulate them from future Old Age Security (OAS) clawbacks.",
+      "Even within a Tax-Free Savings Account (TFSA), where contribution room is recovered the following calendar year, the opportunity cost is substantial. A $50,000 TFSA compounded at 6.5% grows completely tax-free to ~$128,600 over 15 years and over $176,000 over 20 years. Using that $50,000 to prepay a 5.2% mortgage saves interest over the 5-year term, but deprives the family of irreplaceable tax-free compounding that would otherwise fund their retirement and insulate them from future Old Age Security (OAS) clawbacks.",
       "A disciplined balance-sheet approach treats personal assets and debts like an integrated whole: maintain adequate operating liquidity, match asset duration with liabilities, and never sacrifice high-tax-value registered shelters to solve a short-term cash-flow crunch that could be managed through extended amortization, budget adjustments, or dedicated non-registered liquidity buffers."
     ],
     "example": {
       "title": "Case Study: The $60,000 Prepayment Dilemma (15-Year Horizon)",
-      "intro": "Consider an Ontario household renewing a $500,000 mortgage under an illustrative 5.4% uninsured renewal scenario (vs. Q4 2026 insured fixed tiers near 4.39%-4.59% and uninsured near 4.89%-5.39%). They hold $60,000 in TFSAs earning an illustrative 6.5% return and compare withdrawing $60,000 to prepay principal against keeping the TFSA invested.",
+      "intro": "Consider an Ontario household renewing a $500,000 mortgage (25-year remaining amortization, Canadian semi-annual compounding) under an illustrative 5.4% 5-year uninsured renewal scenario (vs. Q4 2026 insured fixed tiers near 4.39%-4.59% and uninsured near 4.89%-5.39%). They hold $60,000 in TFSAs earning an illustrative 6.5% return and compare withdrawing $60,000 to prepay principal against keeping the TFSA invested.",
       "table": {
         "head": ["Metric", "Strategy A: Liquidate TFSA for Mortgage Prepayment", "Strategy B: Preserve TFSA & Restructure Cashflow"],
         "rows": [
           ["Initial Registered Wealth", "$0 (TFSA emptied to prepay mortgage)", "$60,000 (kept in tax-sheltered investment)"],
-          ["Monthly Payment Relief", "~$358 / month saved in mortgage service", "$0 monthly reduction (standard renewal)"],
+          ["Monthly Payment Relief", "~$363 / month saved in mortgage service", "$0 monthly reduction (standard renewal)"],
           ["Liquid Emergency Reserves", "$5,000 in chequing (High illiquidity risk)", "$60,000 accessible tax-free at any time"],
           ["15-Year TFSA Terminal Value", "$0 (assuming forgone contributions)", "$154,310 (compounded tax-free at 6.5%)"],
-          ["15-Year Mortgage Interest Saved", "~$48,600 saved on mortgage balance", "$0 extra interest saved"],
-          ["Net Balance Sheet Advantage", "Saves $48.6k in interest, zero liquid buffer", "+$105,710 net positive household net worth delta"]
+          ["15-Year Mortgage Interest Saved", "~$34,750 saved on amortizing balance", "$0 extra interest saved"],
+          ["Net Balance Sheet Advantage", "Saves ~$34.8k in interest, zero liquid buffer", "+$119,560 net positive household net worth delta"]
         ]
       },
       "notes": [
-        "Figures illustrate an initial 5.4% 5-year renewal renewing into a 4.5% long-term rate thereafter, contrasted with a 6.5% TFSA return.",
-        "Strategy B results in over $105,000 greater net family net worth at year 15, while preserving uninterrupted emergency liquidity throughout the renewal cycle."
+        "Figures illustrate an initial 5.4% 5-year renewal renewing into a 4.5% long-term rate over years 6–15 on a 25-year amortization (Canadian semi-annual compounding), contrasted with a 6.5% TFSA return.",
+        "Strategy B results in nearly $120,000 greater net family net worth at year 15, while preserving uninterrupted emergency liquidity throughout the renewal cycle."
       ]
     },
     "misunderstandings": [
@@ -1806,29 +1806,29 @@ const rawArticles: Article[] = [
     "question": "How does passive investment income inside my corporation claw back my small business deduction, and how should I structure retained earnings?",
     "category": "investing",
     "figuresAsOf": "Income Tax Act Subsection 125(5.1) and CRA corporate taxation rules",
-    "problem": "Incorporated professionals and business owners often treat corporate retained earnings as a tax-deferred investment account, unaware that passive portfolio earnings exceeding $50,000 silently trigger the Subsection 125(5.1) grind, raising their operating tax rate from ~9%–12% to over 26%–31%.",
+    "problem": "Incorporated professionals and business owners often treat corporate retained earnings as a tax-deferred investment account, unaware that passive portfolio earnings exceeding $50,000 trigger the federal Subsection 125(5.1) grind, lifting federal corporate tax from 9% to 15% (and combined rates to 26.5%–29% in coupled provinces or above $500k).",
     "overview": [
-      "For Canadian business owners, physicians, dentists, consultants, and contractors who operate through a Canadian-Controlled Private Corporation (CCPC), the Small Business Deduction (SBD) is one of the most powerful tax provisions in the Income Tax Act. Under federal rules and provincial coordination, the first $500,000 of active business income (ABI) is taxed at a combined small business rate of roughly 9% to 11.5% (depending on the province; Ontario lowered its rate to 11.2% effective July 1, 2026), compared to the general corporate tax rate of 26.5% to 31%. This creates an immediate annual tax savings of up to $90,000 to $100,000 on $500,000 of operating profit.",
-      "However, under statutory rules enacted in Subsection 125(5.1) of the Income Tax Act, that preferential tax shelter begins grinding down as soon as the corporation (and any associated corporations) earns more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a taxation year. For every $1 of AAII earned above the $50,000 threshold, the corporation's $500,000 business limit is reduced by $5. By the time passive income reaches $150,000, the small business deduction is completely eliminated ($500,000 limit reduced to zero).",
-      "The practical consequence is severe. Consider a medical corporation or operating company that earns $500,000 in active operational profits and holds $2,000,000 in retained investment capital. If that portfolio generates a 5% yield ($100,000 in passive interest and dividends), the corporation has exceeded the threshold by $50,000. Under the 5:1 formula, its small business deduction limit is slashed by $250,000. The first $250,000 of operating income is taxed at the small business rate (11.2% in Ontario as of July 2026), while the remaining $250,000 is immediately pushed into the general corporate rate (26.5%). That single passive portfolio return adds an immediate $38,250 in extra corporate income taxes on business earnings.",
-      "Compounding this tax burden is the front-end taxation of corporate passive returns themselves. In Canada, passive investment income earned inside a CCPC is deliberately taxed at high initial rates (50.17% in Ontario, consisting of basic corporate tax plus additional refundable Part I tax and Part IV tax on portfolio dividends) to prevent wealthy individuals from deferring personal tax indefinitely inside holding companies. While a portion of this tax is refundable upon paying taxable dividends through the Refundable Dividend Tax on Hand (RDTOH) mechanism, when combined with the 5:1 active business income grind, the effective marginal tax drag on incremental passive earnings can exceed 70% to 80%.",
+      "For Canadian business owners, physicians, dentists, consultants, and contractors who operate through a Canadian-Controlled Private Corporation (CCPC), the Small Business Deduction (SBD) is one of the most powerful tax provisions in the Income Tax Act. Under federal rules and provincial coordination, the first $500,000 of active business income (ABI) is taxed at a combined small business rate of roughly 9% to 11.5% (depending on the province; Ontario lowered its rate to 11.2% effective July 1, 2026), compared to the general corporate tax rate of 26.5% to 31%. This creates an immediate annual tax savings of up to $85,000 to $100,000 on $500,000 of operating profit.",
+      "However, under statutory rules enacted in Subsection 125(5.1) of the Income Tax Act, the federal small business shelter begins grinding down as soon as the corporation (and any associated corporations) earns more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a taxation year. For every $1 of AAII earned above the $50,000 threshold, the corporation's $500,000 federal business limit is reduced by $5. By the time passive income reaches $150,000, the federal small business deduction is completely eliminated ($500,000 limit reduced to zero).",
+      "How severely this hits depends on your province. In Ontario and New Brunswick (which decoupled provincially from the federal clawback), losing $250,000 of federal SBD from $100,000 of AAII strips only the 6.0% federal SBD—lifting Ontario tax on affected profits from 11.2% to 17.2% (+$15,000/yr). In coupled provinces (such as BC, Alberta, Saskatchewan, or Nova Scotia under its 7:1 rule on $700k), both federal and provincial reductions apply, pushing active profits toward the full 26.5%–29.0% general rate (+$38,250 to +$43,750/yr).",
+      "Compounding this tax burden is the front-end taxation of corporate passive returns themselves. In Canada, passive investment income earned inside a CCPC is deliberately taxed at high initial rates (50.17% in Ontario, consisting of basic corporate tax plus additional refundable Part I tax and Part IV tax on portfolio dividends; 52.67% in New Brunswick and Nova Scotia) to prevent wealthy individuals from deferring personal tax indefinitely inside holding companies. While a portion of this tax is refundable upon paying taxable dividends through the Refundable Dividend Tax on Hand (RDTOH) mechanism, combining initial passive taxes with the 5:1 SBD grind creates severe drag.",
       "Experienced corporate tax planners address this through four recognized mechanisms: (1) Corporate-owned tax-exempt life insurance and segregated fund policies, where cash surrender values accumulate tax-sheltered without generating AAII and payout flows tax-free through the Capital Dividend Account (CDA); (2) Individual Pension Plans (IPPs) and Retirement Compensation Arrangements (RCAs) that deduct corporate contributions and shift capital into dedicated registered retirement trusts; (3) Capital Dividend Account crystallizations that extract historical non-taxable capital gains out of the corporation tax-free; and (4) Strategic asset location, holding growth-oriented equities rather than high-turnover interest or non-eligible dividend instruments inside the corporate holding company."
     ],
     "example": {
       "title": "Corporate Balance-Sheet Comparison: Operating Company with $1.8M Retained Capital",
-      "intro": "Consider an incorporated engineering firm or medical practice in Ontario (applying its 11.2% effective July 2026 small business rate vs. 26.5% general rate) with $500,000 in active operating income and $1,800,000 in accumulated corporate surplus. We compare maintaining a conventional GIC/bond portfolio versus a structured corporate treasury framework.",
+      "intro": "Consider an incorporated engineering firm or medical practice in Ontario (applying its 11.2% effective July 2026 decoupled SBD rate; federal loss shifts affected income to 17.2% vs. 26.5% in coupled jurisdictions) with $500,000 in active operating income and $1,800,000 in accumulated corporate surplus. We compare maintaining a conventional GIC/bond portfolio versus a structured corporate treasury framework.",
       "table": {
         "head": ["Metric", "Strategy A: Conventional GIC & Bond Portfolio", "Strategy B: Structured Corporate Treasury Framework"],
         "rows": [
           ["Corporate Retained Capital", "$1,800,000 invested in GICs/Bonds at 5.5%", "$1,800,000 in structured tax-sheltered & growth assets"],
           ["Annual Passive Investment Income (AAII)", "$99,000 (exceeds $50,000 threshold by $49,000)", "$28,000 (kept comfortably below $50,000 threshold)"],
-          ["SBD Limit Reduction (5:1 Grind)", "$245,000 reduction ($49,000 × 5)", "$0 reduction (full $500,000 limit preserved)"],
-          ["Eligible Small Business Limit Remaining", "$255,000 eligible for 11.2% rate", "$500,000 eligible for 11.2% rate"],
-          ["Active Operating Income Tax", "$93,485 (partially taxed at 26.5% general rate)", "$56,000 (all $500k taxed at 11.2% small business rate)"],
-          ["Annual Corporate Tax Savings", "$0 baseline", "+$37,485 saved in corporate tax each year"]
+          ["Federal SBD Limit Reduction (5:1 Grind)", "$245,000 reduction ($49,000 × 5)", "$0 reduction (full $500,000 limit preserved)"],
+          ["Eligible Federal SBD Limit Remaining", "$255,000 eligible for full 11.2% rate", "$500,000 eligible for 11.2% rate"],
+          ["Active Operating Income Tax", "$70,700 ON decoupled ($93,485 if coupled to 26.5%)", "$56,000 (all $500k taxed at 11.2% small business rate)"],
+          ["Annual Corporate Tax Savings", "$0 baseline", "+$14,700 ON (+$37,485 in coupled jurisdictions)"]
         ]
       },
-      "conclusion": "By maintaining passive income under the statutory $50,000 threshold, Strategy B protects the entire small business deduction, preserving $37,485 in operating liquidity each year that can be reinvested into company growth or sheltered into executive pension and estate reserves."
+      "conclusion": "By maintaining passive income under the statutory $50,000 threshold, Strategy B preserves $14,700/year in Ontario (or $37,485+/year in coupled provinces) in active operating liquidity that can be reinvested into company growth or sheltered into executive pension and estate reserves."
     },
     "misunderstandings": [
       {
@@ -2525,8 +2525,8 @@ const rawArticles: Article[] = [
   "figuresAsOf": "2026 corporate tax rates, Subsection 89(1) CDA definition, Subsection 125(5.1) SBD grind rules",
   "problem": "Incorporated professionals and business owners operating through Canadian-Controlled Private Corporations (CCPCs) face steep tax rules on passive investment growth. Corporate investment earnings (interest, foreign dividends, and realized capital gains) incur an upfront refundable tax rate exceeding 50 percent. Furthermore, passive investment income between $50,000 and $150,000 grinds down the small business deduction at a 5-to-1 ratio, exposing active corporate operating revenue to full general corporate tax rates. When retained profits are eventually distributed to shareholders as personal non-eligible dividends, combined personal tax rates can exceed 48 to 54 percent. Without proactive balance-sheet restructuring, corporate retained earnings suffer massive double-tax erosion.",
   "overview": [
-    "Under Canadian tax law, retained earnings left inside a Canadian-Controlled Private Corporation (CCPC) after paying the active small business tax rate (ranging from 9 percent to 12.2 percent depending on the province) represent low-cost capital for business reinvestment. However, once those funds are allocated into passive investment portfolios (such as stocks, bonds, or high-interest accounts), they trigger Part I tax, additional refundable tax (ART), and refundable portion of Part I tax, resulting in an immediate aggregate tax rate of 50.17 percent (in Ontario, New Brunswick, and British Columbia) to over 54 percent in other jurisdictions.",
-    "Exacerbating this tax drag is Subsection 125(5.1) of the Income Tax Act, enacted to penalize CCPCs holding passive assets. If a corporation and its associated entities earn more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a taxation year, the corporation's $500,000 Small Business Deduction (SBD) active income limit is reduced by $5 for every $1 of investment income over $50,000. Once AAII reaches $150,000, the small business limit is completely eliminated, causing the business's active operating income to be taxed at general corporate rates of 27 to 31 percent rather than the preferential 9 to 12.2 percent rate.",
+    "Under Canadian tax law, retained earnings left inside a Canadian-Controlled Private Corporation (CCPC) after paying the active small business tax rate (ranging from 9 percent to 11.5 percent across provinces in late 2026, such as 11.2% in Ontario as of July 1, 2026) represent low-cost capital for business reinvestment. However, once those funds are allocated into passive investment portfolios (such as stocks, bonds, or high-interest accounts), they trigger Part I tax, additional refundable tax (ART), and refundable portion of Part I tax, resulting in an immediate aggregate tax rate of 50.17 percent (in Ontario and British Columbia) to 52.67 percent in New Brunswick and Nova Scotia (46.67 percent in Alberta).",
+    "Exacerbating this tax drag is Subsection 125(5.1) of the Income Tax Act, enacted to limit passive assets inside CCPCs. If a corporation and its associated entities earn more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a taxation year, the corporation's $500,000 federal Small Business Deduction (SBD) active income limit is reduced by $5 for every $1 of investment income over $50,000. Once AAII reaches $150,000, the federal small business limit is eliminated, lifting federal tax from 9% to 15% (and pushing combined rates up to 26.5–29 percent in coupled provinces or on profits above $500,000) rather than the preferential 9 to 11.5 percent rate.",
     "An established statutory solution utilized by experienced financial planners is corporate-owned exempt life insurance and segregated fund policies governed by Section 148 of the Income Tax Act. Under an exempt policy, the corporation is the policyholder, premium payor, and designated beneficiary. Capital deposited into the policy's cash accumulation fund grows on a completely tax-sheltered basis. Because earnings inside an exempt policy do not constitute taxable corporate income, they are excluded from the annual calculation of AAII, thereby completely insulating the company's Small Business Deduction from the 5-to-1 clawback.",
     "The ultimate wealth transfer mechanism occurs upon the death of the insured business owner or key shareholder. Under Subsection 148(1), the entire death benefit is received by the corporation completely free of income tax. Even more powerful is paragraph (d) of the definition of 'capital dividend account' in Subsection 89(1) of the Income Tax Act. Under this provision, the corporation receives a credit to its Capital Dividend Account (CDA) equal to the total death benefit minus the policy's Adjusted Cost Base (ACB).",
     "Because the Capital Dividend Account tracks non-taxable corporate receipts, directors can declare a capital dividend and distribute that entire CDA credit balance to the surviving shareholders or the deceased shareholder's estate completely tax-free. In contrast to paying standard taxable non-eligible dividends, which can trigger personal taxes exceeding 47 percent, corporate life insurance enables millions of dollars of corporate surplus to pass cleanly to the next generation without a single dollar of personal income tax."
@@ -2681,7 +2681,7 @@ const rawArticles: Article[] = [
           "$2,000 (housing setup)",
           "$25,000 ($9k job + $16k EAP)",
           "~$24,452 ($16,452 basic + $8k tuition)",
-          "~$77 (negligible)"
+          "~$77 federal (excl. provincial tax)"
         ],
         [
           "Year 2",
@@ -2689,7 +2689,7 @@ const rawArticles: Article[] = [
           "$2,000",
           "$25,000",
           "~$24,452 credits",
-          "~$77"
+          "~$77 federal (excl. provincial tax)"
         ],
         [
           "Year 3",
@@ -2799,8 +2799,8 @@ const rawArticles: Article[] = [
     "However, the administrative compliance burden under Section 74.5 is unforgiving: interest on the loan for each calendar year must be paid on or before January 30 of the following year. If this payment deadline is missed by even a single day, the loan permanently loses its safe-harbor status, and all income attributes back to the lender for that year and every subsequent year for the remainder of the loan's life."
   ],
   "example": {
-    "title": "Comparative Tax Efficiency: $500,000 Portfolio with 53.5% vs 20.0% Marginal Tax Spouses",
-    "intro": "Consider a household where Spouse A is in the highest combined federal and provincial tax bracket (53.5% on regular income, 39.3% on eligible Canadian dividends), while Spouse B has little income and sits in the lowest marginal bracket (20.05% on regular income, -0.03% effective dividend rate after dividend tax credit). Spouse A lends $500,000 to Spouse B via a documented promissory note at a 3.0% CRA prescribed rate ($15,000 annual interest). Spouse B invests the entire $500,000 in a diversified balanced portfolio generating an average annual return of 6.0% ($30,000 total return).",
+    "title": "Comparative Tax Efficiency: $500,000 Portfolio with 53.53% vs 19.05% Marginal Tax Spouses (2026 Ontario)",
+    "intro": "Consider an Ontario household where Spouse A is in the highest combined federal and provincial tax bracket (53.53% on regular income, 39.34% on eligible Canadian dividends), while Spouse B sits in the lowest 2026 marginal bracket (19.05% on ordinary income, assuming other modest income utilizes their basic personal amount). Spouse A lends $500,000 to Spouse B via a documented promissory note at a 3.0% CRA prescribed rate ($15,000 annual interest). Spouse B invests the entire $500,000 in a portfolio generating an annual ordinary interest/income return of 6.0% ($30,000 total return).",
     "table": {
       "head": [
         "Financial Metric",
@@ -2823,15 +2823,15 @@ const rawArticles: Article[] = [
         ],
         [
           "Taxable Income in Spouse A's Hands",
-          "$30,000 (Taxed at 53.5%)",
-          "$15,000 interest income (Taxed at 53.5%)",
+          "$30,000 (Taxed at 53.53%)",
+          "$15,000 interest income (Taxed at 53.53%)",
           "-$15,000 taxable base"
         ],
         [
           "Tax Paid by Spouse A",
-          "$16,050",
-          "$8,025",
-          "Spouse A pays $8,025 less tax"
+          "$16,059",
+          "$8,030",
+          "Spouse A pays $8,030 less tax"
         ],
         [
           "Taxable Income in Spouse B's Hands",
@@ -2840,21 +2840,21 @@ const rawArticles: Article[] = [
           "$15,000 taxed at low rate"
         ],
         [
-          "Tax Paid by Spouse B (20.05% marginal rate)",
+          "Tax Paid by Spouse B (2026 ON 19.05% lowest rate)",
           "$0",
-          "$3,008",
-          "Spouse B pays $3,008"
+          "$2,858 (or $0 if under basic personal amount)",
+          "Spouse B pays $2,858"
         ],
         [
           "Total Household Tax Burden",
-          "$16,050",
-          "$11,033 ($8,025 + $3,008)",
-          "$5,017 net annual cash tax saved"
+          "$16,059",
+          "$10,888 ($8,030 + $2,858)",
+          "$5,171 net annual cash tax saved"
         ],
         [
           "10-Year Cumulative Household Tax Savings",
           "$0",
-          "$50,170 + compound growth",
+          "$51,710 + compound growth",
           "Substantial capital retention"
         ]
       ]
@@ -2862,9 +2862,9 @@ const rawArticles: Article[] = [
     "notes": [
       "Spouse B is legally entitled to deduct the $15,000 interest payment on Line 22100 (Carrying charges and interest expenses) of their T1 return under Paragraph 20(1)(c) of the ITA, because the borrowed funds were used to produce taxable investment income.",
       "Spouse A includes the $15,000 interest received as taxable income on Line 12100 (Interest and other investment income).",
-      "The net tax savings equals the rate differential between the spouses (53.5% - 20.05% = 33.45%) multiplied by the net profit earned above the prescribed interest rate ($15,000 x 33.45% = $5,017.50)."
+      "Under 2026 Ontario brackets (53.53% vs. 19.05%), the net rate differential is 34.48% on the $15,000 profit above the prescribed rate ($15,000 × 34.48% = $5,171). If Spouse B has zero other income so the $15,000 net sits within their basic personal amount, savings rise even further."
     ],
-    "conclusion": "By establishing a formal prescribed rate loan, the household legally diverts half of the portfolio's taxable income to the lower bracket, saving more than $5,000 every single year while remaining in strict compliance with CRA rules."
+    "conclusion": "By establishing a formal prescribed rate loan, the household legally diverts investment returns above the prescribed rate to the lower bracket, saving over $5,170 every single year while remaining in strict compliance with CRA rules."
   },
   "misunderstandings": [
     {
@@ -3084,12 +3084,12 @@ const rawArticles: Article[] = [
   "overview": [
     "Canadian credit card debt is mathematically predatory because interest compounds daily on your average daily balance rather than monthly. If an account carries an Annual Percentage Rate (APR) of 20.99%, the daily rate is approximately 0.0575 percent. Furthermore, making only the contractual minimum payment (typically the interest plus 1 percent of the principal balance, or $10) ensures that roughly 80 to 90 percent of every dollar paid goes directly to servicing interest rather than reducing the balance.",
     "Systematic debt elimination requires an intentional choice between two structured execution models: the Debt Avalanche and the Debt Snowball. The Debt Avalanche allocates every surplus dollar toward the debt with the highest annual interest rate while paying minimums on all other facilities. This method is mathematically optimal, minimizing total cash interest paid and accelerating full debt freedom. The Debt Snowball allocates surplus cash to the smallest account balance first, delivering immediate psychological wins that sustain long-term behavioral discipline.",
-    "For individuals with stable credit scores (typically 680 or higher), structural interest reduction offers an immediate multiplier. Consolidating credit card balances onto an unsecured personal line of credit (typically priced around Prime plus 2.5% to 5.0%, or roughly 7.2% to 9.7% at Q4 2026's 4.70% Prime) or a fixed-rate consolidation loan cuts interest drag sharply. However, this strategy only works if the borrower closes or physically freezes the refinanced credit cards; otherwise, borrowers risk running up new card balances while still servicing the consolidation loan.",
+    "For individuals with stable credit scores (typically 680 or higher), structural interest reduction offers an immediate multiplier. Consolidating credit card balances onto an unsecured personal line of credit (typically priced around Prime plus 2.5% to 5.0%, or roughly 7.45% to 9.95% at December 2026's 4.95% Prime) or a fixed-rate consolidation loan cuts interest drag sharply. However, this strategy only works if the borrower closes or physically freezes the refinanced credit cards; otherwise, borrowers risk running up new card balances while still servicing the consolidation loan.",
     "Finally, debt repayment must protect personal credit scores. Equifax and TransUnion heavily weigh credit utilization (the percentage of available revolving limit being used). Exceeding 30 percent utilization on any single card or across total aggregate limits depresses credit scores, restricting access to lower borrowing rates. Paying down revolving credit balances directly improves credit ratings, helping secure lower borrowing terms across the entire balance sheet."
   ],
   "example": {
     "title": "Comparative Amortization: $22,000 Multi-Debt Household Portfolio",
-    "intro": "Consider a Canadian household carrying $22,000 in total consumer debt across three separate facilities: an $8,000 credit card at 21.99% APR, a $6,000 retail store card at 28.99% APR, and an $8,000 unsecured line of credit at 9.45% APR. The household has $900 in total monthly debt allocation cash flow.",
+    "intro": "Consider a Canadian household carrying $22,000 in total consumer debt across three separate facilities: an $8,000 credit card at 21.99% APR, a $6,000 retail store card at 28.99% APR, and an $8,000 unsecured line of credit at 9.45% APR. Each account's contractual minimum equals monthly interest + 1% of principal ($10 floor; ~$575 initial total minimum), and the household commits $900/month in total debt repayment.",
     "table": {
       "head": [
         "Repayment Strategy",
@@ -3100,48 +3100,48 @@ const rawArticles: Article[] = [
       ],
       "rows": [
         [
-          "Minimum Payments Only (~$550/mo initial)",
+          "Minimum Payments Only (~$575/mo initial)",
           "Gradually declining minimums",
-          "24 years, 8 months",
-          "$26,430 in interest",
+          "30 years, 8 months",
+          "$34,283 in interest",
           "Baseline ($0 saved)"
         ],
         [
           "Unstructured Ad-Hoc ($900 split evenly)",
-          "$300 to each of 3 accounts",
-          "38 months (3.2 years)",
-          "$6,840 in interest",
-          "$19,590 saved vs minimums"
+          "$300 per open account (rolled as closed)",
+          "32 months (2.7 years)",
+          "$6,288 in interest",
+          "$27,995 saved vs minimums"
         ],
         [
-          "Debt Snowball ($900 targeted to smallest)",
-          "Min on Card 1 & LOC, surplus to Card 2",
-          "32 months (2.7 years)",
-          "$5,110 in interest",
-          "$21,320 saved vs minimums"
+          "Debt Snowball ($900: smallest first, tie -> LOC)",
+          "Min on Card 1 & LOC, surplus to $6k Card 2",
+          "31 months (2.6 years)",
+          "$5,699 in interest",
+          "$28,584 saved vs minimums"
         ],
         [
           "Debt Avalanche ($900 targeted to highest APR)",
           "Min on Card 1 & LOC, surplus to 28.99% Card",
-          "29 months (2.4 years)",
-          "$4,180 in interest",
-          "$22,250 saved vs minimums"
+          "31 months (2.6 years)",
+          "$5,059 in interest",
+          "$29,224 saved vs minimums"
         ],
         [
           "Full LOC Consolidation (All $22k to 9.45% LOC)",
           "$900 entirely to consolidated facility",
-          "27 months (2.25 years)",
-          "$2,560 in interest",
-          "$23,870 saved vs minimums"
+          "28 months (2.3 years)",
+          "$2,532 in interest",
+          "$31,751 saved vs minimums"
         ]
       ]
     },
     "notes": [
-      "The Debt Avalanche saves $930 more in interest and finishes 3 months faster than the Debt Snowball.",
-      "Consolidating all debt to a 9.45% line of credit eliminates over $23,800 in interest compared to making minimum credit card payments.",
+      "The Debt Avalanche saves $640 more in interest than clearing the $8,000 LOC ahead of the $8,000 card at 21.99% under the Snowball order (both finish in 31 months at $900/mo total budget).",
+      "Consolidating all debt to a 9.45% line of credit eliminates over $31,700 in interest compared to making declining minimum payments and finishes in 28 months.",
       "In all structured scenarios, once an individual debt is eliminated, its payment is rolled forward into the next target debt."
     ],
-    "conclusion": "Targeting the highest interest rate first with an aggressive monthly payment pool cuts repayment time from nearly 25 years down to under 2.5 years, keeping over $22,000 in the household's hands."
+    "conclusion": "Targeting the highest interest rate first with a consistent $900 monthly pool cuts repayment time from over 30 years down to 2.6 years, saving over $29,200 in interest."
   },
   "misunderstandings": [
     {
@@ -3219,7 +3219,7 @@ const rawArticles: Article[] = [
   ],
   "example": {
     "title": "Mortgage Structure Analysis: $650,000 Home Purchase with $100,000 Down Payment",
-    "intro": "Consider a buyer purchasing a $650,000 home with a $100,000 down payment (15.38% down, requiring $17,050 in CMHC mortgage loan insurance added to the loan balance, resulting in a total initial mortgage of $567,050). We compare 25-year and 30-year amortizations at a 4.79% 5-year contract rate.",
+    "intro": "Consider a buyer purchasing a $650,000 home with a $100,000 down payment (15.38% down, placing it in CMHC's 15%–19.99% tier with a 2.80% premium = $15,400 added to the $550,000 loan, resulting in a $565,400 initial mortgage). We compare 25-year and 30-year amortizations at a 4.79% 5-year fixed rate using Canadian semi-annual compounding.",
     "table": {
       "head": [
         "Mortgage Amortization Structure",
@@ -3231,33 +3231,33 @@ const rawArticles: Article[] = [
       "rows": [
         [
           "25-Year Amortization (Monthly)",
-          "$3,234 / month",
-          "$497,120",
-          "$126,160",
-          "$403,150"
+          "$3,221 / month",
+          "$498,754",
+          "$126,622",
+          "$400,939"
         ],
         [
           "30-Year Amortization (Monthly)",
-          "$2,962 / month (-$272/mo)",
-          "$515,640",
-          "$128,360",
-          "$499,270 (+$96,120 interest)"
+          "$2,947 / month (-$274/mo)",
+          "$517,277",
+          "$128,695",
+          "$495,509 (+$94,570 interest)"
         ],
         [
           "25-Year Accelerated Bi-Weekly",
-          "$1,617 every 2 weeks",
-          "$481,200",
-          "$122,810",
-          "$338,420 (-$64,730 interest)"
+          "$1,611 every 2 weeks",
+          "$480,368",
+          "$124,342",
+          "$337,688 (-$63,251 interest)"
         ]
       ]
     },
     "notes": [
-      "The 30-year amortization lowers the monthly payment by $272 to improve monthly cash flow, but costs an additional $96,120 in total interest over the life of the loan.",
-      "Switching from standard monthly payments to 25-year accelerated bi-weekly payments pays down the mortgage 3.2 years earlier and saves over $64,700 in interest.",
-      "Under the OSFI stress test, the buyer must qualify at 6.79% (4.79% + 2.00%), requiring a minimum household gross income of approximately $122,000 assuming zero other debts."
+      "The 30-year amortization lowers the monthly payment by $274 to ease cash flow, but costs an additional $94,570 in total interest over the life of the loan.",
+      "Switching from standard monthly payments to 25-year accelerated bi-weekly payments pays down the mortgage ~3.4 years earlier and saves $63,251 in interest.",
+      "Under the OSFI B-20 stress test (6.79% = 4.79% + 2.00% on $565,400 at 25-yr amort = $3,886/mo P&I plus ~$500/mo taxes & heat), a 39% GDS cap requires roughly $135,000 in gross household income assuming zero other debts."
     ],
-    "conclusion": "A 30-year amortization provides initial cash flow breathing room, but executing annual lump-sum prepayments or switching to accelerated bi-weekly payments prevents the $96,000 long-term interest penalty."
+    "conclusion": "A 30-year amortization provides initial cash flow breathing room, but executing annual lump-sum prepayments or switching to accelerated bi-weekly payments avoids over $94,000 in extra lifetime interest."
   },
   "misunderstandings": [
     {
@@ -3325,7 +3325,7 @@ const rawArticles: Article[] = [
   "description": "Compare unsecured personal lines of credit and HELOCs: OSFI 65% LTV limits, home title risk, and interest deductibility under ITA 20(1)(c).",
   "question": "Should I use an unsecured Personal Line of Credit or a Home Equity Line of Credit (HELOC), and what are the legal, collateral, and tax implications?",
   "category": "debt-credit",
-  "figuresAsOf": "2026 OSFI B-20 lending guidelines, Bank of Canada 4.70% Prime rate, and CRA tax deductibility rulings",
+  "figuresAsOf": "2026 OSFI B-20 lending guidelines, December 9, 2026 Bank of Canada 4.95% Prime rate, and CRA tax deductibility rulings",
   "problem": "Borrowers frequently choose between a Personal Line of Credit (PLC) and a HELOC based solely on headline interest rates, without understanding that a HELOC encumbers the title to their primary residence, involves upfront legal and appraisal costs, and carries severe foreclosure risks if cash flow is disrupted.",
   "overview": [
     "An Unsecured Personal Line of Credit (PLC) and a Home Equity Line of Credit (HELOC) represent two distinct classes of revolving credit under Canadian banking law. An unsecured PLC is an open-ended credit facility backed solely by the borrower's personal signature, income verification, and credit history. Because no physical asset serves as collateral, the lender assumes higher default risk, pricing the facility at a wider spread above the bank Prime rate (typically Prime + 2.0% to Prime + 5.0%). In contrast, a HELOC is a secured credit agreement registered as a collateral mortgage charge against the title of residential real estate at the provincial land registry.",
@@ -3335,7 +3335,7 @@ const rawArticles: Article[] = [
   ],
   "example": {
     "title": "Cost and Risk Comparison: $50,000 Borrowing Facility Over 3 Years",
-    "intro": "Consider a homeowner in Calgary needing a $50,000 facility for home improvements and emergency backup, comparing an Unsecured Personal Line of Credit against a Home Equity Line of Credit. Assume a chartered bank Prime rate of 4.70% (late 2026).",
+    "intro": "Consider a homeowner in Calgary needing a $50,000 facility for home improvements and emergency backup, comparing an Unsecured Personal Line of Credit against a Home Equity Line of Credit. Assume a chartered bank Prime rate of 4.95% (following the December 9, 2026 BoC hike to 2.75%).",
     "table": {
       "head": [
         "Feature / Cost Driver",
@@ -3346,8 +3346,8 @@ const rawArticles: Article[] = [
       "rows": [
         [
           "Interest Rate Pricing",
-          "Prime + 3.00% (7.70% APR)",
-          "Prime + 0.50% (5.20% APR)",
+          "Prime + 3.00% (7.95% APR)",
+          "Prime + 0.50% (5.45% APR)",
           "HELOC interest is 2.50% cheaper"
         ],
         [
@@ -3370,14 +3370,14 @@ const rawArticles: Article[] = [
         ],
         [
           "Annual Interest Cost on $50k Draw",
-          "$3,850 / year",
-          "$2,600 / year",
+          "$3,975 / year",
+          "$2,725 / year",
           "HELOC saves $1,250 in annual interest"
         ],
         [
           "Three-Year Net Cost (Including Setup)",
-          "$11,550 total interest",
-          "$8,950 ($7,800 interest + $1,150 fees)",
+          "$11,925 total interest",
+          "$9,325 ($8,175 interest + $1,150 fees)",
           "HELOC saves $2,600 over 3 years"
         ]
       ]
@@ -3385,7 +3385,7 @@ const rawArticles: Article[] = [
     "notes": [
       "For small or short-term borrowing under $15,000, the $1,150 in upfront HELOC legal and appraisal fees often wipes out any interest rate savings.",
       "For larger long-term borrowing ($50,000+), the HELOC delivers substantial interest savings despite setup fees.",
-      "If the $50,000 is invested in taxable dividend-paying stocks, the interest is tax-deductible on Line 22100 under both options, reducing the after-tax interest rate to 4.39% (PLC) and 2.96% (HELOC) at a 43% marginal tax rate."
+      "If the $50,000 is invested in taxable dividend-paying stocks, the interest is tax-deductible on Line 22100 under both options, reducing the after-tax interest rate to 4.53% (PLC) and 3.11% (HELOC) at a 43% marginal tax rate."
     ],
     "conclusion": "An unsecured PLC is superior for short-term liquidity and avoiding liens on your home, while a HELOC is the cost-effective vehicle for large, long-term capital deployments or tax-deductible investment structures."
   },
@@ -3907,35 +3907,35 @@ const rawArticles: Article[] = [
   "description": "How ITA s. 125(5.1) reduces the CCPC Small Business Deduction by $5 for every $1 of passive investment income over $50,000.",
   "figuresAsOf": "2026 Corporate Tax Framework",
   "question": "How does earning more than $50,000 in passive investment income inside your Canadian corporation trigger a 5-to-1 grind on your Small Business Deduction (SBD)?",
-  "problem": "Incorporated Canadian business owners, physicians, consultants, and contractors who accumulate retained earnings inside their Canadian-Controlled Private Corporation (CCPC) face a steep tax cliff under Section 125(5.1) of the Income Tax Act. Once your corporation and associated entities generate more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a tax year, the federal Small Business Deduction (SBD) limit ($500,000) is reduced by $5 for every $1 of investment income above $50,000. At $150,000 of passive income, your SBD is reduced to zero, pushing active business profits from the preferential ~10.5%–11.5% small business tax rate up to the 26.5% to 29% general corporate rate.",
+  "problem": "Incorporated Canadian business owners, physicians, consultants, and contractors who accumulate retained earnings inside their Canadian-Controlled Private Corporation (CCPC) face a steep tax cliff under Section 125(5.1) of the Income Tax Act. Once your corporation and associated entities generate more than $50,000 of Adjusted Aggregate Investment Income (AAII) in a tax year, the federal Small Business Deduction (SBD) limit ($500,000) is reduced by $5 for every $1 of investment income above $50,000. At $150,000 of passive income, your federal SBD is reduced to zero—lifting the federal active rate from 9% to 15% (and combined rates up to 26.5%–29% in coupled provinces or above $500k).",
   "overview": [
-    "The Genesis of the Passive Income Clawback (ITA Section 125(5.1)): Under Canadian tax integration, CCPCs enjoy a low corporate tax rate (9% federal + ~1.5% to 2.5% provincial, such as 11.2% combined in Ontario effective July 1, 2026) on the first $500,000 of active business income. In 2018, the federal government enacted Section 125(5.1) to curb what it viewed as an unfair tax deferral advantage: business owners retaining profits inside corporations to build substantial passive investment portfolios. The legislation introduced a statutory formula reducing the business limit based on 'Adjusted Aggregate Investment Income' (AAII).",
+    "The Genesis of the Passive Income Clawback (ITA Section 125(5.1)): Under Canadian tax integration, CCPCs enjoy a low corporate tax rate (9% federal + ~1.5% to 2.5% provincial, such as 11.2% combined in Ontario effective July 1, 2026) on the first $500,000 of active business income. In 2018, the federal government enacted Section 125(5.1) to curb what it viewed as an unfair tax deferral advantage: business owners retaining profits inside corporations to build substantial passive investment portfolios. The legislation introduced a statutory formula reducing the federal business limit based on 'Adjusted Aggregate Investment Income' (AAII).",
     "Calculating Adjusted Aggregate Investment Income (AAII): AAII is reported on Schedule 7 of your T2 Corporation Income Tax Return. It includes: (1) Net taxable capital gains (excluding capital gains from the sale of active business property or shares of an active connected CCPC); (2) Net rental income; (3) Foreign investment income; and (4) Portfolio dividends from non-connected corporations. It specifically excludes capital gains from active business assets, eligible dividends from connected operating companies, and life insurance proceeds.",
-    "The 5-for-1 Grind Formula: For every $1 of AAII exceeding $50,000, your corporation's $500,000 small business limit is reduced by $5 in the following taxation year. For example, if your holding company or operating company generates $70,000 in passive investment income, the excess over $50,000 is $20,000. The clawback is $20,000 x 5 = $100,000. Your SBD limit drops from $500,000 to $400,000. The remaining $100,000 of active operating earnings is pushed into the general corporate tax bracket, triggering an immediate extra tax liability.",
-    "The Complete Elimination Point ($150,000 AAII): When AAII reaches $150,000, the total clawback is ($150,000 - $50,000) x 5 = $500,000. The Small Business Deduction is 100% eliminated. All active corporate earnings from dollar one are taxed at the general corporate rate (26.5% to 29% depending on province), stripping away roughly $76,500 to $87,500 in annual corporate working capital.",
+    "The 5-for-1 Grind Formula & Provincial Decoupling: For every $1 of AAII exceeding $50,000, your corporation's $500,000 federal small business limit is reduced by $5 in the following taxation year. At $70,000 of AAII ($20,000 excess), $100,000 of federal SBD is lost. In decoupled provinces like Ontario and New Brunswick, only the 6.0% federal SBD is stripped up to $500,000 (+$6,000/yr in extra federal tax); in coupled provinces like Alberta, BC, or Nova Scotia (which applies a 7:1 provincial grind on its $700,000 limit), losing both federal and provincial relief lifts active tax by ~15% to 17.5%.",
+    "The Complete Elimination Point ($150,000 AAII): When AAII reaches $150,000, the total federal clawback is ($150,000 - $50,000) x 5 = $500,000. Federal SBD is 100% eliminated, stripping $30,000/year in federal tax shelter alone—and up to $76,500 to $87,500 in combined corporate working capital in provinces that couple their provincial SBD clawback.",
     "Associated Corporation Rules: You cannot evade the clawback by creating a separate holding company ('Holdco') or family trust. Under Section 256 of the Income Tax Act, passive investment income across all associated corporations is aggregated. If your Holdco earns $60,000 in investment income, it directly grinds down the Small Business Deduction of your operating company ('Opco').",
     "Strategic Mitigations: Corporate-Owned Life Insurance & Alternative Allocations: Incorporated owners use several legitimate structural strategies to manage the $50,000 threshold: (1) Corporate-Owned Permanent Life Insurance: Cash values accumulating inside an exempt life insurance policy under Section 148 of the ITA grow on a tax-deferred basis and are explicitly excluded from AAII calculations; (2) Individual Pension Plans (IPPs) or RCA structures which move retained earnings into registered corporate retirement trusts; and (3) Strategic capital dividend distributions via the Capital Dividend Account (CDA) to clear out historical balances."
   ],
   "example": {
     "title": "The 5-for-1 Small Business Deduction (SBD) Grind Schedule",
-    "intro": "How increasing passive investment income (AAII) reduces the $500,000 SBD limit and increases corporate tax liabilities on $500,000 of active business income in Ontario (11.2% small business rate effective July 1, 2026 vs. 26.5% general rate; New Brunswick corporations face a wider 17.5% spread from 11.5% to 29.0%).",
+    "intro": "How increasing passive investment income (AAII) reduces the $500,000 federal SBD limit on $500,000 of active business income. Notice the difference between Ontario (decoupled provincially: 11.2% eff. Jul 2026 rises +6.0% federally to 17.2%) and coupled provinces (full ~15.3%–17.5% spread to 26.5%–29.0% general rate).",
     "table": {
-      "head": ["Adjusted Passive Income (AAII)", "Excess Over $50k", "SBD Grind ($5 per $1)", "Remaining SBD Limit", "Active Income at General Rate", "Extra Corporate Tax Drag"],
+      "head": ["Adjusted Passive Income (AAII)", "Excess Over $50k", "Federal SBD Grind ($5 per $1)", "Remaining Federal SBD Limit", "ON Decoupled Tax Drag (+6.0% Fed)", "Coupled Province Drag (at 15.3% ON equiv.)"],
       "rows": [
-        ["$50,000 or less", "$0", "$0", "$500,000", "$0", "$0 (Full 11.2% rate applied)"],
-        ["$60,000", "$10,000", "$50,000", "$450,000", "$50,000", "+$7,650 annual tax drag"],
-        ["$75,000", "$25,000", "$125,000", "$375,000", "$125,000", "+$19,125 annual tax drag"],
-        ["$100,000", "$50,000", "$250,000", "$250,000", "$250,000", "+$38,250 annual tax drag"],
-        ["$125,000", "$75,000", "$375,000", "$125,000", "$375,000", "+$57,375 annual tax drag"],
-        ["$150,000 or more", "$100,000", "$500,000", "$0 (Fully Wiped Out)", "$500,000", "+$76,500 annual tax drag"]
+        ["$50,000 or less", "$0", "$0", "$500,000", "$0 (Full 11.2% rate)", "$0"],
+        ["$60,000", "$10,000", "$50,000", "$450,000", "+$3,000 / yr", "+$7,650 / yr"],
+        ["$75,000", "$25,000", "$125,000", "$375,000", "+$7,500 / yr", "+$19,125 / yr"],
+        ["$100,000", "$50,000", "$250,000", "$250,000", "+$15,000 / yr", "+$38,250 / yr"],
+        ["$125,000", "$75,000", "$375,000", "$125,000", "+$22,500 / yr", "+$57,375 / yr"],
+        ["$150,000 or more", "$100,000", "$500,000", "$0 (Fed SBD Wiped Out)", "+$30,000 / yr", "+$76,500 / yr"]
       ]
     },
     "notes": [
-      "Calculated using Ontario's 15.3% rate differential between the 11.2% small business rate (effective July 1, 2026) and the 26.5% general corporate rate.",
-      "AAII is calculated on a corporate group basis, combining Opco, Holdco, and all associated corporate entities under ITA Section 125(5.1).",
-      "Taxable capital gains from selling active business assets (such as commercial real estate used in active operations) are excluded from AAII."
+      "Ontario and New Brunswick decoupled from the federal passive income grind, so crossing $50k–$150k removes only the 6.0% federal SBD on profits up to $500k (+30 cents of extra federal active tax per $1 of excess AAII, or +$15,000 at $100k AAII).",
+      "In coupled provinces (e.g., BC, AB, SK, and Nova Scotia with a 7:1 grind on its $700k cap), losing both federal and provincial small business deductions can push marginal effective tax drag past 76%.",
+      "AAII is calculated on a corporate group basis, combining Opco, Holdco, and all associated corporate entities under ITA Section 125(5.1); active-asset capital gains are excluded."
     ],
-    "conclusion": "Earning an extra $10,000 of passive income above the $50,000 threshold can trigger $7,650 in additional Ontario corporate tax, representing an effective marginal tax drag of over 76% on that marginal passive dollar."
+    "conclusion": "Earning an extra $10,000 of passive income above $50,000 triggers $3,000 in extra active corporate tax in decoupled provinces (like Ontario/NB) and $7,650+ in coupled provinces—plus ~50%+ initial tax on the passive investment yield itself."
   },
   "misunderstandings": [
     {
@@ -4019,8 +4019,8 @@ const rawArticles: Article[] = [
         ["Fair Market Value at Death (FMV)", "$950,000", "$950,000", "Determined by formal appraisal"],
         ["Documented Adjusted Cost Base (ACB)", "$150,000", "$150,000", "Requires capital improvement receipts"],
         ["Total Capital Gain (ITA s. 70(5))", "$800,000", "$800,000", "Deemed disposition on terminal return"],
-        ["Taxable Capital Gain", "$400,000 (50% flat)", "$491,685 (cancelled 2024 proposal)", "$91,685 lower taxable gain at 50%"],
-        ["Estimated Estate Tax Bill (53.5%)", "$214,000", "$263,051 (cancelled proposal)", "$214,000 cash liquidity still needed"],
+        ["Taxable Capital Gain", "$400,000 (50% flat)", "$491,667 (cancelled 2024 proposal)", "$91,667 lower taxable gain at 50%"],
+        ["Estimated Estate Tax Bill (53.5%)", "$214,000", "$263,042 (cancelled proposal)", "$214,000 cash liquidity still needed"],
         ["Without Liquidity Funding", "High risk of forced sale", "Forced sale risk", "Must fund via cash reserve or insurance"]
       ]
     },
@@ -4298,19 +4298,18 @@ const rawArticles: Article[] = [
     "Mathematical Hurdle Rate & Tax Savings: The strategy produces net positive household tax savings whenever the portfolio's after-tax total return exceeds the 3% interest rate. The lending spouse declares the 3% interest received as taxable income. The borrowing spouse deducts the 3% interest paid as a carrying charge against investment income under Section 20(1)(c). All excess returns (dividends, interest, capital gains) are taxed in the hands of the lower-income spouse at their lower marginal rates."
   ],
   "example": {
-    "title": "Spousal Loan Comparison: $500,000 Portfolio with 6.50% Balanced Return",
-    "intro": "Higher-earning spouse (53.50% top marginal rate) loans $500,000 at the 3% CRA prescribed rate to lower-earning spouse (20.00% marginal rate). The portfolio yields $32,500 annual total return (4.00% eligible Canadian dividends and 2.50% capital gains).",
+    "title": "Spousal Loan Comparison: $500,000 Portfolio with 6.50% Balanced Return (2026 Ontario)",
+    "intro": "Higher-earning Ontario spouse (53.53% top marginal rate: 39.34% eligible dividends, 26.765% capital gains) loans $500,000 at the 3% CRA prescribed rate ($15,000/yr) to lower-earning spouse (19.05% lowest 2026 Ontario marginal rate, assuming base credits absorbed by other modest income). Portfolio yields $32,500/yr ($20,000 eligible Canadian dividends + $12,500 realized capital gains).",
     "table": {
       "head": ["Component / Tax Calculation", "Without Spousal Loan (Higher Earner)", "With Spousal Loan (Lower Earner Structure)", "Household Net Tax Difference"],
       "rows": [
         ["Principal Capital Loaned", "$500,000 invested directly", "$500,000 via formal 3% demand note", "Zero capital erosion"],
-        ["Gross Portfolio Return (6.5%)", "$32,500", "$32,500", "Identical gross return"],
+        ["Gross Portfolio Return (6.5%)", "$32,500", "$32,500 ($20k elig div + $12.5k CG)", "Identical gross return"],
         ["Prescribed Interest Paid (3%)", "$0", "$15,000 paid to lender by Jan 30", "Deductible carrying charge"],
-        ["Tax on Lender (3% Interest)", "$0", "$8,025 ($15k × 53.5%)", "Tax paid by higher earner"],
-        ["Borrower Interest Deduction", "$0", "-$3,000 tax deduction ($15k × 20%)", "Reduces lower earner income"],
-        ["Borrower Tax on $32.5k Return", "$0", "$3,900 (Eligible dividend credit & 50% cap gain)", "Taxed at low bracket"],
-        ["Higher Earner Direct Tax", "$12,850 (Taxed at 53.5% bracket)", "$0 (No attribution under 74.5(2))", "Eliminates high-bracket tax"],
-        ["Total Annual Household Tax", "$12,850", "$8,925 ($8,025 - $3,000 + $3,900)", "SAVINGS: $3,925 / year"]
+        ["Tax on Lender (3% Interest)", "$0", "$8,030 ($15k × 53.53%)", "Tax paid by higher earner"],
+        ["Borrower Tax on $20k Elig. Div + $12.5k CG less $15k Int.", "$0", "-$3,315 net credit (with other income) / $0 floor", "19.05% CG (+$1,191), -8.24% div (-$1,648), -$2,858 ded."],
+        ["Higher Earner Direct Tax", "$11,214 ($7,868 div + $3,346 CG)", "$0 (No attribution under s. 74.5(2))", "Eliminates high-bracket tax"],
+        ["Total Annual Household Tax", "$11,214", "$4,715 ($8,030 if $0 other income)", "SAVINGS: $6,499/yr ($3,184 if $0 other income)"]
       ]
     },
     "notes": [

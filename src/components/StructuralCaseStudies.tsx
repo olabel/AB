@@ -19,7 +19,7 @@ const CASE_STUDIES_EN: CaseStudy[] = [
     id: "first-home",
     tag: "Dual-Income First-Time Buyers",
     title: "Growing a Down Payment While Reducing Income Tax",
-    context: "Sarah and Daniel (ages 29 & 31, Ontario). Combined household income $145,000. Goal: buy a first home in 3 years.",
+    context: "Sarah and Daniel (ages 29 & 31, Ontario). Combined household income $145,000 (~$72,500 each, 29.65% ON bracket). Goal: buy a first home in 3 years.",
     startingGaps: [
       "$48,000 sitting in low-interest non-registered bank accounts earning taxable interest each year.",
       "Had not opened First Home Savings Accounts (FHSAs) to use the $8,000 annual room per person.",
@@ -27,11 +27,11 @@ const CASE_STUDIES_EN: CaseStudy[] = [
     ],
     coordinatedSteps: [
       "Opened individual FHSAs before December 31, contributing $8,000 each for $16,000 in immediate tax deductions.",
-      "Directed their combined tax refunds ($5,280) plus monthly surplus cash to pay off the 7.9% auto loan.",
+      "Directed their combined tax refunds ($4,744) plus monthly surplus cash to pay off the 7.9% auto loan.",
       "Set aside a 4-month emergency buffer in TFSAs so mortgage approval would not be disrupted by an income pause.",
     ],
     outcome:
-      "Reduced personal income taxes by over $11,000 across two years, cleared the 7.9% car loan, and built an $80,000 down payment plan.",
+      "Reduced personal income taxes by ~$9,500 across two contribution years, cleared the 7.9% car loan, and built an $80,000 down payment plan.",
     contactTopic: "accounts",
   },
   {
@@ -79,7 +79,7 @@ const CASE_STUDIES_FR: CaseStudy[] = [
     id: "first-home",
     tag: "Premiers acheteurs (deux revenus)",
     title: "Faire croître la mise de fonds tout en réduisant l'impôt",
-    context: "Sarah et Daniel (29 et 31 ans, Ontario). Revenu familial combiné de 145 000 $. Objectif : acheter une première maison dans 3 ans.",
+    context: "Sarah et Daniel (29 et 31 ans, Ontario). Revenu familial combiné de 145 000 $ (~72 500 $ chacun, tranche à 29,65 %). Objectif : acheter une première maison dans 3 ans.",
     startingGaps: [
       "48 000 $ dormaient dans des comptes bancaires ordinaires produisant des intérêts imposables chaque année.",
       "Aucun CELIAPP ouvert pour utiliser les 8 000 $ de droits annuels déductibles par personne.",
@@ -87,11 +87,11 @@ const CASE_STUDIES_FR: CaseStudy[] = [
     ],
     coordinatedSteps: [
       "Ouverture de deux CELIAPP avant le 31 décembre avec 8 000 $ chacun, générant 16 000 $ en déductions fiscales immédiates.",
-      "Affectation des remboursements d'impôt (5 280 $) et d'un surplus mensuel pour solder le prêt auto à 7,9 %.",
+      "Affectation des remboursements d'impôt (4 744 $) et d'un surplus mensuel pour solder le prêt auto à 7,9 %.",
       "Constitution d'une réserve d'urgence de 4 mois en CELI pour sécuriser l'approbation hypothécaire.",
     ],
     outcome:
-      "Plus de 11 000 $ d'économie d'impôt sur deux ans, dette auto éliminée et mise de fonds cible de 80 000 $ structurée.",
+      "Environ 9 500 $ d'économie d'impôt sur deux ans, dette auto éliminée et mise de fonds cible de 80 000 $ structurée.",
     contactTopic: "accounts",
   },
   {

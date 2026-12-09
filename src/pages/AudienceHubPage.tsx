@@ -458,8 +458,8 @@ export const AudienceHubPage: React.FC = () => {
               </h2>
               <p className="text-sm sm:text-base text-[#46423a] leading-relaxed">
                 {isFr
-                  ? "En vertu du paragraphe 125(5.1) de la Loi de l'impôt sur le revenu (LIR), chaque tranche de 1 $ de revenu de placement passif (RPAA) au-delà de 50 000 $ réduit le plafond de la Déduction pour petite entreprise (DPE) de 5 $. Lorsque les placements passifs atteignent 150 000 $, le plafond de 500 000 $ est intégralement éliminé, forçant vos bénéfices d'exploitation au taux d'imposition général de 26,5 % (ou plus selon la province) au lieu du taux préférentiel de 9 % fédéral (ou ~10,5 % à 11,5 % combinés)."
-                  : "Under Subsection 125(5.1) of the federal Income Tax Act, every $1 of corporate passive investment income (Adjusted Aggregate Investment Income, or AAII) exceeding $50,000 erodes $5 of your Canadian-Controlled Private Corporation's (CCPC) Small Business Deduction (SBD) limit. Once passive income reaches $150,000, your entire $500,000 active business limit is wiped out, forcing active operational profits from the 9% federal small business rate up to the 26.5%+ general corporate rate."}
+                  ? "En vertu du paragraphe 125(5.1) de la Loi de l'impôt sur le revenu (LIR), chaque tranche de 1 $ de revenu de placement passif (RPAA) au-delà de 50 000 $ réduit le plafond fédéral de la Déduction pour petite entreprise (DPE) de 5 $. Lorsque les placements passifs atteignent 150 000 $, le plafond fédéral de 500 000 $ est éliminé (haussant le taux fédéral de 9 % à 15 %, et combiné jusqu'à 26,5 %–29 % dans les provinces harmonisées ou au-delà de 500 k$)."
+                  : "Under Subsection 125(5.1) of the federal Income Tax Act, every $1 of corporate passive investment income (Adjusted Aggregate Investment Income, or AAII) exceeding $50,000 erodes $5 of your Canadian-Controlled Private Corporation's (CCPC) federal Small Business Deduction (SBD) limit. At $150,000 of passive income, the $500,000 federal SBD limit disappears (raising the federal rate from 9% to 15%, and combined rates up to 26.5%–29% in coupled provinces or above $500k)."}
               </p>
             </div>
 
@@ -470,8 +470,8 @@ export const AudienceHubPage: React.FC = () => {
                 </h3>
                 <p className="text-xs text-[#46423a] leading-relaxed">
                   {isFr
-                    ? "70 000 $ de revenus passifs (20 000 $ d'excédent) amputent 100 000 $ de bénéfice actif admissible au taux réduit, générant jusqu'à 17 500 $/an d'impôt supplémentaire à payer."
-                    : "A corporate holding with $70,000 of passive investment income ($20,000 above the $50,000 statutory threshold) slashes $100,000 from your small business limit, triggering up to $17,500 annually in unneeded corporate tax owing."}
+                    ? "70 000 $ de revenus passifs (20 000 $ d'excédent) amputent 100 000 $ de DPE fédérale, générant 6 000 $/an d'impôt fédéral additionnel (et jusqu'à 17 500 $/an avec réduction provinciale harmonisée)."
+                    : "With $70,000 of passive income ($20,000 over $50,000), $100,000 of federal SBD room is eroded—costing $6,000/year in federal tax (and up to $17,500/year in provinces that couple their provincial clawback)."}
                 </p>
               </div>
 

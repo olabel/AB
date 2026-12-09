@@ -142,10 +142,10 @@ export const CalculatorsPage: React.FC = () => {
   const [yearsToRetirement, setYearsToRetirement] = useState<number>(20);
   const assumedReturn = 6.0;
 
-  // Marginal tax estimation (Federal + Average Provincial)
+  // Marginal tax estimation (Federal + Average Provincial, 2026 brackets)
   const estimateTaxRate = (inc: number): number => {
     const b = getTaxParametersForYear().brackets;
-    if (inc <= b[0].upTo) return 0.20;
+    if (inc <= b[0].upTo) return 0.195;
     if (inc <= b[1].upTo) return 0.31;
     if (inc <= b[2].upTo) return 0.43;
     if (inc <= b[3].upTo) return 0.48;
@@ -175,26 +175,75 @@ export const CalculatorsPage: React.FC = () => {
   const [activeBusinessIncome, setActiveBusinessIncome] = useState<number>(450000);
   const [passiveInvestmentIncome, setPassiveInvestmentIncome] = useState<number>(85000);
 
+  // Federal: 9.0% SBD <= $500k (5:1 grind $50k–$150k AAII) vs 15.0% general
+  // Provincial: ON (2.2%/11.5%) & NB (2.5%/14.0%) decoupled up to $500k; NS (1.5%/14.0%) coupled 7:1 on $700k limit
   const CCPC_RATES = {
-    ON: { sbd: 0.112, general: 0.265, labelEn: "Ontario (11.2% SBD eff. Jul 2026 / 26.5% Gen.)", labelFr: "Ontario (DPE 11,2 % juill. 2026 / 26,5 % gén.)" },
-    NB: { sbd: 0.115, general: 0.290, labelEn: "New Brunswick (11.5% SBD / 29.0% Gen.)", labelFr: "Nouveau-Brunswick (DPE 11,5 % / 29,0 % gén.)" },
-    NS: { sbd: 0.105, general: 0.290, labelEn: "Nova Scotia (10.5% Fed SBD / 29.0% Gen.)", labelFr: "Nouvelle-Écosse (DPE 10,5 % / 29,0 % gén.)" },
+    ON: {
+      sbd: 0.112,
+      general: 0.265,
+      provSbd: 0.022,
+      provGen: 0.115,
+      provLimit: 500000,
+      provGrindRatio: 0,
+      decoupled: true,
+      labelEn: "Ontario (11.2% SBD eff. Jul 2026 / 26.5% Gen. — decoupled)",
+      labelFr: "Ontario (DPE 11,2 % juill. 2026 / 26,5 % gén. — découplé)",
+    },
+    NB: {
+      sbd: 0.115,
+      general: 0.290,
+      provSbd: 0.025,
+      provGen: 0.140,
+      provLimit: 500000,
+      provGrindRatio: 0,
+      decoupled: true,
+      labelEn: "New Brunswick (11.5% SBD / 29.0% Gen. — decoupled)",
+      labelFr: "Nouveau-Brunswick (DPE 11,5 % / 29,0 % gén. — découplé)",
+    },
+    NS: {
+      sbd: 0.105,
+      general: 0.290,
+      provSbd: 0.015,
+      provGen: 0.140,
+      provLimit: 700000,
+      provGrindRatio: 7,
+      decoupled: false,
+      labelEn: "Nova Scotia (10.5% <=$500k, 16.5% to $700k / 29.0% Gen. — 7:1 grind)",
+      labelFr: "Nouvelle-Écosse (10,5 % <=500 k$, 16,5 % jusqu'à 700 k$ / 29,0 % — 7:1)",
+    },
   } as const;
   const activeCcpcRates = CCPC_RATES[ccpcProvince];
 
-  // Subsection 125(5.1) 5:1 grind above $50k AAII
+  // Subsection 125(5.1) 5:1 federal grind above $50k AAII
   const aaiiExcess = Math.max(0, passiveInvestmentIncome - 50000);
   const sbdGrindAmount = Math.min(500000, aaiiExcess * 5);
   const remainingSbdLimit = Math.max(0, 500000 - sbdGrindAmount);
 
-  const eligibleAbi = Math.min(activeBusinessIncome, remainingSbdLimit);
-  const regularTaxedAbi = Math.max(0, activeBusinessIncome - eligibleAbi);
-  // Baseline without passive drag: eligible up to full 500k limit
-  const standardEligible = Math.min(activeBusinessIncome, 500000);
-  const standardIneligible = Math.max(0, activeBusinessIncome - 500000);
-  const standardTax = standardEligible * activeCcpcRates.sbd + standardIneligible * activeCcpcRates.general;
-  const actualTax = eligibleAbi * activeCcpcRates.sbd + regularTaxedAbi * activeCcpcRates.general;
+  // Provincial SBD room (decoupled ON/NB keep $500k; NS grinds $700k at 7:1)
+  const provGrindAmount = activeCcpcRates.provGrindRatio > 0
+    ? Math.min(activeCcpcRates.provLimit, aaiiExcess * activeCcpcRates.provGrindRatio)
+    : 0;
+  const remainingProvSbdLimit = Math.max(0, activeCcpcRates.provLimit - provGrindAmount);
+
+  const fedEligibleAbi = Math.min(activeBusinessIncome, remainingSbdLimit);
+  const regularTaxedAbi = Math.max(0, activeBusinessIncome - fedEligibleAbi);
+
+  const calcCorpTax = (abi: number, fedLimit: number, provLimit: number) => {
+    const fedSbdAbi = Math.min(abi, fedLimit);
+    const fedTax = fedSbdAbi * 0.09 + Math.max(0, abi - fedSbdAbi) * 0.15;
+    const provSbdAbi = Math.min(abi, provLimit);
+    const provTax = provSbdAbi * activeCcpcRates.provSbd + Math.max(0, abi - provSbdAbi) * activeCcpcRates.provGen;
+    return fedTax + provTax;
+  };
+
+  const standardTax = calcCorpTax(activeBusinessIncome, 500000, activeCcpcRates.provLimit);
+  const actualTax = calcCorpTax(activeBusinessIncome, remainingSbdLimit, remainingProvSbdLimit);
   const extraCorporateTaxOwing = Math.round(Math.max(0, actualTax - standardTax));
+  const groundFedOnlyAbi = activeCcpcRates.decoupled
+    ? Math.max(0, Math.min(activeBusinessIncome, activeCcpcRates.provLimit) - fedEligibleAbi)
+    : 0;
+  const groundGeneralAbi = Math.max(0, activeBusinessIncome - remainingProvSbdLimit);
+  const fedOnlyRate = 0.15 + activeCcpcRates.provSbd;
 
   return (
     <div>
@@ -759,7 +808,7 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
                       <input
                         type="range"
                         min={100000}
-                        max={600000}
+                        max={700000}
                         step={10000}
                         value={activeBusinessIncome}
                         onChange={(e) => setActiveBusinessIncome(Number(e.target.value))}
@@ -785,14 +834,14 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
                         {passiveInvestmentIncome > 50000 ? (
                           <span className="text-[#8a3324] font-semibold">
                             {isFr
-                              ? `Dépasse le seuil légal de 50 000 $ de ${formatCurrency(passiveInvestmentIncome - 50000)}. Réduction 5:1 déclenchée.`
-                              : `Exceeds $50,000 statutory threshold by ${formatCurrency(passiveInvestmentIncome - 50000)}. 5:1 clawback active.`}
+                              ? `Dépasse le seuil de 50 000 $ de ${formatCurrency(passiveInvestmentIncome - 50000)}. Réduction fédérale 5:1 active${ccpcProvince === "NS" ? " (N.-É. : réduction 7:1 sur 700 k$)" : " (taux provincial découpé préservé jusqu'à 500 k$)"}.`
+                              : `Exceeds $50,000 threshold by ${formatCurrency(passiveInvestmentIncome - 50000)}. Federal 5:1 clawback active${ccpcProvince === "NS" ? " (NS also grinds its $700k cap 7:1)" : " (provincial SBD remains decoupled up to $500k)"}.`}
                           </span>
                         ) : (
                           <span className="text-[#2e4a3b] font-semibold">
                             {isFr
-                              ? "Inférieur au seuil de 50 000 $. Plein plafond DPE de 500 000 $ préservé."
-                              : "Below $50,000 threshold. Full $500,000 SBD limit preserved."}
+                              ? `Inférieur au seuil de 50 000 $. Plein plafond DPE préservé (500 000 $ féd.${ccpcProvince === "NS" ? " / 700 000 $ N.-É." : ""}).`
+                              : `Below $50,000 threshold. Full SBD preserved ($500,000 fed.${ccpcProvince === "NS" ? " / $700,000 NS" : ""}).`}
                           </span>
                         )}
                       </span>
@@ -809,25 +858,44 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
 
                     <div className="space-y-2 border-b border-[#2e4a3b] pb-4 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-[#ece6da]/70">{isFr ? "Érosion du plafond DPE (5:1) :" : "SBD Limit Slashed (5:1):"}</span>
+                        <span className="text-[#ece6da]/70">{isFr ? "Érosion DPE fédérale (5:1) :" : "Federal SBD Slashed (5:1):"}</span>
                         <span className="tabular-nums font-bold text-[#d97768]">-{formatCurrency(sbdGrindAmount)}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#ece6da]/70">
                           {isFr
-                            ? `Plafond restant à ${formatPercent(activeCcpcRates.sbd)} :`
-                            : `Remaining Limit at ${(activeCcpcRates.sbd * 100).toFixed(1)}%:`}
+                            ? `Plafond combiné restant à ${formatPercent(activeCcpcRates.sbd)} :`
+                            : `Remaining Combined ${(activeCcpcRates.sbd * 100).toFixed(1)}% Limit:`}
                         </span>
                         <span className="tabular-nums font-bold text-white">{formatCurrency(remainingSbdLimit)}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#ece6da]/70">
-                          {isFr
-                            ? `Bénéfice poussé à ${formatPercent(activeCcpcRates.general)} :`
-                            : `Operating Income Pushed to ${(activeCcpcRates.general * 100).toFixed(1)}%:`}
-                        </span>
-                        <span className="tabular-nums font-bold text-[#d6c298]">{formatCurrency(regularTaxedAbi)}</span>
-                      </div>
+                      {activeCcpcRates.decoupled ? (
+                        <div className="flex justify-between">
+                          <span className="text-[#ece6da]/70">
+                            {isFr
+                              ? `Bénéfice poussé à ${formatPercent(fedOnlyRate)} (féd. perdu, prov. gardé) :`
+                              : `Pushed to ${(fedOnlyRate * 100).toFixed(1)}% (Fed lost, Prov kept):`}
+                          </span>
+                          <span className="tabular-nums font-bold text-[#d6c298]">{formatCurrency(groundFedOnlyAbi)}</span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between">
+                            <span className="text-[#ece6da]/70">
+                              {isFr ? "Plafond provincial N.-É. restant (7:1) :" : "Remaining NS Provincial Cap (7:1):"}
+                            </span>
+                            <span className="tabular-nums font-bold text-white">{formatCurrency(remainingProvSbdLimit)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-[#ece6da]/70">
+                              {isFr
+                                ? `Bénéfice poussé au taux général ${formatPercent(activeCcpcRates.general)} :`
+                                : `Income Taxed at ${(activeCcpcRates.general * 100).toFixed(1)}% General:`}
+                            </span>
+                            <span className="tabular-nums font-bold text-[#d6c298]">{formatCurrency(groundGeneralAbi)}</span>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div className="p-3.5 bg-[#8a3324]/20 border border-[#8a3324]/40 rounded-[2px] flex items-center justify-between">
@@ -841,8 +909,8 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
 
                     <p className="text-[0.7rem] text-[#ece6da]/80 leading-relaxed">
                       {isFr
-                        ? "Des solutions de trésorerie comme l'assurance vie exonérée détenue par la société ou un Régime de pension individuel (RPI) permettent d'abriter ces surplus sans générer de RPAA."
-                        : "Treasury frameworks like corporate-owned life insurance or Individual Pension Plans (IPPs) shelter surplus retained capital from AAII calculations, preserving your low small business rate."}
+                        ? "L'Ontario et le Nouveau-Brunswick sont découplés de la réduction fédérale : seule la DPE fédérale de 6,0 % est perdue entre 50 k$ et 150 k$ de RPAA (jusqu'à 500 k$). La Nouvelle-Écosse réduit son plafond provincial de 700 k$ selon un ratio 7:1. L'assurance vie corporative ou un RPI abritent les surplus."
+                        : "Ontario and New Brunswick decoupled from the federal clawback, so only the 6.0% federal SBD is lost up to $500k. Nova Scotia reduces its $700k provincial limit 7:1 alongside the 5:1 federal grind. Exempt corporate insurance or IPPs shield surplus from AAII."}
                     </p>
                   </div>
                 </div>
@@ -850,12 +918,12 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
 
               <CalculatorLeadCapture
                 calculatorName="CCPC Passive Income SBD Grind Calculator"
-                summaryText={`Province: ${ccpcProvince} (${(activeCcpcRates.sbd * 100).toFixed(1)}% SBD / ${(activeCcpcRates.general * 100).toFixed(1)}% General)
+                summaryText={`Province: ${ccpcProvince} (${(activeCcpcRates.sbd * 100).toFixed(1)}% Combined SBD / ${(activeCcpcRates.general * 100).toFixed(1)}% General)
 Active Business Income (ABI): $${activeBusinessIncome.toLocaleString()}
 Annual Passive Investment Income (AAII): $${passiveInvestmentIncome.toLocaleString()}
-SBD Business Limit Reduction (5:1 Formula): -$${sbdGrindAmount.toLocaleString()}
-Remaining Small Business Limit: $${remainingSbdLimit.toLocaleString()}
-Income Pushed to General Rate (${(activeCcpcRates.general * 100).toFixed(1)}%): $${regularTaxedAbi.toLocaleString()}
+Federal SBD Limit Reduction (5:1 Formula): -$${sbdGrindAmount.toLocaleString()}
+Remaining Federal SBD Limit: $${remainingSbdLimit.toLocaleString()}
+${activeCcpcRates.decoupled ? `Income Pushed to ${(fedOnlyRate * 100).toFixed(1)}% (Federal SBD Lost, Provincial Kept): $${groundFedOnlyAbi.toLocaleString()}` : `Remaining NS Provincial SBD Limit (7:1 on $700k): $${remainingProvSbdLimit.toLocaleString()} | Income at ${(activeCcpcRates.general * 100).toFixed(1)}% General: $${groundGeneralAbi.toLocaleString()}`}
 Extra Annual Corporate Tax Due to Passive Drag: +$${extraCorporateTaxOwing.toLocaleString()}/year`}
               />
             </div>

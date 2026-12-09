@@ -171,20 +171,20 @@ export const atlanticAndNicheArticles: Article[] = [
     category: "investing",
     figuresAsOf: "2026 New Brunswick & Federal CRA Statutory Corporate Rates",
     problem:
-      "New Brunswick Canadian-controlled private corporations (CCPCs), incorporated physicians, and owner-operated businesses enjoy a combined 11.5% corporate tax rate (9.0% federal + 2.5% NB) on their first $500,000 of active business income. Yet retaining surplus GICs or dividend portfolios inside the company past $50,000 of annual passive investment income triggers a $5-for-$1 clawback under Subsection 125(5.1), pushing corporate tax toward 29.0%.",
+      "New Brunswick Canadian-controlled private corporations (CCPCs), incorporated physicians, and owner-operated businesses enjoy a combined 11.5% corporate tax rate (9.0% federal + 2.5% NB) on their first $500,000 of active business income. Yet retaining surplus GICs or dividend portfolios inside the company past $50,000 of annual passive investment income triggers a $5-for-$1 federal SBD clawback under Subsection 125(5.1) (raising combined tax from 11.5% to 17.5% up to $500k, and 29.0% above $500k).",
     overview: [
       "When business owners in Dieppe, Moncton, Fredericton, or Saint John retain profitable cash inside an operating or holding corporation rather than taking high-bracket personal salaries (often taxed around 52.5% at the top combined NB marginal rate), they defer personal tax efficiently.",
       "That 11.5% vs. ~52.5% deferral gap leaves roughly 41 cents more per dollar inside the corporation to reinvest. However, many incorporated professionals accumulate passive investment balances inside the same corporate umbrella without tracking Adjusted Aggregate Investment Income (AAII) on T2 Schedule 7.",
-      "Across $50,000 to $150,000 of corporate passive income, every $1 of passive return eliminates $5 of your $500,000 federal Small Business Deduction (SBD) room. Combined with New Brunswick's 0.5% estate probate fee (and Nova Scotia's ~1.695% probate rate), passive corporate surpluses create both annual tax drag and multi-generational estate erosion if left unstructured."
+      "Across $50,000 to $150,000 of corporate passive income, every $1 of passive return eliminates $5 of your $500,000 federal Small Business Deduction (SBD) room. Combined with New Brunswick's June 12, 2026 tiered probate fee (1.5% above $100,000) and Nova Scotia's ~1.695% probate rate, passive corporate surpluses create both annual tax drag and estate erosion if left unstructured."
     ],
     sections: [
       {
         id: "nb-sbd-rate",
         h2: "Why Defending New Brunswick's 11.5% Corporate Tax Rate Matters",
         paragraphs: [
-          "On the first $500,000 of active business earnings, an eligible New Brunswick CCPC pays 9.0% federal tax plus 2.5% provincial tax, totaling 11.5%. Above $500,000, or once SBD room is clawed back, active earnings jump immediately to New Brunswick's 29.0% combined general corporate rate (15.0% federal + 14.0% provincial).",
-          "Notice the practical spread: losing $300,000 of small business limit on active clinic, consulting, or construction profits costs the company an extra 17.5% tax right away, creating an immediate $52,500 corporate tax surcharge that leaves less working capital for equipment, staff, or debt payoff.",
-          "Passive corporate investment returns (interest, rental income, foreign dividends, and the taxable 50% share of capital gains) face an initial combined rate near 50.67% inside a New Brunswick corporation (with refundable RDTOH mechanisms returning a portion only when taxable dividends are later paid to shareholders)."
+          "On the first $500,000 of active business earnings, an eligible New Brunswick CCPC pays 9.0% federal tax plus 2.5% provincial tax, totaling 11.5%. Above $500,000, active earnings jump to New Brunswick's 29.0% combined general corporate rate (15.0% federal + 14.0% provincial). Because New Brunswick decoupled from the federal passive income grind, passive AAII between $50k and $150k strips only the 6.0% federal SBD—raising the combined rate on affected profits under $500k from 11.5% to 17.5%.",
+          "Notice the practical spread: losing $300,000 of federal small business limit on active clinic, consulting, or construction profits costs a New Brunswick company an extra 6.0% ($18,000/yr) right away—and costs up to 17.5% ($52,500/yr) in coupled provinces like Nova Scotia above remaining limits—leaving less capital for equipment, staff, or debt payoff.",
+          "Passive corporate investment returns (interest, rental income, foreign dividends, and the taxable 50% share of capital gains) face an initial combined rate of 52.67% inside a New Brunswick corporation (38.67% federal + 14.0% NB, with 30.67% RDTOH refundable only when taxable dividends are later paid to shareholders)."
         ]
       },
       {
@@ -202,7 +202,7 @@ export const atlanticAndNicheArticles: Article[] = [
         id: "atlantic-probate",
         h2: "Atlantic Canada Probate Exposure on Corporate Estates",
         paragraphs: [
-          "Every Atlantic province taxes estates differently upon death. Under the New Brunswick Probate Court Act, estates exceeding $20,000 pay $5 per $1,000 (0.5%). While 0.5% sounds modest compared to Ontario's ~1.5% Estate Administration Tax or Nova Scotia's ~1.695% probate levy above $100,000, the bigger risk for private company owners is asset freeze delays and double taxation under Subsection 70(5) deemed disposition rules.",
+          "Every Atlantic province taxes estates differently upon death. Under New Brunswick's amended Probate Court Act Schedule A (effective June 12, 2026), estates pay $200 up to $20,000, $5 per $1,000 from $20,001 to $100,000 ($600 at $100,000), and $15 per $1,000 (1.5%) above $100,000—matching Ontario's ~1.5% Estate Administration Tax and approaching Nova Scotia's ~1.695% probate levy. Alongside fees, private company owners face asset freeze delays and double taxation under Subsection 70(5) deemed disposition rules.",
           "At death without a surviving spouse rollover, private company shares are deemed sold at fair market value, potentially triggering immediate personal capital gains tax alongside corporate dividend taxes when heirs pull cash out to pay the CRA (so-called pipeline or subsection 164(6) planning with a CPA must be executed promptly). Naming clear beneficiaries on personal segregated funds/TFSA/RRSP accounts and holding adequate tax-free CDA insurance liquidity prevents forced sale of business real estate or clinic equipment."
         ]
       }
@@ -212,7 +212,7 @@ export const atlanticAndNicheArticles: Article[] = [
       items: [
         "Locate Schedule 7 on your most recent T2 corporate return and confirm your exact Adjusted Aggregate Investment Income (AAII).",
         "Confirm whether combined active corporate income across all associated companies stays under the remaining $500,000 SBD threshold.",
-        "Compare after-tax wealth from corporate GIC interest (~50.67% initial tax + AAII grind) vs. drawing salary to fund personal TFSA/RRSP space.",
+        "Compare after-tax wealth from corporate GIC interest (52.67% initial NB/NS tax + AAII grind) vs. drawing salary to fund personal TFSA/RRSP space.",
         "Ask your CPA whether an Individual Pension Plan (IPP) makes mathematical sense if you are aged 40+ earning steady T4 income.",
         "Review corporate shareholder agreements, buy-sell funding, and Capital Dividend Account (CDA) balances with both your CPA and licensed advisor."
       ]
@@ -231,7 +231,7 @@ export const atlanticAndNicheArticles: Article[] = [
       {
         question: "Does New Brunswick follow the federal $50k passive income SBD clawback?",
         answer:
-          "Yes, federally incorporated or NB-registered CCPCs still face the federal 15.0% general corporate rate when federal SBD room is ground down, raising combined NB tax from 11.5% toward 29.0% depending on provincial parallel rules and income levels."
+          "New Brunswick decoupled provincially, meaning NB CCPCs keep the 2.5% provincial rate up to $500,000 even when federal SBD room is ground down—so the combined NB rate on affected income under $500k rises from 11.5% to 17.5% (+6.0% federal), while active profits above $500k remain taxed at 29.0%."
       },
       {
         question: "How does a Capital Dividend Account (CDA) help an incorporated family in Moncton or Halifax?",
@@ -247,13 +247,13 @@ export const atlanticAndNicheArticles: Article[] = [
         head: ["Metric", "$40,000 Passive Income", "$100,000 Passive Income", "Impact Under ITA 125(5.1)"],
         rows: [
           ["Excess Passive Over $50k", "$0", "$50,000", "Triggers $5-for-$1 federal SBD reduction"],
-          ["Available Federal SBD Ceiling", "$500,000", "$250,000", "$5 × $50,000 = $250,000 lost shelter"],
-          ["Active Profit Taxed at Low Rate", "$450,000", "$250,000", "$200,000 pushed into higher bracket"],
-          ["Extra Active Corporate Tax Due", "$0", "+$35,000 / yr", "Lost federal + provincial integration rate gap"]
+          ["Available Federal SBD Ceiling", "$500,000", "$250,000", "$5 × $50,000 = $250,000 lost federal shelter"],
+          ["Active Profit Taxed at 11.5% (NB)", "$450,000", "$250,000", "$200,000 shifted to 17.5% (Fed 15% + NB 2.5%)"],
+          ["Extra Active Corporate Tax Due", "$0", "+$12,000 / yr (NB decoupled)", "Up to +$35,000/yr if provincial cap also grinds"]
         ]
       },
       notes: [
-        "Even before personal taxes are triggered, crossing $100,000 of passive income costs this business up to $35,000 in extra active-business tax in a single fiscal year.",
+        "Even with New Brunswick's provincial decoupling, crossing $100,000 of passive income costs this business $12,000/year in extra federal active tax (on top of 52.67% initial tax on the passive interest itself), and a coupled province like Nova Scotia faces up to $35,000+ when provincial thresholds grind.",
         "Structured coordination with your accountant (salary-dividend mix, IPP contributions, and exempt corporate-owned permanent insurance) evaluates each trade-off mathematically before year-end."
       ],
       conclusion:
@@ -401,11 +401,11 @@ export const atlanticAndNicheArticles: Article[] = [
         head: ["15-Year TFSA Approach", "Total Cash Contributed", "Nominal End Value", "Real Purchasing Power (After 2.5% Inflation)", "Annual Tax Drag Inside TFSA"],
         rows: [
           ["Zero-Interest Bank Cash (0%)", "$101,000", "$101,000", "~$69,700 (eroded by inflation)", "$0 (No growth)"],
-          ["Screened Islamic Equity (6.0% net hypothetical)", "$101,000", "~$178,400", "~$123,200 (real purchasing gain)", "$0 (Tax-free TFSA shelter)"]
+          ["Screened Islamic Equity (6.0% net hypothetical)", "$101,000", "~$177,700", "~$122,700 (real purchasing gain)", "$0 (Tax-free TFSA shelter)"]
         ]
       },
       notes: [
-        "All investment return figures above are hypothetical illustrations only. Global equities fluctuate year-to-year and carry market downturn risk over short time horizons.",
+        "All investment return figures above are hypothetical illustrations only (assuming a 6.0% effective annual compound rate and start-of-month contributions). Global equities fluctuate year-to-year and carry market downturn risk over short time horizons.",
         "Leaving 15-year capital in 0% bank cash protects nominal dollar value while steadily sacrificing roughly 31% of household purchasing power to 2.5% compound inflation."
       ],
       conclusion:
@@ -520,7 +520,7 @@ export const atlanticAndNicheArticles: Article[] = [
         "Budget 5% down payment PLUS 2.0% dedicated closing cash (including 1.0% NB Real Property Transfer Tax).",
         "Confirm any RRSP contributions intended for HBP withdrawal have remained in the RRSP for at least 90 days prior to closing.",
         "Verify whether new-construction builders or EnerGuide audits qualify your insured mortgage for the 25% CMHC Eco Plus premium refund.",
-        "Claim the federal First-Time Home Buyers' Tax Credit ($10,000 amount yielding $1,400–$1,500 tax relief on T1 Schedule 1) on your purchase year return.",
+        "Claim the federal First-Time Home Buyers' Tax Credit ($10,000 amount × 14% lowest 2026 bracket = $1,400 tax relief on T1 Schedule 1) on your purchase year return.",
         "Compare individual level term life insurance quotes against lender mortgage creditor insurance before waiving coverage."
       ]
     },
@@ -557,7 +557,7 @@ export const atlanticAndNicheArticles: Article[] = [
           ["NB Real Property Transfer Tax (1.0%)", "$4,250", "Mandatory NB closing cash (no provincial 1st-time buyer exemption)"],
           ["Legal Fees, Inspection & Utility Adjustments", "$2,750", "Covered comfortably out of remaining $8,750 RRSP HBP / cash buffer"],
           ["Total Cash Needed on Closing Day", "$28,250", "Fully covered ($30k combined FHSA + HBP leaves $1,750 moving cushion)"],
-          ["Federal First-Time Buyer Credit + FHSA Tax Refunds", "+$5,900 combined value", "Tax refunds earned during contribution years + closing-year credit"],
+          ["Federal First-Time Buyer Credit + FHSA Tax Refunds", "+$5,900 combined value", "$18k FHSA @ 25% marginal bracket ($4,500) + $1,400 federal credit"],
           ["Potential CMHC Eco Plus 25% Refund", "+$4,038 cash rebate", "If property holds qualifying ENERGY STAR / EnerGuide certificate within 24 mos"]
         ]
       },

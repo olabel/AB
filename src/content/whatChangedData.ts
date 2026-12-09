@@ -29,6 +29,44 @@ export interface RuleChangeItem {
 
 export const RULE_CHANGES: RuleChangeItem[] = [
   {
+    id: "dec-2026-boc-rate-hike-275",
+    month: "December",
+    year: 2026,
+    category: "rates",
+    categoryLabelEn: "Bank of Canada Rate Hike • Homeowners & Buyers",
+    categoryLabelFr: "Hausse BdC • Propriétaires & Acheteurs",
+    titleEn: "Bank of Canada Hikes Policy Rate +25 bps to 2.75% (Dec 9, 2026): Prime Hits 4.95%",
+    titleFr: "La Banque du Canada relève le taux directeur à 2,75 % (9 déc. 2026) : préférentiel à 4,95 %",
+    summaryEn:
+      "On December 9, 2026, the Bank of Canada delivered its second consecutive 25-basis-point increase, lifting the overnight target rate from 2.50% to 2.75% (Bank Rate 3.00%; deposit rate 2.70%), bringing cumulative autumn tightening to +50 bps after October 28's move. Governor Tiff Macklem cited inflation running above target alongside stronger revised GDP growth (2.4% across Q1–Q3 2026), placing the policy rate inside the middle of the BoC's 2.25%–3.25% neutral range. Major chartered banks raise their prime rate from 4.70% to 4.95%.",
+    summaryFr:
+      "Le 9 décembre 2026, la Banque du Canada a procédé à une deuxième hausse consécutive de 25 points de base, portant le taux directeur de 2,50 % à 2,75 % (taux d'escompte 3,00 % ; taux de dépôt 2,70 %), soit +50 pb depuis septembre. Le gouverneur Tiff Macklem a souligné une inflation persistante et une croissance du PIB révisée à la hausse (2,4 % aux T1–T3 2026), plaçant le taux au cœur de la fourchette neutre de 2,25 %–3,25 %. Les grandes banques portent leur taux préférentiel de 4,70 % à 4,95 %.",
+    ahmedAnalysisEn:
+      "My Take: This move splits households into two camps. Existing homeowners carrying adjustable variable mortgages or HELOCs pay more immediately at 4.95% prime (+$137/month per $500k variable since September; +$500/year per $100k HELOC), while static-payment variable holders see amortization stretch silently (+31 months on a 4.00%->4.50% move) unless they adjust payments. For prospective buyers, a higher variable rate lifts the OSFI B-20 variable stress test (+2.00% buffer), trimming variable qualification by ~4% since September and making 90–120 day fixed rate holds essential insurance before GoC bond yields reprice.",
+    ahmedAnalysisFr:
+      "Mon analyse : Cette hausse touche différemment deux groupes. Les propriétaires actuels à taux variable ajustable ou marge HELOC voient leur facture grimper immédiatement avec un préférentiel à 4,95 % (+137 $/mois par tranche de 500 000 $ depuis septembre ; +500 $/an par 100 000 $ de HELOC), tandis que les paiements variables fixes allongent discrètement l'amortissement (+31 mois). Pour les acheteurs potentiels, le test de résistance BSIF B-20 (+2,00 %) réduit la capacité d'emprunt variable d'environ 4 % depuis septembre : sécurisez une garantie de taux fixe de 90 à 120 jours pendant vos recherches.",
+    actionItemsEn: [
+      "Existing homeowners (variable/HELOC): confirm whether your payment adjusts automatically at 4.95% prime or stretches amortization; avoid draining emergency cash blindly.",
+      "Upcoming 2027 fixed renewals: solicit written straight-switch quotes 120 days early (OSFI B-20 exempts uninsured straight switches from re-qualifying on the stress test).",
+      "Prospective homebuyers: lock a 90–120 day fixed rate-hold now, keep closing reserves (1.5%–2%+) outside your FHSA/HBP down payment, and confirm debt-service ratios.",
+    ],
+    actionItemsFr: [
+      "Propriétaires actuels (variable/HELOC) : vérifiez si votre mensualité s'ajuste automatiquement à 4,95 % ou si l'amortissement s'allonge ; protégez votre fonds d'urgence.",
+      "Renouvellements 2027 : obtenez des offres écrites de transfert sans test de résistance (BSIF B-20) 120 jours avant l'échéance.",
+      "Acheteurs potentiels : verrouillez une garantie de taux fixe de 90–120 jours et conservez une réserve liquide de clôture (1,5 %–2 %+) hors CELIAPP/RAP.",
+    ],
+    relatedLink: {
+      toEn: "/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook",
+      toFr: "/fr/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook",
+      labelEn: "Read BoC 2.75% Guide for Buyers & Homeowners",
+      labelFr: "Lire le guide BdC 2,75 % : Acheteurs & Propriétaires",
+    },
+    officialSource: {
+      label: "Bank of Canada — Dec 9, 2026 Policy Rate Decision (2.75%)",
+      url: "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
+    },
+  },
+  {
     id: "dec-2026-new-laws-bill-c43-payroll-open-banking",
     month: "December",
     year: 2026,
@@ -124,12 +162,12 @@ export const RULE_CHANGES: RuleChangeItem[] = [
     actionItemsEn: [
       "Execute 2026 non-registered tax-loss selling on or before Wednesday, December 30, 2026 for T+1 settlement by December 31, and wait at least 31 clear calendar days across personal, spousal, and registered accounts before repurchasing.",
       "Open a no-fee FHSA with at least a starter deposit and finish 2026 FHSA, TFSA withdrawal, and RESP contributions before December 31 (including at least $2,000 if a child turned 15 in 2026 with no prior RESP deposits).",
-      "If turning 71 in 2026 (born 1955), convert your RRSP to a RRIF or annuity and make final personal RRSP contributions by December 31; also monitor the Bank of Canada rate announcement on December 9.",
+      "If turning 71 in 2026 (born 1955), convert your RRSP to a RRIF or annuity and make final personal RRSP contributions by December 31; factor December 9's BoC rate hike to 2.75% (4.95% prime) into cash-flow plans.",
     ],
     actionItemsFr: [
       "Exécutez vos ventes à perte fiscale hors régime au plus tard le mercredi 30 décembre 2026 pour un règlement T+1 le 31 décembre, et attendez 31 jours civils avant tout rachat dans vos comptes (ou ceux de votre conjoint).",
       "Ouvrez un CELIAPP avant le 31 décembre même avec un dépôt symbolique et finalisez vos retraits CELI ou cotisations REEE 2026 (dont le minimum de 2 000 $ si votre enfant a eu 15 ans en 2026 sans REEE antérieur).",
-      "Si vous êtes né en 1955 (71 ans en 2026), convertissez votre REER en FERR ou rente et complétez votre dernière cotisation REER personnelle avant le 31 décembre ; surveillez aussi l'annonce de la Banque du Canada du 9 décembre.",
+      "Si vous êtes né en 1955 (71 ans en 2026), convertissez votre REER en FERR ou rente et complétez votre dernière cotisation REER personnelle avant le 31 décembre ; intégrez aussi la hausse BdC du 9 déc. à 2,75 % (préf. 4,95 %).",
     ],
     relatedLink: {
       toEn: "/costly-blindspots",
@@ -304,22 +342,22 @@ export const RULE_CHANGES: RuleChangeItem[] = [
     titleEn: "Bank of Canada Raises Policy Rate to 2.50% (Oct 28, 2026): Prime Lending Moves to 4.70%",
     titleFr: "La Banque du Canada relève le taux directeur à 2,50 % (28 oct. 2026) : taux préférentiel à 4,70 %",
     summaryEn:
-      "After holding its target for the overnight rate steady at 2.25% from January through September 2026, the Bank of Canada raised the policy rate by 25 basis points to 2.50% on October 28, 2026 (Bank Rate 2.75%; deposit rate 2.45%). Major Canadian chartered banks raised their prime rates from 4.45% to 4.70% in response. The final scheduled rate announcement of 2026 is December 9.",
+      "After holding its target for the overnight rate steady at 2.25% from January through September 2026, the Bank of Canada began autumn tightening by raising the policy rate 25 basis points to 2.50% on October 28, 2026 (Bank Rate 2.75%; deposit rate 2.45%). Major Canadian chartered banks raised prime from 4.45% to 4.70%—followed six weeks later by another +25 bps hike to 2.75% (4.95% prime) on December 9.",
     summaryFr:
-      "Après avoir maintenu son taux directeur à 2,25 % de janvier à septembre 2026, la Banque du Canada l'a relevé de 25 points de base à 2,50 % le 28 octobre 2026 (taux d'escompte 2,75 % ; taux de dépôt 2,45 %). En conséquence, les grandes banques canadiennes ont porté leur taux préférentiel de 4,45 % à 4,70 %. La dernière annonce prévue pour 2026 aura lieu le 9 décembre.",
+      "Après avoir maintenu son taux directeur à 2,25 % de janvier à septembre 2026, la Banque du Canada a amorcé son resserrement automnal avec une hausse de 25 points de base à 2,50 % le 28 octobre 2026 (préférentiel de 4,45 % à 4,70 %), suivie d'une deuxième hausse de 25 pb à 2,75 % (préférentiel 4,95 %) le 9 décembre.",
     ahmedAnalysisEn:
-      "My Take: A 25 bps policy hike reminds borrowers that rates move in cycles, not straight lines. If you carry a variable-rate mortgage (especially a fixed-payment variable structure where higher rates shift payment allocation toward interest), HELOC, or floating corporate line of credit, your borrowing cost moved up to prime 4.70% minus or plus spread. Meanwhile, fixed 3- to 5-year mortgage pricing continues to track Government of Canada bond yields closely ahead of the December 9 decision.",
+      "My Take: October's 25 bps move was the first signal that rates move in cycles rather than straight lines—subsequently reinforced by December 9's hike to 2.75% (4.95% prime). Borrowers on variable mortgages, HELOCs, or floating corporate credit lines have now absorbed +50 bps in Q4 2026, while 3- to 5-year fixed pricing remains anchored to Government of Canada bond yields.",
     ahmedAnalysisFr:
-      "Mon analyse : Ce relèvement de 25 points de base rappelle que les taux évoluent par cycles. Les emprunteurs à taux variable, marge hypothécaire (HELOC) ou marge commerciale voient leur coût indexé sur un taux préférentiel de 4,70 %. Pour les renouvellements fixes à 3 ou 5 ans, surveillez les rendements obligataires du gouvernement du Canada d'ici l'annonce du 9 décembre.",
+      "Mon analyse : La hausse d'octobre annonçait un retournement confirmé le 9 décembre à 2,75 % (préférentiel 4,95 %). Les emprunteurs variables, marges HELOC et marges d'affaires ont absorbé +50 pb au T4 2026, tandis que les taux fixes 3 et 5 ans suivent les rendements obligataires fédéraux.",
     actionItemsEn: [
       "Check whether your variable mortgage has static monthly payments or adjustable payments so you aren't surprised by amortization lengthening.",
-      "Compare your current variable rate against competitive 3-year and 5-year fixed renewal quotes before December 9.",
-      "Stress-test your emergency reserve (3–6 months of core expenses) and floating-rate debt servicing costs at prime +0.50%.",
+      "Compare your current variable rate against competitive 3-year and 5-year fixed renewal quotes at least 120 days ahead of maturity.",
+      "Stress-test your emergency reserve (3–6 months of core expenses) and floating-rate debt servicing costs at 4.95% prime.",
     ],
     actionItemsFr: [
       "Vérifiez si votre hypothèque variable a des paiements fixes ou ajustables pour éviter un allongement discret de l'amortissement.",
-      "Comparez votre taux variable actuel aux offres fixes 3 ans et 5 ans en prévision de la décision du 9 décembre.",
-      "Assurez-vous que votre fonds d'urgence couvre 3 à 6 mois de dépenses essentielles avec un taux préférentiel à 4,70 %.",
+      "Comparez votre taux variable actuel aux offres fixes 3 ans et 5 ans au moins 120 jours avant le renouvellement.",
+      "Assurez-vous que votre fonds d'urgence couvre 3 à 6 mois de dépenses essentielles avec un taux préférentiel à 4,95 %.",
     ],
     relatedLink: {
       toEn: "/insights/canadian-mortgage-renewal-shock-liquidity-trap",

@@ -391,8 +391,8 @@ export const InsightsPage: React.FC = () => {
                             : "Dec 2026 Briefing • New Canadian Laws"
                           : essay.slug === "bank-of-canada-rate-decision-mortgage-renewal-playbook"
                           ? isFr
-                            ? "BdC 9 déc. • Hypothèques"
-                            : "BoC Dec 9 Watch • Mortgages"
+                            ? "BdC 2,75 % • Acheteurs & Propriétaires"
+                            : "BoC Hike 2.75% • Buyers & Owners"
                           : essay.slug === "2027-ccpc-salary-vs-dividends-lower-cpp-rate"
                           ? isFr
                             ? "SPCC 2027 • Taux RPC à 5,75 %"

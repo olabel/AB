@@ -71,7 +71,7 @@ export const FloatingNewsWidget: React.FC = () => {
           <div className="p-4 space-y-2">
             <div className="flex items-center justify-between text-[0.7rem] text-[#d6c298]">
               <span className="font-semibold uppercase tracking-wider">
-                {isFr ? "Échéances 31 déc. & BdC 9 déc." : "Dec 31 Cutoffs & BoC Watch"}
+                {isFr ? "BdC 2,75 % & Échéances 31 déc." : "BoC 2.75% Hike & Dec 31 Cutoffs"}
               </span>
               <span className="text-[#ece6da]/70">{isFr ? "Déc 2026" : "Dec 2026"}</span>
             </div>
@@ -83,14 +83,14 @@ export const FloatingNewsWidget: React.FC = () => {
                 className="hover:text-[#d6c298] transition-colors"
               >
                 {isFr
-                  ? "Échéances CELIAPP/CELI/REER 31 déc., pertes T+1 (30 déc.) & CELI 2027 à 7 500 $"
-                  : "Dec 31 FHSA/TFSA/Age-71 Cutoffs, Dec 30 T+1 Losses & 2027 $7,500 TFSA"}
+                  ? "Hausse BdC à 2,75 % (4,95 % préf.), échéances du 31 déc. & CELI 2027 à 7 500 $"
+                  : "BoC Hikes to 2.75% (4.95% Prime), Dec 31 Cutoffs & 2027 $7,500 TFSA"}
               </Link>
             </h2>
             <p className="text-xs text-[#d6cebd] line-clamp-2">
               {isFr
-                ? `Consultez les ${RULE_CHANGES.length} mises à jour vérifiées de décembre : échéances de fin d'année, BdC, Budget 2026 et BSIF.`
-                : `Read all ${RULE_CHANGES.length} verified December updates covering year-end deadlines, Dec 9 BoC, Budget 2026 & 2027 limits.`}
+                ? `Consultez les ${RULE_CHANGES.length} mises à jour de décembre : taux BdC à 2,75 %, échéances T1/CELI, Budget 2026 et BSIF.`
+                : `Read all ${RULE_CHANGES.length} verified December updates covering the BoC 2.75% hike, year-end deadlines, Budget 2026 & 2027 limits.`}
             </p>
           </div>
 

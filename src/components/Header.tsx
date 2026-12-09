@@ -206,8 +206,8 @@ export const Header: React.FC = () => {
             </span>
             <span>
               {isFr
-                ? "Échéances 31 déc. (CELIAPP, CELI, REEE, 71 ans), BdC 9 déc. & CELI 2027 à 7 500 $."
-                : "Dec 31 FHSA/TFSA/RESP & age-71 deadlines, Dec 9 BoC watch & 2027 $7,500 TFSA."}
+                ? "BdC à 2,75 % (préf. 4,95 %), échéances 31 déc. (CELIAPP/CELI/71 ans) & CELI 2027 à 7 500 $."
+                : "BoC hikes to 2.75% (4.95% prime), Dec 31 FHSA/TFSA/age-71 cutoffs & 2027 $7,500 TFSA."}
             </span>
           </p>
           <Link
@@ -518,8 +518,8 @@ export const Header: React.FC = () => {
                   </span>
                   <p className="text-sm font-serif text-[#1c1b18]">
                     {isFr
-                      ? "Échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes T+1 (30 déc.), BdC 9 déc. & CELI 2027 à 7 500 $."
-                      : "Dec 31 FHSA/TFSA/RESP/age-71 deadlines, Dec 30 T+1 cutoff, Dec 9 BoC watch & 2027 $7,500 TFSA."}
+                      ? "BdC à 2,75 % (préf. 4,95 %), échéances du 31 déc. (CELIAPP, CELI, REEE, 71 ans), pertes T+1 (30 déc.) & CELI 2027 à 7 500 $."
+                      : "BoC hikes to 2.75% (4.95% prime), Dec 31 FHSA/TFSA/RESP/age-71 deadlines, Dec 30 T+1 cutoff & 2027 $7,500 TFSA."}
                   </p>
                   <Link
                     to={`${prefix}/what-changed`}

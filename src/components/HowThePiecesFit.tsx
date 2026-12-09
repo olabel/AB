@@ -39,10 +39,10 @@ export const HowThePiecesFit: React.FC = () => {
       solutionDesc: isFr
         ? "En coordination avec votre courtier hypothécaire agréé, nous évaluons les options de transfert sans requalification au stress test (BSIF B-20). Nous modélisons l'impact global sur votre budget, structurons le remboursement des dettes non déductibles et préservons votre CELI, en réinvestissant les retours d'impôt REER/CELIAPP."
         : "In coordination with your licensed mortgage broker, we evaluate straight-switch options without stress test requalification under OSFI Guideline B-20. We model overall balance-sheet cash flow, eliminate high-interest liabilities, and protect compounding TFSA assets, coordinating tax refunds to absorb payment changes.",
-      impactMetric: isFr ? "Exemple illustratif : ~64 200 $ (hypothèse 10 ans)" : "Hypothetical illustration: ~$64,200 (10-yr assumption)",
+      impactMetric: isFr ? "Exemple illustratif : ~61 400 $ (hypothèse 10 ans)" : "Hypothetical illustration: ~$61,400 (10-yr assumption)",
       assumptions: isFr
-        ? "Hypothèse purement illustrative : basée sur un prêt de 500 000 $, un écart de taux de 3,5 % vs 4,8 % et un rendement composé CELI de 7 % sur 10 ans. Les résultats réels dépendent des conditions du prêteur et de la performance des marchés."
-        : "Hypothetical illustration only: assumes $500,000 mortgage, 3.5% vs 4.8% rate spread, and 7% TFSA compound return over 10 years. Actual results depend on lender approval, prevailing rates, and market performance.",
+        ? "Hypothèse purement illustrative : prêt de 500 000 $ sur 25 ans (capitalisation semestrielle canadienne), écart de 3,5 % vs 4,8 % (~355 $/mois) investi mensuellement en CELI à 7 % nominal sur 10 ans. Les résultats réels dépendent des conditions du prêteur et des marchés."
+        : "Hypothetical illustration only: assumes $500,000 25-year mortgage (Canadian semi-annual compounding), 3.5% vs 4.8% rate spread (~$355/mo) invested monthly in a TFSA at 7% nominal over 10 years. Actual results depend on lender approval and market performance.",
       affectedPillars: [1, 2],
     },
     corporate_aaii: {
@@ -53,18 +53,18 @@ export const HowThePiecesFit: React.FC = () => {
         ? "Erreur fréquente : accumuler des placements passifs imposés à taux élevé"
         : "Common Mistake: Holding Excess Retained Earnings in Corporate GICs",
       problemDesc: isFr
-        ? "Selon l'article 125(5.1) de la LIR, chaque dollar de revenu passif au-delà de 50 000 $ réduit la Déduction pour petite entreprise (DPE) de 5 $. Avec 70 000 $ de passif, la société perd 100 000 $ d'accès au taux PME de 9 % et voit cette tranche imposée au taux général de 26,5 %."
-        : "Under ITA Section 125(5.1), every $1 of corporate passive investment income above $50,000 claws back $5 of the Small Business Deduction. At $70,000 of passive income, $100,000 of active business profits are pushed from the 9% SBD rate to the 26.5% general corporate rate.",
+        ? "Selon l'article 125(5.1) de la LIR, chaque dollar de revenu passif au-delà de 50 000 $ réduit la Déduction pour petite entreprise (DPE) fédérale de 5 $. Avec 70 000 $ de passif, la société perd 100 000 $ d'accès au taux fédéral PME de 9 % (passant à 15 % fédéral, ou jusqu'à 26,5 %+ combinés dans les provinces harmonisées ou au-delà de 500 k$)."
+        : "Under ITA Section 125(5.1), every $1 of corporate passive investment income above $50,000 claws back $5 of the federal Small Business Deduction. At $70,000 of passive income, $100,000 of active profits lose the 9% federal SBD rate (shifting to 15% federal, or up to 26.5%+ combined in coupled provinces/above $500k).",
       solutionTitle: isFr
         ? "Approche coordonnée : collaboration CPA, CDC & abri corporatif"
         : "Coordinated Approach: CPA Collaboration, CDA Extraction & Corporate Protection",
       solutionDesc: isFr
         ? "De concert avec votre expert-comptable (CPA) qui prépare vos déclarations fiscales et élections de dividendes en capital (CDC), nous modélisons les surplus de trésorerie pour maximiser vos régimes enregistrés personnels et évaluer des solutions de protection et d'assurance exonérées adaptées aux sociétés."
         : "Working alongside your independent corporate CPA who prepares corporate tax filings and CDA dividend elections, we model surplus treasury flows, coordinate personal TFSA/RRSP maximization, and evaluate corporately held tax-exempt wealth protection solutions.",
-      impactMetric: isFr ? "Exemple illustratif : jusqu'à 17 500 $/an d'écart DPE" : "Hypothetical illustration: up to $17,500/yr SBD spread",
+      impactMetric: isFr ? "Exemple illustratif : 6 000 $ à 17 500 $/an d'impôt" : "Hypothetical illustration: $6,000 to $17,500/yr tax",
       assumptions: isFr
-        ? "Hypothèse purement illustrative : illustre l'écart d'impôt de 17,5 % entre le taux général de 26,5 % et le taux PME de 9 % sur 100 000 $ de bénéfice actif requalifié selon l'art. 125(5.1). Les taux effectifs varient selon la province."
-        : "Hypothetical illustration only: reflects the 17.5% spread between 26.5% general and 9% small business corporate rates on $100k active income clawed back under Section 125(5.1). Exact provincial rates vary.",
+        ? "Hypothèse purement illustrative : sur 100 000 $ de DPE perdue, l'écart est de 6,0 % au fédéral (6 000 $/an en Ontario ou au N.-B., découplés) et jusqu'à 17,5 % combinés dans les provinces couplées (17 500 $/an)."
+        : "Hypothetical illustration only: losing $100k SBD adds 6.0% federal tax ($6,000/yr in decoupled provinces like ON/NB) and up to 17.5% combined ($17,500/yr) where provincial clawbacks also couple.",
       affectedPillars: [2, 3],
     },
     income_disruption: {

@@ -23,11 +23,11 @@ export interface MacroIndicator {
 export const MACRO_INDICATORS: MacroIndicator[] = [
   {
     label: "Bank of Canada Policy Rate",
-    value: "2.50%",
-    change: "+25 bps (Oct 28, 2026)",
+    value: "2.75%",
+    change: "+25 bps (Dec 9, 2026)",
     trend: "up",
     authority: "Bank of Canada",
-    lastUpdated: "Prime 4.70% (Next Dec 9)",
+    lastUpdated: "Prime 4.95% (Up +50 bps in Q4)",
   },
   {
     label: "US Fed Funds Target Range",
@@ -35,7 +35,7 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
     change: "FOMC Policy Corridor",
     trend: "neutral",
     authority: "Federal Reserve",
-    lastUpdated: "Oct 28 FOMC (Next Dec 8-9)",
+    lastUpdated: "Dec 9, 2026 FOMC Meeting",
   },
   {
     label: "Canada CPI Inflation",
@@ -57,6 +57,18 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
 
 export const STATIC_NEWS: NewsItem[] = [
   {
+    id: "boc-policy-decision-dec-2026",
+    title: "Bank of Canada Hikes Policy Rate +25 bps to 2.75% (Dec 9, 2026); Prime Moves to 4.95%",
+    excerpt: "In its second consecutive 25 bps increase, the Bank of Canada lifted the overnight rate to 2.75% on December 9, 2026 (Bank Rate 3.00%; deposit 2.70%), citing persistent inflation pressure and stronger revised GDP growth (2.4% Q1–Q3). Big-bank prime rises to 4.95%.",
+    imageUrl: "/images/news/boc_policy.jpg",
+    link: "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
+    pubDate: "2026-12-09T14:45:00Z",
+    source: "Bank of Canada",
+    country: "CA",
+    category: "rates",
+    keyTakeaway: "Variable mortgages and HELOCs move to 4.95% prime (+50 bps cumulative since Oct); prospective buyers face tighter variable stress tests while 5-yr fixed rates follow bond yields.",
+  },
+  {
     id: "cra-dec-2026-year-end-deadlines",
     title: "CRA December 2026 Deadlines: Dec 30 T+1 Tax-Loss Cutoff, FHSA, TFSA Withdrawals & Age-71 RRSPs",
     excerpt: "With T+1 equity settlement, December 30 is the final trading day for 2026 tax-loss selling, while FHSA openings/deposits, TFSA withdrawals ahead of January 1's $7,500 limit, age-15 RESPs, charitable donations, and age-71 RRSP conversions all face strict December 31 statutory deadlines.",
@@ -70,15 +82,15 @@ export const STATIC_NEWS: NewsItem[] = [
   },
   {
     id: "boc-policy-decision-nov-2026",
-    title: "Bank of Canada Raises Overnight Policy Rate by 25 bps to 2.50%; Chartered Prime Moves to 4.70%",
-    excerpt: "Following seven consecutive holds at 2.25% between January and September 2026, the Bank of Canada lifted the policy rate by 25 basis points to 2.50% on October 28, 2026, pushing prime rates up to 4.70% ahead of the December 9 decision.",
+    title: "Bank of Canada Raised Overnight Policy Rate by 25 bps to 2.50% in October Before Dec 9 Hike",
+    excerpt: "Following seven consecutive holds at 2.25% between January and September 2026, the Bank of Canada began autumn tightening with a 25-basis-point increase to 2.50% on October 28, 2026 before raising again to 2.75% on December 9.",
     imageUrl: "/images/news/boc_policy.jpg",
     link: "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
     pubDate: "2026-10-28T14:00:00Z",
     source: "Bank of Canada",
     country: "CA",
     category: "rates",
-    keyTakeaway: "Variable-rate mortgages and HELOC balances now price off a 4.70% chartered bank prime rate ahead of December 9.",
+    keyTakeaway: "Cumulative Q4 tightening (+50 bps total) lifted prime rates from 4.45% to 4.70% in October and 4.95% on December 9.",
   },
   {
     id: "cra-annual-indexation-2026",

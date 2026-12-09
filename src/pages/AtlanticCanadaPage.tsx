@@ -39,8 +39,8 @@ const ATLANTIC_BENCHMARKS: ProvinceBenchmark[] = [
     generalCorpRate: "14.0% (29.0% combined)",
     transferTaxEn: "1.0% provincial RPTT (no broad first-time buyer rebate)",
     transferTaxFr: "1,0 % DTIM provincial (aucun rabais général 1er acheteur)",
-    probateFeeEn: "$5 per $1,000 (~0.5%) on estate assets over $20,000",
-    probateFeeFr: "5 $ par 1 000 $ (~0,5 %) au-delà de 20 000 $",
+    probateFeeEn: "$200 (<= $20k), $5/$1,000 ($20k–$100k), + $15/$1,000 (1.5%) > $100,000",
+    probateFeeFr: "200 $ (<= 20 k$), 5 $/1 000 $ (20–100 k$), + 15 $/1 000 $ (1,5 %) > 100 000 $",
   },
   {
     provinceEn: "Nova Scotia (Halifax Regional Municipality & Province-Wide)",
@@ -96,15 +96,15 @@ export const AtlanticCanadaPage: React.FC = () => {
         },
         {
           q: "Quel est le taux d'impôt des petites entreprises (SPCC) au Nouveau-Brunswick en 2026 ?",
-          a: "Une société privée sous contrôle canadien (SPCC) admissible bénéficie d'un taux provincial de 2,5 % au Nouveau-Brunswick sur les premiers 500 000 $ de revenu actif d'entreprise, soit un taux combiné fédéral-provincial de 11,5 %. Toutefois, si le revenu de placement passif de la société dépasse 50 000 $, cette limite de 500 000 $ diminue de 5 $ pour chaque dollar excédentaire, faisant passer le taux jusqu'à 29,0 %.",
+          a: "Une société privée sous contrôle canadien (SPCC) admissible bénéficie d'un taux provincial de 2,5 % au Nouveau-Brunswick sur les premiers 500 000 $ de revenu actif d'entreprise, soit un taux combiné de 11,5 % (9,0 % fédéral + 2,5 % N.-B.). Si le revenu passif dépasse 50 000 $, seule la portion fédérale diminue de 5 $ par dollar (haussant le taux combiné jusqu'à 17,5 % sur la tranche jusqu'à 500 k$, puis 29,0 % au-delà).",
         },
         {
           q: "Comment éviter les frais d'homologation élevés en Nouvelle-Écosse et au Nouveau-Brunswick ?",
-          a: "Le Nouveau-Brunswick facture 5 $ par 1 000 $ (~0,5 %) au-delà de 20 000 $ d'actifs passant par la succession, tandis que la Nouvelle-Écosse atteint 16,95 $ par 1 000 $ (~1,695 %) au-delà de 100 000 $. Désigner directement des bénéficiaires sur vos polices d'assurance vie, contrats de fonds distincts, CELI et REER permet à ces capitaux d'être versés directement aux survivants sans passer par le tribunal d'homologation.",
+          a: "Depuis la réforme du Nouveau-Brunswick (en vigueur le 12 juin 2026), les frais d'homologation atteignent 600 $ sur les premiers 100 000 $ puis 15 $ par 1 000 $ (1,5 %) au-delà de 100 000 $, tandis que la Nouvelle-Écosse facture ~1,695 % au-delà de 100 000 $. Désigner directement des bénéficiaires sur vos assurances vie, fonds distincts, CELI et REER permet d'éviter l'homologation.",
         },
         {
           q: "Comment l'impôt des particuliers et des sociétés en Nouvelle-Écosse affecte-t-il vos placements en 2026 ?",
-          a: "En Nouvelle-Écosse, le palier provincial supérieur de 21,0 % s'applique dès 157 124 $ de revenu imposable (atteignant 54,00 % combinés), ce qui réduit fortement le rendement net des CPG imposables. Côté affaires, la province offre le plafond PME le plus élevé au Canada à 700 000 $ (1,5 % N.-É. : 10,5 % combinés <= 500 k$ et 16,5 % de 500 k$ à 700 k$), mais les revenus passifs corporatifs subissent un taux initial de 52,67 %.",
+          a: "En Nouvelle-Écosse, le palier provincial supérieur de 21,0 % s'applique dès 157 124 $ de revenu imposable (atteignant 54,00 % combinés), ce qui réduit fortement le rendement net des CPG imposables. Côté affaires, la province offre un plafond PME de 700 000 $ (1,5 % N.-É. : 10,5 % combinés <= 500 k$ et 16,5 % de 500 k$ à 700 k$), mais les revenus passifs subissent 52,67 % initial et réduisent le plafond de 700 k$ selon un ratio de 7:1.",
         },
       ]
     : [
@@ -114,15 +114,15 @@ export const AtlanticCanadaPage: React.FC = () => {
         },
         {
           q: "What is the New Brunswick small business corporate tax rate on a CCPC?",
-          a: "Qualifying Canadian-controlled private corporations in New Brunswick pay a 2.5% provincial small business rate plus 9.0% federal, creating an 11.5% combined tax rate on the first $500,000 of active business income. If corporate passive investment income exceeds $50,000, the $500,000 ceiling grinds down by $5 per $1, shifting income to the 29.0% general corporate rate.",
+          a: "Qualifying Canadian-controlled private corporations in New Brunswick pay a 2.5% provincial small business rate plus 9.0% federal, creating an 11.5% combined tax rate on the first $500,000 of active business income. Because New Brunswick decoupled from the federal passive income grind, passive income from $50k–$150k removes only the 6.0% federal SBD (raising combined tax up to 17.5% within $500k, and 29.0% above $500k).",
         },
         {
           q: "How do probate fees compare between New Brunswick and Nova Scotia?",
-          a: "New Brunswick assesses $5 per $1,000 (0.5%) on probated estate value above $20,000, while Nova Scotia climbs to $16.95 per $1,000 (~1.695%) above $100,000. Naming direct beneficiaries on TFSA, RRSP, life insurance, and segregated fund contracts allows proceeds to bypass the estate probate calculation and reach heirs faster.",
+          a: "Under New Brunswick's June 12, 2026 Probate Court Act amendments, fees run $200 up to $20k, $5/$1,000 from $20k–$100k ($600 at $100k), and $15 per $1,000 (1.5%) above $100,000, while Nova Scotia climbs to $16.95 per $1,000 (~1.695%) above $100,000. Naming direct beneficiaries on TFSA, RRSP, life insurance, and segregated fund contracts allows proceeds to bypass probate and reach heirs faster.",
         },
         {
           q: "How do Nova Scotia tax brackets and the $700,000 CCPC limit change investing decisions?",
-          a: "Nova Scotia's top 21.0% provincial personal tax bracket starts at $157,124 (reaching 54.00% combined above $258,482), cutting taxable 4.5% GIC returns roughly in half unless sheltered in a TFSA ($7,500 in 2027), FHSA, or RRSP. For incorporated Halifax and Nova Scotia owners, the 1.5% provincial small business rate covers up to $700,000 (10.5% combined <=$500k; 16.5% $500k–$700k), whereas passive corporate returns face 52.67% initial tax and the $50k AAII grind.",
+          a: "Nova Scotia's top 21.0% provincial personal tax bracket starts at $157,124 (reaching 54.00% combined above $258,482), cutting taxable 4.5% GIC returns roughly in half unless sheltered in a TFSA ($7,500 in 2027), FHSA, or RRSP. For incorporated Halifax and Nova Scotia owners, the 1.5% provincial small business rate covers up to $700,000 (10.5% combined <=$500k; 16.5% $500k–$700k), whereas passive corporate returns face 52.67% initial tax and grind both federal ($500k at 5:1) and NS ($700k at 7:1) limits to zero at $150k AAII.",
         },
         {
           q: "How much cash buffer do Atlantic Immigration Program (AIP) newcomers actually need in Moncton or Halifax?",
@@ -134,15 +134,15 @@ export const AtlanticCanadaPage: React.FC = () => {
     ? [
         "Liste de vérification financière 2026 : Dieppe, N.-B. et Canada atlantique",
         "1. Immobilier N.-B. : prévoir 1,0 % de droits de transfert à la clôture (aucune exemption 1er acheteur) + cumul CELIAPP (40 k$) et RAP (60 k$).",
-        "2. SPCC au N.-B. : taux combiné de 11,5 % jusqu'à 500 000 $, surveiller le seuil de 50 000 $ de revenus passifs (art. 125(5.1)).",
-        "3. Successions : N.-B. 0,5 % et N.-É. ~1,695 % en homologation. Vérifier les bénéficiaires désignés (CELI, REER, assurances, fonds distincts).",
+        "2. SPCC au N.-B. : taux combiné de 11,5 % jusqu'à 500 000 $, surveiller le seuil fédéral de 50 000 $ de revenus passifs (art. 125(5.1)).",
+        "3. Successions : N.-B. 1,5 % (> 100 k$ dès juin 2026) et N.-É. ~1,695 % en homologation. Vérifier les bénéficiaires désignés (CELI, REER, assurances, fonds distincts).",
         "4. Nouveaux arrivants (PICA) : bâtir un historique de crédit canadien dès la 1re semaine et soumettre les lettres d'expérience automobile.",
       ].join("\n")
     : [
         "2026 Dieppe, NB & Atlantic Canada Financial Planning Checklist",
         "1. New Brunswick Closing Cash: Budget 1.0% provincial Real Property Transfer Tax (no NB first-time buyer rebate) and combine $40k FHSA + $60k HBP.",
-        "2. NB Corporate Strategy: Protect the 11.5% combined small business tax rate by tracking the $50,000 passive income threshold under ITA 125(5.1).",
-        "3. Probate Exposure: NB (~0.5%) and NS (~1.695%) estate probate fees apply to un-named estate assets. Review beneficiary designations regularly.",
+        "2. NB Corporate Strategy: Protect the 11.5% combined small business tax rate by tracking the $50,000 federal passive income threshold under ITA 125(5.1).",
+        "3. Probate Exposure: NB (1.5% >$100k eff. Jun 2026) and NS (~1.695%) estate probate fees apply to un-named estate assets. Review beneficiary designations regularly.",
         "4. AIP Settlement Runway: Bring foreign driving experience letters for insurance discounts and open a newcomer credit account in week one.",
       ].join("\n");
 
@@ -295,8 +295,8 @@ export const AtlanticCanadaPage: React.FC = () => {
               </h3>
               <p className="small text-[#46423a] leading-relaxed">
                 {isFr
-                  ? "En Nouvelle-Écosse (1,5 % jusqu'à 700 k$) comme au N.-B. (2,5 % jusqu'à 500 k$), dépasser 50 000 $ de revenus passifs réduit votre DPE alors que les placements passifs subissent plus de 50 % d'impôt initial."
-                  : "Nova Scotia extends its 1.5% SBD to $700k (10.5% <=$500k; 16.5% $500k–$700k), while corporate passive income still faces 52.67% tax in NS and triggers the $50k AAII grind across both NB and NS."}
+                  ? "En Nouvelle-Écosse (1,5 % jusqu'à 700 k$, réduit 7:1) comme au N.-B. (2,5 % jusqu'à 500 k$, découplé au provincial), dépasser 50 000 $ de revenus passifs réduit votre DPE fédérale alors que les placements passifs subissent 52,67 % d'impôt initial."
+                  : "Nova Scotia extends its 1.5% SBD to $700k (grinding 7:1 to $0 at $150k AAII), while NB retains its 2.5% provincial SBD up to $500k. Across both provinces, corporate passive income faces 52.67% initial tax and triggers the $50k federal 5:1 grind."}
               </p>
             </div>
 
@@ -307,8 +307,8 @@ export const AtlanticCanadaPage: React.FC = () => {
               </div>
               <h3 className="h3 text-[#1c1b18]">
                 {isFr
-                  ? "0,5 % au N.-B. jusqu'à ~1,695 % en Nouvelle-Écosse"
-                  : "Probate fees range from 0.5% in NB up to ~1.695% in Nova Scotia"}
+                  ? "Jusqu'à 1,5 % au N.-B. (>100 k$) et ~1,695 % en N.-É."
+                  : "Probate fees climb to 1.5% in NB (>$100k) and ~1.695% in NS"}
               </h3>
               <p className="small text-[#46423a] leading-relaxed">
                 {isFr

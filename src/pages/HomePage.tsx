@@ -468,15 +468,15 @@ export const HomePage: React.FC = () => {
 
             <div className="space-y-2 border-t border-[#d6c298]/25 pt-4">
               <span className="text-xs font-medium text-[#d6c298] block">
-                {isFr ? "Banque du Canada • 9 déc." : "Bank of Canada • Dec 9 Decision"}
+                {isFr ? "Banque du Canada • 9 déc. 2026" : "Bank of Canada • Dec 9 Hike"}
               </span>
               <h3 className="font-serif text-xl text-white">
-                {isFr ? "Taux directeur à 2,50 % (Préf. 4,70 %)" : "Overnight Rate at 2.50% (Prime 4.70%)"}
+                {isFr ? "Taux directeur à 2,75 % (Préf. 4,95 %)" : "Overnight Rate at 2.75% (Prime 4.95%)"}
               </h3>
               <p className="small text-[#ece6da]/85">
                 {isFr
-                  ? "Après la hausse de 25 pb du 28 oct., la dernière décision 2026 aura lieu le 9 déc. Vérifiez votre prêt variable et vos offres de renouvellement 120 jours à l'avance."
-                  : "Following Oct 28's 25 bps hike, the final 2026 rate decision lands Dec 9. Stress-test variable cash flow and compare written fixed quotes 120 days early."}
+                  ? "Deuxième hausse de +25 pb portant le préférentiel à 4,95 %. Voyez l'impact sur les emprunteurs variables, marges HELOC, renouvellements et acheteurs."
+                  : "Second +25 bps hike lifts prime to 4.95% (+50 bps in Q4). See what it means for existing variable/HELOC owners and prospective homebuyers."}
               </p>
             </div>
 
@@ -511,7 +511,7 @@ export const HomePage: React.FC = () => {
                 to={`${prefix}/insights/bank-of-canada-rate-decision-mortgage-renewal-playbook`}
                 className="underline decoration-[#d6c298]/50 hover:text-white"
               >
-                {isFr ? "BdC 9 déc. & Hypothèques" : "BoC Dec 9 & Renewals"}
+                {isFr ? "BdC 2,75 % : Acheteurs & Propriétaires" : "BoC 2.75%: Buyers & Homeowners"}
               </Link>
               {" · "}
               <Link
