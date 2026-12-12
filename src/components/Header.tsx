@@ -4,7 +4,7 @@ import { BrandMark } from "./BrandMark.tsx";
 import { Menu, X, ChevronDown, ArrowRight, Phone, Mail, Globe } from "lucide-react";
 import { siteConfig, getCtaLabel, getSecondaryCtaLabel } from "../config/site.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
-import { trackBookingClick } from "../lib/track.ts";
+import { trackBookingClick, trackContactClick } from "../lib/track.ts";
 
 export const Header: React.FC = () => {
   const { language } = useLanguage();
@@ -65,6 +65,22 @@ export const Header: React.FC = () => {
     {
       label: isFr ? "Tous les simulateurs" : "All Planning Calculators",
       href: `${prefix}/calculators`,
+    },
+    {
+      label: isFr ? "Simulateur nouveaux arrivants" : "Newcomer Runway Calculator",
+      href: `${prefix}/calculators/newcomer-runway`,
+    },
+    {
+      label: isFr ? "Choc de renouvellement hypothécaire" : "Mortgage Renewal Shock",
+      href: `${prefix}/calculators/mortgage-renewal`,
+    },
+    {
+      label: isFr ? "Comparateur CELI vs REER" : "TFSA vs. RRSP Arbitrage",
+      href: `${prefix}/calculators/tfsa-vs-rrsp`,
+    },
+    {
+      label: isFr ? "Revenus passifs SPCC (50 k$)" : "CCPC $50k Passive Grind",
+      href: `${prefix}/calculators/ccpc-passive-income`,
     },
     {
       label: isFr ? "Calculateur d'IMR fédéral" : "Federal AMT Calculator",
@@ -586,14 +602,22 @@ export const Header: React.FC = () => {
                 {siteConfig.publicPhone && (
                   <div className="flex items-center gap-2">
                     <Phone className="w-3.5 h-3.5 text-[#75581f]" aria-hidden="true" />
-                    <a href={`tel:${siteConfig.publicPhone.replace(/\s+/g, "")}`}>
+                    <a
+                      href={`tel:${siteConfig.publicPhone.replace(/\s+/g, "")}`}
+                      onClick={() => trackContactClick("phone", "mobile_menu")}
+                    >
                       {siteConfig.publicPhone}
                     </a>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-[#75581f]" aria-hidden="true" />
-                  <a href={`mailto:${siteConfig.publicEmail}`}>{siteConfig.publicEmail}</a>
+                  <a
+                    href={`mailto:${siteConfig.publicEmail}`}
+                    onClick={() => trackContactClick("email", "mobile_menu")}
+                  >
+                    {siteConfig.publicEmail}
+                  </a>
                 </div>
               </div>
             </div>

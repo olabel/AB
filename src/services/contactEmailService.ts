@@ -753,10 +753,10 @@ export async function processContactSubmission(
   }
 
   if (isCalculator && !firstName) {
-    firstName = "Reader";
+    firstName = "Prospective Client";
   }
   if (isCalculator && !province) {
-    province = "National (Canada & US)";
+    province = "New Brunswick";
   }
 
   const PROVINCE_MAP: Record<string, string> = {

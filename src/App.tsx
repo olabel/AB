@@ -116,6 +116,10 @@ export async function preloadRoute(rawPathname: string): Promise<void> {
     await importAmtCalculatorPage();
     return;
   }
+  if (normalized.startsWith("/calculators/")) {
+    await importCalculatorsPage();
+    return;
+  }
   if (normalized === "/investing/islamic-equity") {
     await importIslamicInvestingPage();
     return;
@@ -266,6 +270,10 @@ function AppShell() {
       <Route path="/atlantic-canada" element={<AtlanticCanadaPage />} />
       <Route path="/ontario" element={<OntarioPage />} />
       <Route path="/calculators" element={<CalculatorsPage />} />
+      <Route path="/calculators/newcomer-runway" element={<CalculatorsPage defaultTab="newcomer" />} />
+      <Route path="/calculators/mortgage-renewal" element={<CalculatorsPage defaultTab="mortgage" />} />
+      <Route path="/calculators/tfsa-vs-rrsp" element={<CalculatorsPage defaultTab="tfsa-rrsp" />} />
+      <Route path="/calculators/ccpc-passive-income" element={<CalculatorsPage defaultTab="ccpc-passive" />} />
       <Route path="/calculators/amt" element={<AmtCalculatorPage />} />
       <Route path="/costly-blindspots" element={<CostlyBlindspotsPage />} />
       <Route path="/contact" element={<ContactPage />} />
@@ -286,6 +294,10 @@ function AppShell() {
       <Route path="/fr/atlantic-canada" element={<AtlanticCanadaPage />} />
       <Route path="/fr/ontario" element={<OntarioPage />} />
       <Route path="/fr/calculators" element={<CalculatorsPage />} />
+      <Route path="/fr/calculators/newcomer-runway" element={<CalculatorsPage defaultTab="newcomer" />} />
+      <Route path="/fr/calculators/mortgage-renewal" element={<CalculatorsPage defaultTab="mortgage" />} />
+      <Route path="/fr/calculators/tfsa-vs-rrsp" element={<CalculatorsPage defaultTab="tfsa-rrsp" />} />
+      <Route path="/fr/calculators/ccpc-passive-income" element={<CalculatorsPage defaultTab="ccpc-passive" />} />
       <Route path="/fr/calculators/amt" element={<AmtCalculatorPage />} />
       <Route path="/fr/costly-blindspots" element={<CostlyBlindspotsPage />} />
       <Route path="/fr/contact" element={<ContactPage />} />

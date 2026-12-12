@@ -239,7 +239,59 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
       "Estimate whether Canada's alternative minimum tax applies to you. Free calculator for capital gains, dividends, donations and carry-forward.",
     heading: "Alternative Minimum Tax (AMT) Calculator Canada",
     summary:
-      "Model how post-2024 federal AMT reforms (Bills C-59 and C-69) affect capital gains, dividends, charitable donations, and 7-year recovery.",
+      "Model how post-2024 federal AMT reforms (Bills C-59 and C-69) affect capital gains, dividends, donations, and 7-year recovery.",
+    priority: "0.9",
+    changefreq: "weekly",
+  },
+  {
+    path: "/calculators/newcomer-runway",
+    basePath: "/calculators/newcomer-runway",
+    lang: "en-CA",
+    title: "Newcomer Cash Runway Calculator Canada | Ahmed Bello",
+    description:
+      "Calculate your first-year settlement cash buffer in Canada during credential verification, licensing exams, and household transition.",
+    heading: "Newcomer First-Year Cash Runway Calculator",
+    summary:
+      "Plan emergency liquidity for internationally trained professionals and newcomers navigating Canadian settlement timelines.",
+    priority: "0.9",
+    changefreq: "weekly",
+  },
+  {
+    path: "/calculators/mortgage-renewal",
+    basePath: "/calculators/mortgage-renewal",
+    lang: "en-CA",
+    title: "Mortgage Renewal Shock Calculator Canada | Ahmed Bello",
+    description:
+      "Measure your Canadian mortgage renewal payment shock at 2.75% BoC policy rate (4.95% prime) and compare prepaying vs keeping TFSA reserves.",
+    heading: "Canadian Mortgage Renewal Shock & TFSA Trade-Off Analyzer",
+    summary:
+      "Calculate monthly mortgage payment changes on renewal and weigh prepaying principal against preserving tax-free TFSA compounding.",
+    priority: "0.9",
+    changefreq: "weekly",
+  },
+  {
+    path: "/calculators/tfsa-vs-rrsp",
+    basePath: "/calculators/tfsa-vs-rrsp",
+    lang: "en-CA",
+    title: "TFSA vs RRSP Tax Arbitrage Calculator | Ahmed Bello",
+    description:
+      "Compare TFSA ($7,500 2027 cap) vs RRSP ($35,390) after-tax retirement wealth using your current and expected future marginal tax rates.",
+    heading: "TFSA vs. RRSP Marginal Tax Rate Comparison Calculator",
+    summary:
+      "Model after-tax terminal wealth between TFSA and RRSP contributions with automatic refund reinvestment and OAS impact context.",
+    priority: "0.9",
+    changefreq: "weekly",
+  },
+  {
+    path: "/calculators/ccpc-passive-income",
+    basePath: "/calculators/ccpc-passive-income",
+    lang: "en-CA",
+    title: "CCPC $50k Passive Income Grind Calculator | Ahmed Bello",
+    description:
+      "Calculate your federal 5:1 Small Business Deduction clawback above $50,000 AAII across Ontario, New Brunswick, and Nova Scotia.",
+    heading: "CCPC $50,000 Passive Income & SBD Grind Calculator",
+    summary:
+      "Quantify Subsection 125(5.1) Small Business Deduction erosion and extra corporate tax across decoupled (ON, NB) and NS rules.",
     priority: "0.9",
     changefreq: "weekly",
   },
@@ -565,6 +617,58 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     heading: "Calculateur d'Impôt Minimum de Remplacement (IMR)",
     summary:
       "Évaluez l'impact des règles fédérales de l'IMR (projets de loi C-59 et C-69) sur vos gains, dividendes et crédits de report.",
+    priority: "0.86",
+    changefreq: "weekly",
+  },
+  {
+    path: "/fr/calculators/newcomer-runway",
+    basePath: "/calculators/newcomer-runway",
+    lang: "fr-CA",
+    title: "Calculateur Coussin Nouveaux Arrivants | Ahmed Bello",
+    description:
+      "Estimez la réserve financière requise durant votre première année d'établissement et la reconnaissance de vos titres au Canada.",
+    heading: "Simulateur de Trésorerie pour Nouveaux Arrivants",
+    summary:
+      "Calculez le coussin de liquidité requis pendant vos examens d'équivalence et votre intégration au Canada.",
+    priority: "0.86",
+    changefreq: "weekly",
+  },
+  {
+    path: "/fr/calculators/mortgage-renewal",
+    basePath: "/calculators/mortgage-renewal",
+    lang: "fr-CA",
+    title: "Calculateur Renouvellement Hypothécaire | Ahmed Bello",
+    description:
+      "Mesurez le choc de renouvellement hypothécaire au Canada (taux directeur BdC à 2,75 %) et comparez remboursement anticipé vs CELI.",
+    heading: "Analyseur de Choc de Renouvellement Hypothécaire",
+    summary:
+      "Simulez la hausse des mensualités hypothécaires et le coût d'opportunité de liquider un CELI pour rembourser du capital.",
+    priority: "0.86",
+    changefreq: "weekly",
+  },
+  {
+    path: "/fr/calculators/tfsa-vs-rrsp",
+    basePath: "/calculators/tfsa-vs-rrsp",
+    lang: "fr-CA",
+    title: "Calculateur Fiscal CELI vs REER | Ahmed Bello",
+    description:
+      "Comparez CELI (7 500 $ en 2027) et REER (35 390 $) après impôt selon votre taux marginal actuel et celui anticipé à la retraite.",
+    heading: "Comparateur Fiscal CELI vs REER",
+    summary:
+      "Comparez la valeur nette à la retraite entre CELI et REER avec réinvestissement du remboursement d'impôt.",
+    priority: "0.86",
+    changefreq: "weekly",
+  },
+  {
+    path: "/fr/calculators/ccpc-passive-income",
+    basePath: "/calculators/ccpc-passive-income",
+    lang: "fr-CA",
+    title: "Calculateur Revenus Passifs SPCC 50 k$ | Ahmed Bello",
+    description:
+      "Calculez l'érosion 5:1 de la DPE au-delà de 50 000 $ de revenus passifs au Nouveau-Brunswick, en Ontario et en Nouvelle-Écosse.",
+    heading: "Calculateur du Plafond de Revenus Passifs SPCC (50 000 $)",
+    summary:
+      "Quantifiez la réduction fédérale 5:1 de la DPE et l'impôt corporatif additionnel au N.-B., en Ontario et en Nouvelle-Écosse.",
     priority: "0.86",
     changefreq: "weekly",
   },
@@ -985,7 +1089,7 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     seoTitle: "BdC à 2,75 % : acheteurs & propriétaires",
     title: "Taux directeur à 2,75 % (préf. 4,95 %) : impact pour acheteurs et propriétaires",
     description:
-      "Après la hausse du 9 déc. 2026 à 2,75 % (préf. 4,95 %), voyez l'effet sur prêts variables, marges HELOC, renouvellements et test de résistance des acheteurs.",
+      "Hausse BdC à 2,75 % (préf. 4,95 %) du 9 déc. 2026 : impact sur prêts variables, marges HELOC, renouvellements 2027 et test de résistance des acheteurs.",
   },
   "2027-ccpc-salary-vs-dividends-lower-cpp-rate": {
     seoTitle: "SPCC 2027 : salaire vs dividendes (5,75 %)",
@@ -1043,7 +1147,18 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
   },
 };
 
-export const TRANSLATED_FR_ARTICLE_SLUGS = new Set<string>([]);
+export const TRANSLATED_FR_ARTICLE_SLUGS = new Set<string>([
+  "dieppe-moncton-first-time-homebuyer-fhsa-nb-rebates",
+  "new-brunswick-ccpc-corporate-tax-small-business-strategy",
+  "atlantic-canada-newcomer-aip-money-guide",
+  "bank-of-canada-rate-decision-mortgage-renewal-playbook",
+  "tfsa-vs-rrsp",
+  "fhsa-explained",
+  "canadian-financial-planning-prepare-for-and-against",
+  "how-to-calculate-tfsa-contribution-room-avoid-cra-penalty",
+  "resp-basics",
+  "halal-tfsa-rrsp-fhsa-investing-canada",
+]);
 
 export function isFrenchArticleTranslated(slug: string): boolean {
   return TRANSLATED_FR_ARTICLE_SLUGS.has(slug);

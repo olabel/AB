@@ -33,6 +33,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
   const uid = useId();
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
+  const [province, setProvince] = useState("New Brunswick");
   const [optInBriefings, setOptInBriefings] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -68,10 +69,10 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          firstName: firstName.trim() || "Reader",
+          firstName: firstName.trim() || (isFr ? "Client potentiel" : "Prospective Client"),
           email: cleanEmail,
           topic: topic || "calculator",
-          province: "National (Canada & US)",
+          province: province || "New Brunswick",
           message: summaryText
             ? `Calculated Plan: ${calculatorName}\n\nSummary Breakdown:\n${summaryText}`
             : `Request for: ${calculatorName}`,
@@ -177,7 +178,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
               <span>{getCtaLabel(isFr)}</span>
             </a>
             <a
-              href={`mailto:${siteConfig.publicEmail}?subject=${encodeURIComponent(`Plan: ${calculatorName}`)}&body=${encodeURIComponent(`Reader: ${firstName || "Reader"} (${email})\n\n${summaryText}`)}`}
+              href={`mailto:${siteConfig.publicEmail}?subject=${encodeURIComponent(`Plan: ${calculatorName}`)}&body=${encodeURIComponent(`Prospective Client: ${firstName || "Not provided"} (${email})\nProvince: ${province}\n\n${summaryText}`)}`}
               className="text-xs text-[#d6c298] hover:text-white underline inline-flex items-center gap-1 py-1"
             >
               <Mail className="w-3.5 h-3.5" />
@@ -224,7 +225,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label
                 htmlFor={`calc-name-${uid}`}
@@ -260,6 +261,36 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
                 placeholder={isFr ? "sarah@exemple.ca" : "sarah@example.ca"}
                 className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor={`calc-province-${uid}`}
+                className="block text-[0.72rem] font-semibold text-[#46423a] mb-1"
+              >
+                {isFr ? "Province / Territoire" : "Province / Territory"}
+              </label>
+              <select
+                id={`calc-province-${uid}`}
+                name="province"
+                value={province}
+                onChange={(e) => setProvince(e.target.value)}
+                className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+              >
+                <option value="New Brunswick">{isFr ? "Nouveau-Brunswick" : "New Brunswick"}</option>
+                <option value="Alberta">Alberta</option>
+                <option value="Ontario">Ontario</option>
+                <option value="Nova Scotia">{isFr ? "Nouvelle-Écosse" : "Nova Scotia"}</option>
+                <option value="Prince Edward Island">{isFr ? "Île-du-Prince-Édouard" : "Prince Edward Island"}</option>
+                <option value="Newfoundland and Labrador">{isFr ? "Terre-Neuve-et-Labrador" : "Newfoundland and Labrador"}</option>
+                <option value="Quebec">{isFr ? "Québec" : "Quebec"}</option>
+                <option value="British Columbia">{isFr ? "Colombie-Britannique" : "British Columbia"}</option>
+                <option value="Manitoba">Manitoba</option>
+                <option value="Saskatchewan">Saskatchewan</option>
+                <option value="Northwest Territories">{isFr ? "Territoires du Nord-Ouest" : "Northwest Territories"}</option>
+                <option value="Yukon">Yukon</option>
+                <option value="Nunavut">Nunavut</option>
+              </select>
             </div>
           </div>
 

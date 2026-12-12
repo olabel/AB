@@ -30,8 +30,20 @@ import { trackBookingClick, trackCtaClick } from "../lib/track.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { SEO } from "../components/SEO.tsx";
 import { ARTICLE_FR_SEO, isFrenchArticleTranslated } from "../config/seoMetadata.ts";
+import { localizeArticle } from "../content/articleFrTranslations.ts";
 import { buildRouteJsonLd } from "../config/schema.ts";
 import { NotFoundPage } from "./NotFoundPage.tsx";
+
+const ARTICLES_WITH_INLINE_WIDGET = new Set<string>([
+  "fhsa-explained",
+  "tfsa-vs-rrsp",
+  "tfsa-vs-rrsp-vs-fhsa-which-to-maximize-first",
+  "after-tax-investing-tfsa-rrsp-vs-taxable-gic-yield",
+  "resp-basics",
+  "new-to-canada-money-basics",
+  "internationally-trained-doctors-nurses-first-year",
+  "pension-commuted-value-transfer-par-tax-planning",
+]);
 
 const CATEGORY_LABELS_FR: Record<string, string> = {
   "registered-accounts": "Comptes enregistrés canadiens",
@@ -72,10 +84,14 @@ export const ArticlePage: React.FC = () => {
   const [loadedArticle, setLoadedArticle] = useState<Article | undefined>(() =>
     getCachedArticle(slug)
   );
-  const article =
+  const rawArticle =
     loadedArticle && loadedArticle.slug === slug
       ? loadedArticle
       : getCachedArticle(slug);
+  const article = useMemo(
+    () => (rawArticle ? localizeArticle(rawArticle, isFr) : undefined),
+    [rawArticle, isFr]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -135,6 +151,7 @@ export const ArticlePage: React.FC = () => {
       heading: localizedTitle,
       isFr,
       article,
+      faqs: article.faqs,
     });
   }, [prefix, article, isUntranslatedFrArticle, localizedSeoTitle, localizedDescription, localizedTitle, isFr]);
 
@@ -1249,6 +1266,52 @@ export const ArticlePage: React.FC = () => {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
+              </div>
+            )}
+
+            {/* 8b. Contextual Micro-Conversion Checklist / Summary Capture (on guides without embedded widgets) */}
+            {!ARTICLES_WITH_INLINE_WIDGET.has(article.slug) && (
+              <div className="no-print">
+                <CalculatorLeadCapture
+                  calculatorName={localizedTitle}
+                  analyticsCalculatorName={`guide_${article.slug}`}
+                  analyticsTopic={article.slug}
+                  topic={article.contactTopic}
+                  summaryText={[
+                    `${isFr ? "Guide" : "Guide"}: ${localizedTitle} (${siteConfig.siteUrl}${prefix}${article.url})`,
+                    ...(article.checklist?.items?.length
+                      ? [
+                          `\n${article.checklist.title}:`,
+                          ...article.checklist.items.map((item) => `- ${item}`),
+                        ]
+                      : [
+                          `\n${isFr ? "Points essentiels" : "Key Takeaways"}:`,
+                          `- ${article.problem}`,
+                          ...(article.tradeoffs || []).slice(0, 2).map((item) => `- ${item}`),
+                        ]),
+                  ].join("\n")}
+                  customSubheading={
+                    isFr ? "Aide-mémoire gratuit par courriel" : "Free Action Checklist"
+                  }
+                  customHeading={
+                    isFr
+                      ? article.checklist
+                        ? "Recevoir cet aide-mémoire et les étapes clés par courriel"
+                        : "Recevoir cette synthèse et les points d'action par courriel"
+                      : article.checklist
+                        ? "Email me this action checklist & key steps"
+                        : "Email me this guide summary & key takeaways"
+                  }
+                  customButtonLabel={
+                    isFr
+                      ? article.checklist
+                        ? "M'envoyer la liste par courriel"
+                        : "M'envoyer cette synthèse"
+                      : article.checklist
+                        ? "Email Me This Checklist"
+                        : "Email Me This Summary"
+                  }
+                />
               </div>
             )}
 

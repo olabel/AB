@@ -16,7 +16,7 @@ import {
 import { SEO } from "../components/SEO.tsx";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { TurnstileWidget } from "../components/TurnstileWidget.tsx";
-import { trackLeadSubmit, trackBookingClick } from "../lib/track.ts";
+import { trackLeadSubmit, trackBookingClick, trackContactClick } from "../lib/track.ts";
 
 const PROVINCES_AND_TERRITORIES = [
   "Alberta",
@@ -356,14 +356,22 @@ export const ContactPage: React.FC = () => {
               </h3>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#2e4a3b]" />
-                <a href={`mailto:${siteConfig.publicEmail}`} className="underline text-[#2e4a3b] font-medium">
+                <a
+                  href={`mailto:${siteConfig.publicEmail}`}
+                  onClick={() => trackContactClick("email", "contact_page_sidebar")}
+                  className="underline text-[#2e4a3b] font-medium"
+                >
                   {siteConfig.publicEmail}
                 </a>
               </p>
               {siteConfig.publicPhone && (
                 <p className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-[#2e4a3b]" />
-                  <a href={`tel:${siteConfig.publicPhone.replace(/\s+/g, "")}`} className="underline text-[#2e4a3b] font-medium">
+                  <a
+                    href={`tel:${siteConfig.publicPhone.replace(/\s+/g, "")}`}
+                    onClick={() => trackContactClick("phone", "contact_page_sidebar")}
+                    className="underline text-[#2e4a3b] font-medium"
+                  >
                     {siteConfig.publicPhone}
                   </a>
                 </p>

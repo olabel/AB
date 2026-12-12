@@ -78,7 +78,7 @@ function getCoreBreadcrumbItems(
     return items;
   }
 
-  if (basePath === "/calculators/amt") {
+  if (basePath.startsWith("/calculators/")) {
     items.push({
       "@type": "ListItem",
       position: 2,
@@ -163,9 +163,12 @@ export function buildRouteJsonLd({
       { "@type": "City", name: "Halifax" },
       { "@type": "City", name: "Toronto" },
       { "@type": "City", name: "Ottawa" },
+      { "@type": "City", name: "Calgary" },
+      { "@type": "City", name: "Edmonton" },
       { "@type": "AdministrativeArea", name: "New Brunswick" },
-      { "@type": "AdministrativeArea", name: "Nova Scotia" },
+      { "@type": "AdministrativeArea", name: "Alberta" },
       { "@type": "AdministrativeArea", name: "Ontario" },
+      { "@type": "AdministrativeArea", name: "Nova Scotia" },
       { "@type": "AdministrativeArea", name: "Prince Edward Island" },
       { "@type": "AdministrativeArea", name: "Newfoundland and Labrador" },
       { "@type": "Country", name: "Canada" },
@@ -193,6 +196,30 @@ export function buildRouteJsonLd({
       "@id": `${SITE_URL}/#organization`,
     },
     url: `${SITE_URL}/`,
+    ...(siteConfig.credentials.licenceNumbers
+      ? {
+          hasCredential: [
+            {
+              "@type": "EducationalOccupationalCredential",
+              credentialCategory: "Provincial Insurance Licence",
+              name: "New Brunswick Life & Accident/Sickness Agent (#230005047)",
+              recognizedBy: { "@type": "GovernmentOrganization", name: "Financial and Consumer Services Commission (FCNB)" },
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              credentialCategory: "Provincial Insurance Licence",
+              name: "Alberta Life & Accident/Sickness Agent (#M-5193113-1763384-2024)",
+              recognizedBy: { "@type": "GovernmentOrganization", name: "Alberta Insurance Council (AIC)" },
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              credentialCategory: "Provincial Insurance Licence",
+              name: "Ontario Life & Accident/Sickness Agent (#24222448)",
+              recognizedBy: { "@type": "GovernmentOrganization", name: "Financial Services Regulatory Authority of Ontario (FSRA)" },
+            },
+          ],
+        }
+      : {}),
     ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
   };
 
@@ -364,7 +391,7 @@ export function buildRouteJsonLd({
         })),
       });
     }
-  } else if (basePath === "/calculators" || basePath === "/calculators/amt") {
+  } else if (basePath === "/calculators" || basePath.startsWith("/calculators/")) {
     // 4. Interactive Calculator WebApplication
     graph.push({
       "@type": "WebApplication",

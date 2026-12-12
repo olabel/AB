@@ -75,7 +75,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          firstName: firstName.trim() || (isFr ? "Lecteur" : "Reader"),
+          firstName: firstName.trim() || (isFr ? "Abonné" : "Subscriber"),
           email: cleanEmail,
           topic: "newsletter",
           message: `Newsletter subscription from page source: ${source}`,

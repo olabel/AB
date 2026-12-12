@@ -40,7 +40,7 @@ export const disclosuresData: LegalPageData = {
       number: "03",
       title: "Licences and where I can help",
       content: [
-        "Financial products and services can be offered only in Canadian provinces and territories where the professional is duly licensed and only for authorized solutions.",
+        "Financial products and services can be offered only in Canadian provinces and territories where the professional is duly licensed and only for authorized solutions. Ahmed Bello holds active Life and Accident & Sickness insurance licences in New Brunswick (FCNB #230005047), Alberta (AIC #M-5193113-1763384-2024), and Ontario (FSRA #24222448).",
         "Educational content on this site is accessible to everyone, but availability of individual consultations or solutions depends on provincial licensing. If I cannot assist in your specific province, I will clearly let you know."
       ]
     },
@@ -362,7 +362,7 @@ export const disclosuresDataFr: LegalPageData = {
       number: "03",
       title: "Agréments et juridictions autorisées",
       content: [
-        "Les produits et services financiers ne peuvent être proposés que dans les provinces et territoires canadiens où le professionnel est titulaire d'un permis d'exercice en règle auprès du régulateur provincial concerné (par exemple la FCSC au Nouveau-Brunswick, l'ARSF en Ontario, l'AIC en Alberta, ou l'AMF au Québec).",
+        "Les produits et services financiers ne peuvent être proposés que dans les provinces et territoires canadiens où le professionnel est titulaire d'un permis d'exercice en règle auprès du régulateur provincial concerné. Ahmed Bello est titulaire de permis d'assurance vie et accidents/maladie au Nouveau-Brunswick (FCNB n° 230005047), en Alberta (AIC n° M-5193113-1763384-2024) et en Ontario (ARSF n° 24222448).",
         "Les ressources éducatives de ce site sont librement accessibles à tous, mais la disponibilité des consultations individuelles et des solutions dépend des autorisations provinciales en vigueur. Si je ne suis pas habilité à intervenir dans votre juridiction, je vous en informerai avec une totale transparence."
       ]
     },

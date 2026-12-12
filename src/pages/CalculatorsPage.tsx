@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { SEO } from "../components/SEO.tsx";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { NewcomerPlanningCalculator } from "../components/NewcomerPlanningCalculator.tsx";
 import { CalculatorLeadCapture } from "../components/CalculatorLeadCapture.tsx";
-import { trackBookingClick, trackCalculatorCompleted } from "../lib/track.ts";
+import { trackBookingClick, trackCalculatorCompleted, trackCalculatorTabSwitch } from "../lib/track.ts";
 import { siteConfig, getCtaLabel } from "../config/site.ts";
 import { getTaxParametersForYear } from "../config/taxParameters.ts";
+import { getBasePath, getCoreRouteSeo } from "../config/seoMetadata.ts";
+import { buildRouteJsonLd } from "../config/schema.ts";
 import {
   Calculator,
   Compass,
@@ -25,6 +27,22 @@ import {
 
 export type CalculatorTab = "newcomer" | "mortgage" | "tfsa-rrsp" | "ccpc-passive";
 
+const TAB_TO_ROUTE_SLUG: Record<CalculatorTab, string> = {
+  newcomer: "newcomer-runway",
+  mortgage: "mortgage-renewal",
+  "tfsa-rrsp": "tfsa-vs-rrsp",
+  "ccpc-passive": "ccpc-passive-income",
+};
+
+function getTabFromPathname(pathname: string): CalculatorTab | null {
+  const base = getBasePath(pathname);
+  if (base === "/calculators/newcomer-runway") return "newcomer";
+  if (base === "/calculators/mortgage-renewal") return "mortgage";
+  if (base === "/calculators/tfsa-vs-rrsp") return "tfsa-rrsp";
+  if (base === "/calculators/ccpc-passive-income") return "ccpc-passive";
+  return null;
+}
+
 /**
  * Future value of an annuity due: annual contributions made at the START of each year.
  * FV = annual * (1 + rate) * ((1 + rate)^years - 1) / rate
@@ -35,13 +53,22 @@ export function futureValue(annual: number, rate: number, years: number): number
   return annual * (1 + rate) * ((Math.pow(1 + rate, years) - 1) / rate);
 }
 
-export const CalculatorsPage: React.FC = () => {
+export interface CalculatorsPageProps {
+  defaultTab?: CalculatorTab;
+}
+
+export const CalculatorsPage: React.FC<CalculatorsPageProps> = ({ defaultTab }) => {
   const { language } = useLanguage();
   const isFr = language === "fr";
+  const prefix = isFr ? "/fr" : "";
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const resolveTab = (): CalculatorTab => {
+    const fromPath = getTabFromPathname(location.pathname);
+    if (fromPath) return fromPath;
+    if (defaultTab) return defaultTab;
     const q = searchParams.get("tab")?.toLowerCase();
     const h = location.hash.replace("#", "").toLowerCase();
     const target = q || h;
@@ -63,7 +90,14 @@ export const CalculatorsPage: React.FC = () => {
         el.scrollIntoView({ behavior: "smooth" });
       }
     }
-  }, [location.search, location.hash]);
+  }, [location.pathname, location.search, location.hash, defaultTab]);
+
+  const handleSelectTab = (tab: CalculatorTab) => {
+    setActiveTab(tab);
+    trackCalculatorTabSwitch(tab);
+    trackCalculatorCompleted(tab);
+    navigate(`${prefix}/calculators/${TAB_TO_ROUTE_SLUG[tab]}`);
+  };
 
   const formatCurrency = (val: number): string => {
     return new Intl.NumberFormat(isFr ? "fr-CA" : "en-CA", {
@@ -134,11 +168,11 @@ export const CalculatorsPage: React.FC = () => {
   const tfsa15YearFutureValue = Math.round(registeredSavings * Math.pow(1 + 0.065, 15));
 
   // --------------------------------------------------------------------------
-  // Calculator 3: TFSA vs RRSP Arbitrage State
+  // Calculator 3: TFSA vs RRSP Arbitrage State (2027 confirmed TFSA limit: $7,500)
   // --------------------------------------------------------------------------
   const [currentIncome, setCurrentIncome] = useState<number>(95000);
   const [retirementIncome, setRetirementIncome] = useState<number>(55000);
-  const [annualContribution, setAnnualContribution] = useState<number>(7000);
+  const [annualContribution, setAnnualContribution] = useState<number>(7500);
   const [yearsToRetirement, setYearsToRetirement] = useState<number>(20);
   const assumedReturn = 6.0;
 
@@ -245,20 +279,25 @@ export const CalculatorsPage: React.FC = () => {
   const groundGeneralAbi = Math.max(0, activeBusinessIncome - remainingProvSbdLimit);
   const fedOnlyRate = 0.15 + activeCcpcRates.provSbd;
 
+  const routeSeo =
+    getCoreRouteSeo(location.pathname) ||
+    getCoreRouteSeo(isFr ? "/fr/calculators" : "/calculators")!;
+  const isStandalone = Boolean(getTabFromPathname(location.pathname) || defaultTab);
+  const jsonLd = buildRouteJsonLd({
+    pathname: routeSeo.path,
+    title: routeSeo.title,
+    description: routeSeo.description,
+    heading: routeSeo.heading,
+    isFr,
+  });
+
   return (
     <div>
       <SEO
-        title={
-          isFr
-            ? "Simulateurs Financiers Canadiens | Ahmed Bello"
-            : "Canadian Financial Planning Calculators | Ahmed Bello"
-        }
-        description={
-          isFr
-            ? "Comparez CELI, REER et CELIAPP, calculez votre coussin d'arrivée, simulez votre hypothèque et évaluez la DPE en temps réel."
-            : "Compare TFSA vs. RRSP vs. FHSA growth, newcomer financial runway, mortgage renewals, and CCPC passive income in real time."
-        }
-        canonicalUrl={isFr ? "/fr/calculators" : "/calculators"}
+        title={routeSeo.title}
+        description={routeSeo.description}
+        canonicalUrl={routeSeo.path}
+        jsonLd={jsonLd}
       />
 
       {/* 1. Header */}
@@ -269,25 +308,26 @@ export const CalculatorsPage: React.FC = () => {
           </span>
 
           <h1 className="h1 text-[#1c1b18]">
-            {isFr
+            {isStandalone
+              ? routeSeo.heading
+              : isFr
               ? "Modélisez vos décisions financières avec rigueur."
               : "Stress-test your financial choices before taking action."}
           </h1>
 
           <p className="lede measure">
-            {isFr
-              ? "Basé sur les chiffres publiés par l'ARC (plafonds 2026 et indexation 2027). Estimations à des fins éducatives seulement."
-              : "Based on published CRA figures (2026 ceilings and confirmed 2027 indexation). Estimates for education only."}
+            {isStandalone
+              ? routeSeo.summary
+              : isFr
+              ? "Basé sur les chiffres publiés par l'ARC (plafonds 2026 et indexation 2027) et le taux directeur de la Banque du Canada à 2,75 %. Estimations éducatives seulement."
+              : "Based on published CRA figures (2026 ceilings and confirmed 2027 indexation) and the 2.75% Bank of Canada policy rate. Estimates for education only."}
           </p>
 
           {/* Calculator Selector Tabs */}
           <div id="calculator-tool" className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 scroll-mt-24">
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("newcomer");
-                trackCalculatorCompleted("newcomer");
-              }}
+              onClick={() => handleSelectTab("newcomer")}
               className={`p-3.5 text-left rounded-[2px] border transition-all flex flex-col justify-between cursor-pointer ${
                 activeTab === "newcomer"
                   ? "bg-[#2e4a3b] text-[#f7f3eb] border-[#2e4a3b] shadow-xs"
@@ -307,10 +347,7 @@ export const CalculatorsPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("mortgage");
-                trackCalculatorCompleted("mortgage");
-              }}
+              onClick={() => handleSelectTab("mortgage")}
               className={`p-3.5 text-left rounded-[2px] border transition-all flex flex-col justify-between cursor-pointer ${
                 activeTab === "mortgage"
                   ? "bg-[#2e4a3b] text-[#f7f3eb] border-[#2e4a3b] shadow-xs"
@@ -330,10 +367,7 @@ export const CalculatorsPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("tfsa-rrsp");
-                trackCalculatorCompleted("tfsa-rrsp");
-              }}
+              onClick={() => handleSelectTab("tfsa-rrsp")}
               className={`p-3.5 text-left rounded-[2px] border transition-all flex flex-col justify-between cursor-pointer ${
                 activeTab === "tfsa-rrsp"
                   ? "bg-[#2e4a3b] text-[#f7f3eb] border-[#2e4a3b] shadow-xs"
@@ -353,10 +387,7 @@ export const CalculatorsPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("ccpc-passive");
-                trackCalculatorCompleted("ccpc-passive");
-              }}
+              onClick={() => handleSelectTab("ccpc-passive")}
               className={`p-3.5 text-left rounded-[2px] border transition-all flex flex-col justify-between cursor-pointer ${
                 activeTab === "ccpc-passive"
                   ? "bg-[#2e4a3b] text-[#f7f3eb] border-[#2e4a3b] shadow-xs"
@@ -430,7 +461,7 @@ export const CalculatorsPage: React.FC = () => {
           {/* TAB 2: MORTGAGE RENEWAL SHOCK ANALYZER */}
           {activeTab === "mortgage" && (
             <div className="space-y-6">
-              <div className="border-b border-[#ece6da] pb-3">
+              <div className="border-b border-[#ece6da] pb-3 space-y-1.5">
                 <span className="text-[0.68rem] uppercase tracking-wider text-[#75581f] font-bold block">
                   {isFr ? "Analyseur de Trésorerie Immobilière" : "Household Debt Service Model"}
                 </span>
@@ -439,8 +470,8 @@ export const CalculatorsPage: React.FC = () => {
                 </h2>
                 <p className="text-xs sm:text-sm text-[#625d52]">
                   {isFr
-                    ? "Mesurez l'augmentation de vos mensualités et évaluez pourquoi liquider votre CELI pour rembourser du capital est souvent un piège."
-                    : "Quantify your payment increase and evaluate the opportunity cost of raiding liquid registered accounts to prepay mortgage principal."}
+                    ? "Mesurez l'augmentation de vos mensualités après la décision de la Banque du Canada du 9 déc. 2026 (taux directeur à 2,75 %, taux préférentiel à 4,95 %) et évaluez pourquoi liquider votre CELI est souvent un piège."
+                    : "Quantify your payment increase following the Dec 9, 2026 Bank of Canada hike to a 2.75% policy rate (4.95% prime), and compare prepaying principal vs. keeping TFSA compounding."}
                 </p>
               </div>
 
@@ -670,7 +701,7 @@ TFSA Prepayment Dilemma: $${registeredSavings.toLocaleString()} would save ~$${m
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <div className="flex justify-between text-xs font-medium text-[#1c1b18] mb-1.5">
-                          <span>{isFr ? "Cotisation annuelle (REER : 33 810 $ en 2026 / 35 390 $ en 2027)" : "Annual Contribution (RRSP cap: $33,810 '26 / $35,390 '27)"}</span>
+                          <span>{isFr ? "Cotisation annuelle (CELI : 7 000 $ '26 / 7 500 $ '27 · REER : 35 390 $)" : "Annual Contribution (TFSA: $7,000 '26 / $7,500 '27 · RRSP: $35,390)"}</span>
                           <span className="tabular-nums text-[#1c1b18] font-bold">{formatCurrency(annualContribution)}</span>
                         </div>
                         <input

@@ -8,6 +8,7 @@ import { provincialInvestmentArticles } from "../src/content/provincialInvestmen
 import { coreArticlesPart1 } from "../src/content/coreArticlesPart1.ts";
 import { coreArticlesPart2 } from "../src/content/coreArticlesPart2.ts";
 import { atlanticAndNicheArticles } from "../src/content/atlanticAndNicheArticles.ts";
+import { applyArticleEnrichment } from "../src/content/articleEnrichments.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,7 +28,8 @@ const summaries = [];
 const chunkMap = {};
 
 for (const group of sources) {
-  for (const a of group.items) {
+  for (const raw of group.items) {
+    const a = applyArticleEnrichment(raw);
     if (a.heldForReview) continue;
     chunkMap[a.slug] = group.chunk;
     summaries.push({

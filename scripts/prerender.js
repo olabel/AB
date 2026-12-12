@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { articles, howIHelpTopics } from "../src/content/data.ts";
+import { localizeArticle } from "../src/content/articleFrTranslations.ts";
 import { howIHelpTopicsFr } from "../src/content/howIHelpFr.ts";
 import { BLINDSPOTS_DATA } from "../src/content/blindspotsData.ts";
 import { RULE_CHANGES } from "../src/content/whatChangedData.ts";
@@ -527,20 +528,20 @@ function renderCoreBody(r, isFr) {
     `;
   }
 
-  if (basePath === "/calculators") {
+  if (basePath === "/calculators" || basePath.startsWith("/calculators/")) {
     return `
       <section>
         <h2>${isFr ? "Outils de planification canadiens" : "Canadian Planning Simulators"}</h2>
         <p>${
           isFr
-            ? "Basé sur les chiffres officiels publiés par l'ARC : plafond CELI 7 000 $ (7 500 $ en 2027), plafond REER 33 810 $ (35 390 $ en 2027), plafond annuel CELIAPP 8 000 $ (40 000 $ à vie), exemption de base de l'IMR de 181 440 $ (2026) à un taux fédéral de 20,5 %."
-            : "Based on published CRA figures: $7,000 TFSA annual limit ($7,500 for 2027), $33,810 RRSP ceiling ($35,390 for 2027), $8,000 FHSA annual / $40,000 lifetime cap, 20.5% federal AMT rate above the $181,440 2026 indexed exemption (Bills C-59 and C-69)."
+            ? "Basé sur les chiffres officiels publiés par l'ARC : plafond CELI 7 000 $ (7 500 $ en 2027), plafond REER 33 810 $ (35 390 $ en 2027), plafond annuel CELIAPP 8 000 $ (40 000 $ à vie), taux directeur BdC à 2,75 % (préférentiel 4,95 %), exemption de base de l'IMR de 181 440 $ (2026) à 20,5 %."
+            : "Based on published CRA & Bank of Canada figures: $7,000 TFSA annual limit ($7,500 for 2027), $33,810 RRSP ceiling ($35,390 for 2027), $8,000 FHSA annual / $40,000 lifetime cap, 2.75% BoC policy rate (4.95% prime), and 20.5% federal AMT above the $181,440 2026 exemption."
         }</p>
         <ul>
-          <li><a href="${prefix}/calculators?tab=newcomer">${isFr ? "Planificateur de réserve de 1re année" : "Newcomer First-Year Cash Runway Simulator"}</a></li>
-          <li><a href="${prefix}/calculators?tab=mortgage">${isFr ? "Simulateur de renouvellement hypothécaire" : "Mortgage Renewal Shock Analyzer"}</a></li>
-          <li><a href="${prefix}/calculators?tab=tfsa-rrsp">${isFr ? "Comparateur fiscal CELI vs REER" : "TFSA vs. RRSP Tax Arbitrage Calculator"}</a></li>
-          <li><a href="${prefix}/calculators?tab=ccpc-passive">${isFr ? "Analyseur de revenus passifs SPCC (seuil 50 k$)" : "CCPC $50k Passive Income Limit Analyzer"}</a></li>
+          <li><a href="${prefix}/calculators/newcomer-runway">${isFr ? "Planificateur de réserve de 1re année" : "Newcomer First-Year Cash Runway Simulator"}</a></li>
+          <li><a href="${prefix}/calculators/mortgage-renewal">${isFr ? "Simulateur de renouvellement hypothécaire" : "Mortgage Renewal Shock Analyzer"}</a></li>
+          <li><a href="${prefix}/calculators/tfsa-vs-rrsp">${isFr ? "Comparateur fiscal CELI vs REER" : "TFSA vs. RRSP Tax Arbitrage Calculator"}</a></li>
+          <li><a href="${prefix}/calculators/ccpc-passive-income">${isFr ? "Analyseur de revenus passifs SPCC (seuil 50 k$)" : "CCPC $50k Passive Income Limit Analyzer"}</a></li>
           <li><a href="${prefix}/calculators/amt">${isFr ? "Calculateur fédéral d'IMR (2024–2026)" : "Federal Alternative Minimum Tax (AMT) Calculator"}</a></li>
         </ul>
       </section>
@@ -690,17 +691,18 @@ for (const art of articles) {
   });
 
   const isFrTranslated = isFrenchArticleTranslated(art.slug);
+  const frArt = isFrTranslated ? localizeArticle(art, true) : art;
   dynamicArticleRoutes.push({
     path: `/fr${enUrl}`,
     basePath: enUrl,
     title: frTitle,
-    description: frSeo?.description || art.description,
+    description: frSeo?.description || frArt.description,
     lang: "fr-CA",
     ogType: "article",
-    heading: frSeo?.title || art.title,
-    summary: frSeo?.description || art.description,
-    faqs: art.faqs,
-    article: art,
+    heading: frSeo?.title || frArt.title,
+    summary: frSeo?.description || frArt.description,
+    faqs: frArt.faqs,
+    article: frArt,
     noIndex: !isFrTranslated,
     robotsDirective: isFrTranslated ? undefined : "noindex, follow",
     canonicalOverride: isFrTranslated ? undefined : `${SITE_URL}${enUrl}`,

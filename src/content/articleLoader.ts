@@ -1,5 +1,6 @@
 import type { Article } from "./types.ts";
 import { ARTICLE_CHUNK_MAP, type ArticleChunkId } from "./articleSummaries.ts";
+import { applyArticleEnrichment } from "./articleEnrichments.ts";
 
 const articleCache = new Map<string, Article>();
 const chunkPromiseCache = new Map<ArticleChunkId, Promise<void>>();
@@ -15,7 +16,7 @@ function normalizeArticleDates(art: Article): Article {
 function cacheGroup(items: Article[]): void {
   for (const item of items) {
     if (!item.heldForReview) {
-      articleCache.set(item.slug, normalizeArticleDates(item));
+      articleCache.set(item.slug, normalizeArticleDates(applyArticleEnrichment(item)));
     }
   }
 }

@@ -6,6 +6,7 @@ import { provincialInvestmentArticles } from "./provincialInvestmentArticles.ts"
 import { financialPlanningAndHowToArticles } from "./financialPlanningAndHowToArticles.ts";
 import { coreArticlesPart1 } from "./coreArticlesPart1.ts";
 import { coreArticlesPart2 } from "./coreArticlesPart2.ts";
+import { applyArticleEnrichment } from "./articleEnrichments.ts";
 
 export { categories, decisionMap, howIHelpTopics, aboutData } from "./practiceData.ts";
 
@@ -22,6 +23,7 @@ const allRawArticles: Article[] = [
 // Active public articles with verified publication and modification timestamps for search engines
 export const articles: Article[] = allRawArticles
   .filter((a) => !a.heldForReview)
+  .map(applyArticleEnrichment)
   .map((a) => ({
     ...a,
     datePublished: a.datePublished || "2025-01-15T08:00:00-05:00",

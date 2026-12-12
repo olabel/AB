@@ -72,6 +72,14 @@ export function trackCalculatorCompleted(name: string): void {
   safeTrack("calculator_completed", { calculator: name });
 }
 
+export function trackCalculatorTabSwitch(tab: string): void {
+  safeTrack("calculator_tab_switch", { tab });
+}
+
+export function trackContactClick(channel: "phone" | "email", location: string = "direct"): void {
+  safeTrack("contact_channel_click", { channel, location });
+}
+
 export function trackLeadSubmit(topic: string): void {
   safeTrack("lead_submit", { topic: topic || "general" });
 }

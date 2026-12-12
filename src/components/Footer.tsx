@@ -4,7 +4,7 @@ import { BrandMark } from "./BrandMark.tsx";
 import { siteConfig, getCtaLabel, hasSiteCredentials } from "../config/site.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { MapPin, Mail, Phone, Calendar, ArrowRight, ShieldCheck, Calculator } from "lucide-react";
-import { trackBookingClick } from "../lib/track.ts";
+import { trackBookingClick, trackContactClick } from "../lib/track.ts";
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -54,13 +54,21 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2 text-[#ece6da]">
                 <Mail className="w-3.5 h-3.5 text-[#d6c298] shrink-0" aria-hidden="true" />
-                <a href={`mailto:${siteConfig.publicEmail}`} className="hover:text-[#d6c298] transition-colors">
+                <a
+                  href={`mailto:${siteConfig.publicEmail}`}
+                  onClick={() => trackContactClick("email", "footer")}
+                  className="hover:text-[#d6c298] transition-colors"
+                >
                   {siteConfig.publicEmail}
                 </a>
               </div>
               <div className="flex items-center gap-2 text-[#ece6da]">
                 <Phone className="w-3.5 h-3.5 text-[#d6c298] shrink-0" aria-hidden="true" />
-                <a href={`tel:${siteConfig.publicPhone.replace(/[^0-9+]/g, "")}`} className="hover:text-[#d6c298] transition-colors">
+                <a
+                  href={`tel:${siteConfig.publicPhone.replace(/[^0-9+]/g, "")}`}
+                  onClick={() => trackContactClick("phone", "footer")}
+                  className="hover:text-[#d6c298] transition-colors"
+                >
                   {siteConfig.publicPhone}
                 </a>
               </div>
@@ -148,7 +156,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to={`${prefix}/calculators?tab=newcomer#calculator-tool`} className="hover:text-white transition-colors">
+                <Link to={`${prefix}/calculators/newcomer-runway`} className="hover:text-white transition-colors">
                   {isFr ? "Planificateur pour nouveaux arrivants" : "Newcomer Planning Calculator"}
                 </Link>
               </li>

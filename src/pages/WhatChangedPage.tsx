@@ -89,7 +89,7 @@ export const WhatChangedPage: React.FC = () => {
               {isFr ? "Vérifié par Ahmed Bello" : "Compiled & verified by Ahmed Bello"}
             </span>
             <span aria-hidden="true">&bull;</span>
-            <span>{isFr ? "Mis à jour : 2 décembre 2026" : "Updated: December 2, 2026"}</span>
+            <span>{isFr ? "Mis à jour : 11 décembre 2026" : "Updated: December 11, 2026"}</span>
             <span aria-hidden="true">&bull;</span>
             <span>
               {isFr

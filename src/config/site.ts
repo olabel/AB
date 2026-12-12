@@ -18,21 +18,25 @@ export const siteConfig = {
   portrait: "/assets/aistudio/unnamed_dd5949a8.webp",
   headshotUrl: "/assets/aistudio/unnamed_dd5949a8.webp",
 
-  // Standardized primary call-to-action language & duration (single source of truth)
-  callDurationMinutes: 15,
-  ctaLabelEn: "Book a free 15-minute call",
-  ctaLabelFr: "Réserver un appel gratuit de 15 minutes",
-  ctaShortLabelEn: "Book free 15-min call",
-  ctaShortLabelFr: "Appel gratuit 15 min",
+  // Standardized primary call-to-action language & duration (single source of truth matching Calendly 30min event)
+  callDurationMinutes: 30,
+  ctaLabelEn: "Book a free 30-minute consultation",
+  ctaLabelFr: "Réserver une consultation gratuite de 30 minutes",
+  ctaShortLabelEn: "Book free 30-min call",
+  ctaShortLabelFr: "Appel gratuit 30 min",
   secondaryCtaLabelEn: "Send a question",
   secondaryCtaLabelFr: "Envoyer une question",
 
-  // Regulated credentials (kept empty until verified details are provided; UI hides empty fields)
+  // Regulated credentials (verified provincial insurance licences & official regulator portals)
   credentials: {
-    licenceType: "",
-    provinces: "",
-    licenceNumbers: "",
-    regulatorLookupUrls: [] as { label: string; url: string }[],
+    licenceType: "Licensed Life & Accident/Sickness Insurance Agent (LLQP)",
+    provinces: "New Brunswick, Alberta & Ontario",
+    licenceNumbers: "NB #230005047 · AB #M-5193113-1763384-2024 · ON #24222448",
+    regulatorLookupUrls: [
+      { label: "FCNB (New Brunswick Lookup)", url: "https://portal.fcnb.ca/InsuranceAgentListing/" },
+      { label: "AIC (Alberta Agent Lookup)", url: "https://www.abcouncil.ab.ca/" },
+      { label: "FSRA (Ontario Licence Search)", url: "https://www.fsrao.ca/" },
+    ],
   },
 
   // Author / practice social profile URLs for schema.org sameAs (omit when empty)
@@ -42,18 +46,8 @@ export const siteConfig = {
   affiliationWording: "Independent Financial Practice",
   licensedProvinces: [
     "Alberta",
-    "British Columbia",
-    "Manitoba",
     "New Brunswick",
-    "Newfoundland and Labrador",
-    "Northwest Territories",
-    "Nova Scotia",
-    "Nunavut",
     "Ontario",
-    "Prince Edward Island",
-    "Quebec",
-    "Saskatchewan",
-    "Yukon",
   ],
   publicEmail: "enquiries@ahmedbello.com",
   publicPhone: "+1-506-899-4941",
