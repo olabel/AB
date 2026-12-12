@@ -339,7 +339,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                   onChange={(e) =>
                     onUpdateSetup({ carrierPreset: e.target.value as CarrierPreset })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                 >
                   {CARRIER_OPTIONS.map((c) => (
                     <option key={c} value={c}>
@@ -360,7 +360,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                     value={setup.customCarrierName}
                     onChange={(e) => onUpdateSetup({ customCarrierName: e.target.value })}
                     placeholder="e.g. RBC Insurance"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                   />
                 </div>
               ) : (
@@ -374,7 +374,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                     value={setup.formCode}
                     onChange={(e) => onUpdateSetup({ formCode: e.target.value })}
                     placeholder="e.g. EQL-APP-2026 / Delivery Receipt"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                   />
                 </div>
               )}
@@ -390,7 +390,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                     value={setup.formCode}
                     onChange={(e) => onUpdateSetup({ formCode: e.target.value })}
                     placeholder="e.g. FORM-104 / Authorization"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                   />
                 </div>
               )}
@@ -405,7 +405,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                   value={setup.contractNumber}
                   onChange={(e) => onUpdateSetup({ contractNumber: e.target.value })}
                   placeholder="e.g. POL-884120"
-                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 font-mono tabular-nums focus:outline-none focus:border-[#0f2942]"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 font-mono tabular-nums focus:outline-none focus:border-[#0f2942]"
                 />
               </div>
 
@@ -419,7 +419,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                   value={setup.clientNames}
                   onChange={(e) => onUpdateSetup({ clientNames: e.target.value })}
                   placeholder="e.g. Alexandria Martin"
-                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                 />
               </div>
             </div>
@@ -634,7 +634,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                           aria-label={`Slot ${idx + 1} label`}
                           value={slot.label}
                           onChange={(e) => onUpdateSlot(slot.id, { label: e.target.value })}
-                          className="min-h-[38px] flex-1 min-w-[140px] px-2.5 py-1 text-sm font-medium bg-white border border-slate-300 rounded text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                          className="min-h-[38px] flex-1 min-w-[140px] px-2.5 py-1 text-base sm:text-sm font-medium bg-white border border-slate-300 rounded text-slate-900 focus:outline-none focus:border-[#0f2942]"
                         />
                       </div>
 
@@ -653,7 +653,7 @@ export const Step1DocumentSetup: React.FC<Step1DocumentSetupProps> = ({
                             onChange={(e) =>
                               onUpdateSlot(slot.id, { signerIndex: Number(e.target.value) })
                             }
-                            className="min-h-[38px] px-2 py-1 text-xs font-medium bg-white border border-slate-300 rounded text-slate-800 focus:outline-none focus:border-[#0f2942]"
+                            className="min-h-[38px] px-2 py-1 text-base sm:text-xs font-medium bg-white border border-slate-300 rounded text-slate-800 focus:outline-none focus:border-[#0f2942]"
                           >
                             {[1, 2, 3, 4, 5].map((num) => (
                               <option key={num} value={num}>

@@ -168,7 +168,7 @@ export const december2026TrendingArticles: Article[] = [
     title: "Bank of Canada Hikes to 2.75% (Prime 4.95%): What It Means for Prospective Buyers & Existing Homeowners",
     seoTitle: "BoC 2.75% Hike: Buyers & Homeowners",
     description:
-      "After the Bank of Canada raised its overnight rate to 2.75% on Dec 9, 2026 (4.95% prime), see how variable payments, HELOCs, renewals, and buyer stress tests shift.",
+      "After the Bank of Canada lifted its policy rate to 2.75% (4.95% prime) on Dec 9, 2026, see how variable loans, HELOCs, renewals, and stress tests shift.",
     question:
       "With the Bank of Canada hiking its policy rate a second straight time to 2.75% (4.95% prime) on December 9, 2026, what changes for prospective buyers and existing homeowners?",
     category: "debt-credit",

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { decisionMap } from "../content/data.ts";
+import { decisionMap } from "../content/practiceData.ts";
 
 export const DecisionMap: React.FC = () => {
   const [selectedNodeId, setSelectedNodeId] = useState<string>("accounts");

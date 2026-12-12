@@ -185,7 +185,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder={isFr ? "Prénom (optionnel)" : "First name (optional)"}
-              className="text-xs sm:text-sm p-3 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] sm:w-1/3"
+              className="text-base sm:text-sm p-3 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] sm:w-1/3"
             />
             <input
               type="email"
@@ -194,7 +194,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={isFr ? "Votre adresse courriel *" : "Enter your email address *"}
-              className="text-xs sm:text-sm p-3 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] flex-1"
+              className="text-base sm:text-sm p-3 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] flex-1"
             />
             <button
               type="submit"

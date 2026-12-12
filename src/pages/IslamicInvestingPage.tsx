@@ -692,7 +692,7 @@ Notes: ${formData.notes || "None"}`;
                 id="islamic-sim-scenario"
                 value={equityScenario}
                 onChange={(e) => setEquityScenario(e.target.value as any)}
-                className="w-full py-1.5 px-2 bg-white border border-[#d6cebd] rounded-[2px] text-xs"
+                className="w-full py-1.5 px-2 bg-white border border-[#d6cebd] rounded-[2px] text-base sm:text-xs"
               >
                 <option value="conservative">{isFr ? "Conservateur : 4,5 %" : "Conservative: 4.5% gross"}</option>
                 <option value="balanced">{isFr ? "Équilibré : 6,5 %" : "Balanced: 6.5% gross"}</option>
@@ -883,7 +883,7 @@ Notes: ${formData.notes || "None"}`;
                       value={formData.fullName}
                       onChange={handleFormChange}
                       placeholder={isFr ? "ex. Tariq Mansoor" : "e.g. Tariq Mansoor"}
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                     />
                   </div>
 
@@ -899,7 +899,7 @@ Notes: ${formData.notes || "None"}`;
                       value={formData.email}
                       onChange={handleFormChange}
                       placeholder="tariq@example.com"
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                     />
                   </div>
                 </div>
@@ -917,7 +917,7 @@ Notes: ${formData.notes || "None"}`;
                       value={formData.phone}
                       onChange={handleFormChange}
                       placeholder="(506) 000-0000"
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                     />
                   </div>
 
@@ -931,7 +931,7 @@ Notes: ${formData.notes || "None"}`;
                       required
                       value={formData.province}
                       onChange={handleFormChange}
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
                     >
                       {CANADIAN_PROVINCES.map((p) => (
                         <option key={p} value={p}>
@@ -952,7 +952,7 @@ Notes: ${formData.notes || "None"}`;
                       value={formData.city}
                       onChange={handleFormChange}
                       placeholder={isFr ? "ex. Dieppe" : "e.g. Dieppe"}
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                     />
                   </div>
                 </div>
@@ -967,7 +967,7 @@ Notes: ${formData.notes || "None"}`;
                       name="accountType"
                       value={formData.accountType}
                       onChange={handleFormChange}
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
                     >
                       <option value="tfsa">{isFr ? "CELI (TFSA) : Croissance libre d'impôt" : "TFSA (CELI) - Tax-Free Growth"}</option>
                       <option value="rrsp">{isFr ? "REER (RRSP) : Déductible d'impôt" : "RRSP (REER) - Tax-Deductible"}</option>
@@ -988,7 +988,7 @@ Notes: ${formData.notes || "None"}`;
                       name="estimatedAmount"
                       value={formData.estimatedAmount}
                       onChange={handleFormChange}
-                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
+                      className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] focus:outline-none focus:border-[#d6c298]"
                     >
                       <option value="monthly-500">{isFr ? "300 $ à 1 000 $ / mois (cotisations régulières)" : "$300 - $1,000 / month (PAC / Recurring)"}</option>
                       <option value="10k-25k">{isFr ? "10 000 $ à 25 000 $" : "$10,000 - $25,000"}</option>
@@ -1013,7 +1013,7 @@ Notes: ${formData.notes || "None"}`;
                     value={formData.currentBank}
                     onChange={handleFormChange}
                     placeholder={isFr ? "ex. Liquidités chez RBC, REER chez TD, etc." : "e.g. Idle cash in chequing, existing RRSP at TD, etc."}
-                    className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                    className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                   />
                 </div>
 
@@ -1032,7 +1032,7 @@ Notes: ${formData.notes || "None"}`;
                         ? "Précisez vos objectifs, questions sur la certification de conformité ou le calendrier de transfert..."
                         : "Describe your family goals, questions about AAOIFI screening, or transfer timing..."
                     }
-                    className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
+                    className="w-full px-3 py-2 bg-[#1a2c22] border border-[#2e4a3b] rounded-[2px] text-base sm:text-xs text-[#f7f3eb] placeholder-[#ece6da]/40 focus:outline-none focus:border-[#d6c298]"
                   ></textarea>
                 </div>
 

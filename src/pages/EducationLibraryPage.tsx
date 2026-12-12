@@ -1,12 +1,13 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
-import { articles, categories } from "../content/data.ts";
+import { articleSummaries as articles } from "../content/articleSummaries.ts";
+import { categories } from "../content/practiceData.ts";
 import { siteConfig, getCtaLabel, getSecondaryCtaLabel } from "../config/site.ts";
 import { Search, X, ArrowRight, Calculator, Stethoscope, Briefcase, Users, Compass, ChevronDown, ChevronUp } from "lucide-react";
 import { NewcomerPlanningCalculator } from "../components/NewcomerPlanningCalculator.tsx";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { SEO } from "../components/SEO.tsx";
-import { ARTICLE_FR_SEO } from "../config/seoMetadata.ts";
+import { ARTICLE_FR_SEO, isFrenchArticleTranslated } from "../config/seoMetadata.ts";
 import { buildRouteJsonLd } from "../config/schema.ts";
 import { trackCtaClick, trackBookingClick } from "../lib/track.ts";
 
@@ -474,7 +475,7 @@ export const EducationLibraryPage: React.FC = () => {
                   ? "Rechercher par sujet, compte ou question (ex. CELI, REEI, dette, pension)..."
                   : "Search by topic, account, or question (e.g., TFSA, RDSP, debt, pension)..."
               }
-              className="field pl-10 pr-9 text-sm w-full bg-white"
+              className="field pl-10 pr-9 text-base sm:text-sm w-full bg-white"
             />
             {query && (
               <button
@@ -614,6 +615,11 @@ export const EducationLibraryPage: React.FC = () => {
                             {art.question}
                           </p>
                         )}
+                        {isFr && !isFrenchArticleTranslated(art.slug) && (
+                          <p className="text-[11px] font-medium text-[#75581f] pt-2 border-t border-[#ece6da]">
+                            Texte complet en anglais
+                          </p>
+                        )}
                       </div>
 
                       <div className="pt-5 border-t border-[#ece6da] mt-5 flex items-center justify-between">
@@ -625,7 +631,7 @@ export const EducationLibraryPage: React.FC = () => {
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </Link>
                         <span className="text-xs text-[#625d52]">
-                          {art.sources.length} {language === "fr" ? "sources officielles" : "sources"}
+                          {art.sourcesCount} {language === "fr" ? "sources officielles" : "sources"}
                         </span>
                       </div>
                     </article>

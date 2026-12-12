@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
-import { articles, categories } from "../content/data.ts";
+import { useParams, Link } from "react-router-dom";
+import { categories } from "../content/practiceData.ts";
+import { articleSummaries } from "../content/articleSummaries.ts";
+import { getCachedArticle, loadArticleBySlug } from "../content/articleLoader.ts";
+import type { Article } from "../content/types.ts";
 import { Tbc } from "../components/Tbc.tsx";
 import { Portrait } from "../components/Portrait.tsx";
 import { DRAFT_MODE, siteConfig, hasSiteCredentials, getCtaLabel } from "../config/site.ts";
@@ -62,7 +65,35 @@ export const ArticlePage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  const article = articles.find((a) => a.slug === slug);
+  const summary = useMemo(
+    () => articleSummaries.find((a) => a.slug === slug),
+    [slug]
+  );
+  const [loadedArticle, setLoadedArticle] = useState<Article | undefined>(() =>
+    getCachedArticle(slug)
+  );
+  const article =
+    loadedArticle && loadedArticle.slug === slug
+      ? loadedArticle
+      : getCachedArticle(slug);
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = getCachedArticle(slug);
+    if (cached) {
+      setLoadedArticle(cached);
+      return;
+    }
+    if (!summary || !slug) return;
+    loadArticleBySlug(slug).then((loaded) => {
+      if (!cancelled && loaded) {
+        setLoadedArticle(loaded);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, summary]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -82,21 +113,63 @@ export const ArticlePage: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [slug]);
 
-  if (!article) {
+  const activeMeta = article || summary;
+  const isUntranslatedFrArticle = Boolean(
+    isFr && activeMeta && !isFrenchArticleTranslated(activeMeta.slug)
+  );
+  const frSeo = isFr && activeMeta ? ARTICLE_FR_SEO[activeMeta.slug] : undefined;
+  const localizedSeoTitle = activeMeta
+    ? frSeo?.seoTitle || activeMeta.seoTitle || activeMeta.title
+    : "";
+  const localizedTitle = activeMeta ? frSeo?.title || activeMeta.title : "";
+  const localizedDescription = activeMeta
+    ? frSeo?.description || activeMeta.description
+    : "";
+
+  const articleJsonLd = useMemo(() => {
+    if (!article) return undefined;
+    return buildRouteJsonLd({
+      pathname: isUntranslatedFrArticle ? article.url : `${prefix}${article.url}`,
+      title: localizedSeoTitle,
+      description: localizedDescription,
+      heading: localizedTitle,
+      isFr,
+      article,
+    });
+  }, [prefix, article, isUntranslatedFrArticle, localizedSeoTitle, localizedDescription, localizedTitle, isFr]);
+
+  if (!summary) {
     return <NotFoundPage />;
+  }
+
+  if (!article) {
+    return (
+      <article className="py-12 lg:py-16">
+        <SEO
+          title={localizedSeoTitle}
+          description={localizedDescription}
+          canonicalUrl={isUntranslatedFrArticle ? summary.url : `${prefix}${summary.url}`}
+          ogType="article"
+          articlePublishedTime={summary.datePublished}
+          articleModifiedTime={summary.dateModified}
+          noIndex={isUntranslatedFrArticle}
+          robotsContent={isUntranslatedFrArticle ? "noindex, follow" : undefined}
+        />
+        <div className="wrap max-w-4xl space-y-6 animate-pulse">
+          <div className="h-4 w-40 bg-[#ece6da] rounded-[2px]" />
+          <div className="h-10 w-3/4 bg-[#ece6da] rounded-[2px]" />
+          <div className="h-24 w-full bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px]" />
+        </div>
+      </article>
+    );
   }
 
   const category = categories.find((c) => c.id === article.category);
   const localizedCategoryLabel =
     (isFr && category ? CATEGORY_LABELS_FR[category.id] : category?.label) || article.category;
   const kindLabel = article.kind === "guide" ? "Guide" : isFr ? "Analyse" : "Insight";
-  const isUntranslatedFrArticle = isFr && !isFrenchArticleTranslated(article.slug);
-  const frSeo = isFr ? ARTICLE_FR_SEO[article.slug] : undefined;
-  const localizedSeoTitle = frSeo?.seoTitle || article.seoTitle || article.title;
-  const localizedTitle = frSeo?.title || article.title;
-  const localizedDescription = frSeo?.description || article.description;
   const relatedArticles = article.related
-    .map((relSlug) => articles.find((a) => a.slug === relSlug))
+    .map((relSlug) => articleSummaries.find((a) => a.slug === relSlug))
     .filter(Boolean);
   const reviewedDateRaw = article.dateModified || "2026-11-05T09:00:00-05:00";
   const reviewedDateFormatted = new Date(reviewedDateRaw).toLocaleDateString(
@@ -174,19 +247,6 @@ export const ArticlePage: React.FC = () => {
     { id: "sources", label: isFr ? `Sources officielles (${article.sources.length})` : `Sources (${article.sources.length})` },
   ];
 
-  const articleJsonLd = useMemo(
-    () =>
-      buildRouteJsonLd({
-        pathname: isUntranslatedFrArticle ? article.url : `${prefix}${article.url}`,
-        title: localizedSeoTitle,
-        description: localizedDescription,
-        heading: localizedTitle,
-        isFr,
-        article,
-      }),
-    [prefix, article, isUntranslatedFrArticle, localizedSeoTitle, localizedDescription, localizedTitle, isFr]
-  );
-
   return (
     <article className="py-12 lg:py-16 relative">
       {/* Scroll-Linked Reading Progress Bar (Fixed at top of viewport) */}
@@ -204,6 +264,8 @@ export const ArticlePage: React.FC = () => {
         ogType="article"
         articlePublishedTime={article.datePublished || "2025-01-15T08:00:00-05:00"}
         articleModifiedTime={article.dateModified || "2026-11-05T09:00:00-05:00"}
+        noIndex={isUntranslatedFrArticle}
+        robotsContent={isUntranslatedFrArticle ? "noindex, follow" : undefined}
         jsonLd={articleJsonLd}
       />
 

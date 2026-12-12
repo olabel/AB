@@ -14,28 +14,33 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const sitemapPath = path.resolve(__dirname, "../public/sitemap.xml");
 
+const latestArticleDate = articles.reduce((maxDate, a) => {
+  const d = (a.dateModified || "2026-11-05").split("T")[0];
+  return d > maxDate ? d : maxDate;
+}, "2026-12-11");
+
 const CORE_ROUTE_LASTMOD = {
-  "/": "2026-12-02",
-  "/what-changed": "2026-12-02",
-  "/how-i-help": "2026-11-05",
-  "/education": "2026-11-24",
+  "/": "2026-12-11",
+  "/what-changed": "2026-12-11",
+  "/how-i-help": "2026-12-11",
+  "/education": latestArticleDate,
   "/costly-blindspots": "2026-12-02",
-  "/insights": "2026-12-02",
-  "/for/healthcare": "2026-12-02",
-  "/for/business-owners": "2026-12-02",
-  "/for/families": "2026-12-02",
-  "/for/newcomers": "2026-12-02",
-  "/calculators": "2026-11-24",
-  "/calculators/amt": "2026-11-05",
-  "/investing/islamic-equity": "2026-11-05",
-  "/atlantic-canada": "2026-12-02",
-  "/ontario": "2026-12-02",
-  "/about": "2026-11-05",
-  "/careers": "2026-11-05",
-  "/contact": "2026-11-05",
+  "/insights": latestArticleDate,
+  "/for/healthcare": "2026-12-11",
+  "/for/business-owners": "2026-12-11",
+  "/for/families": "2026-12-11",
+  "/for/newcomers": "2026-12-11",
+  "/calculators": "2026-12-11",
+  "/calculators/amt": "2026-12-11",
+  "/investing/islamic-equity": "2026-12-11",
+  "/atlantic-canada": "2026-12-11",
+  "/ontario": "2026-12-11",
+  "/about": "2026-12-11",
+  "/careers": "2026-12-11",
+  "/contact": "2026-12-11",
   "/disclosures": "2026-10-15",
   "/standards": "2026-10-15",
-  "/privacy": "2026-10-15",
+  "/privacy": "2026-12-11",
   "/terms": "2026-10-15",
 };
 

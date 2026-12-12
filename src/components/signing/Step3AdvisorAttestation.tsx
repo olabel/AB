@@ -101,7 +101,7 @@ export const Step3AdvisorAttestation: React.FC<Step3AdvisorAttestationProps> = (
               value={attestation.advisorName}
               onChange={(e) => onUpdateAttestation({ advisorName: e.target.value })}
               placeholder="e.g. Ahmed Bello"
-              className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
             />
           </div>
 
@@ -114,7 +114,7 @@ export const Step3AdvisorAttestation: React.FC<Step3AdvisorAttestationProps> = (
               type="date"
               value={attestation.attestationDate}
               onChange={(e) => onUpdateAttestation({ attestationDate: e.target.value })}
-              className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 font-mono tabular-nums focus:outline-none focus:border-[#0f2942]"
+              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 font-mono tabular-nums focus:outline-none focus:border-[#0f2942]"
             />
           </div>
 
@@ -134,7 +134,7 @@ export const Step3AdvisorAttestation: React.FC<Step3AdvisorAttestationProps> = (
                   ? "ex. Permis de conduire ou passeport examiné en personne"
                   : "e.g. Provincial photo ID or passport inspected in person (do not enter ID numbers)"
               }
-              className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
             />
           </div>
         </div>

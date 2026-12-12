@@ -199,7 +199,7 @@ export const FhsaQuickEstimator: React.FC = () => {
                 setMarginalRate(Number(e.target.value));
                 recordInteraction();
               }}
-              className="w-full text-xs p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] text-[#1c1b18] focus:outline-none focus:border-[#2e4a3b]"
+              className="w-full text-base sm:text-xs p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] text-[#1c1b18] focus:outline-none focus:border-[#2e4a3b]"
             >
               {MARGINAL_BRACKETS.map((b) => (
                 <option key={b.id} value={b.rate}>

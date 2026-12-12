@@ -1201,7 +1201,7 @@ Candidate Application Details:
                         value={formData.firstName}
                         onChange={handleInputChange}
                         placeholder={isFr ? "ex. Sarah ou Jean" : "e.g., Sarah"}
-                        className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       />
                     </div>
                     <div>
@@ -1218,7 +1218,7 @@ Candidate Application Details:
                         value={formData.lastName}
                         onChange={handleInputChange}
                         placeholder={isFr ? "ex. Tremblay" : "e.g., Campbell"}
-                        className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       />
                     </div>
                   </div>
@@ -1239,7 +1239,7 @@ Candidate Application Details:
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder={isFr ? "nom@exemple.ca" : "sarah@example.com"}
-                        className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       />
                     </div>
                     <div>
@@ -1256,7 +1256,7 @@ Candidate Application Details:
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="+1-506-... ou +1-404-..."
-                        className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       />
                     </div>
                   </div>
@@ -1275,7 +1275,7 @@ Candidate Application Details:
                         name="country"
                         value={formData.country}
                         onChange={handleInputChange}
-                        className="w-full text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       >
                         <option value="Canada">{isFr ? "Canada" : "Canada"}</option>
                         <option value="USA">{isFr ? "États-Unis" : "United States"}</option>
@@ -1294,7 +1294,7 @@ Candidate Application Details:
                         name="jurisdiction"
                         value={formData.jurisdiction}
                         onChange={handleInputChange}
-                        className="w-full text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       >
                         {formData.country === "Canada"
                           ? CANADIAN_PROVINCES.map((prov) => (
@@ -1324,7 +1324,7 @@ Candidate Application Details:
                         name="licensingStatus"
                         value={formData.licensingStatus}
                         onChange={handleInputChange}
-                        className="w-full text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       >
                         <option value="not_licensed">
                           {isFr ? "Non agréé (Besoin de formation)" : "Not Licensed (Need Training)"}
@@ -1353,7 +1353,7 @@ Candidate Application Details:
                         name="availability"
                         value={formData.availability}
                         onChange={handleInputChange}
-                        className="w-full text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-xs p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                       >
                         <option value="part_time">
                           {isFr ? "Temps partiel (8–15 h/sem.)" : "Part-Time (8–15 hrs/wk)"}
@@ -1382,7 +1382,7 @@ Candidate Application Details:
                       value={formData.background}
                       onChange={handleInputChange}
                       placeholder={isFr ? "ex. Santé, Enseignement, Ingénierie, Ventes, Comptabilité" : "e.g., Healthcare, Education, Engineering, Sales, Accounting"}
-                      className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                      className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                     />
                   </div>
 
@@ -1406,7 +1406,7 @@ Candidate Application Details:
                           ? "Partagez vos motivations, vos disponibilités ou vos questions pour Ahmed..."
                           : "Share your goals, schedule expectations, or any questions for Ahmed..."
                       }
-                      className="w-full text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                      className="w-full text-base sm:text-sm p-2.5 bg-[#f7f3eb] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                     />
                   </div>
 

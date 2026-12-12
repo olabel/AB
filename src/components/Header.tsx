@@ -20,6 +20,7 @@ export const Header: React.FC = () => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const firstFocusableRef = useRef<HTMLButtonElement>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
 
   const prefix = isFr ? "/fr" : "";
   const ctaLabel = getCtaLabel(isFr);
@@ -139,6 +140,29 @@ export const Header: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!openDropdown) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenDropdown(null);
+      }
+    };
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [openDropdown]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!mobileMenuOpen) return;
 
@@ -200,7 +224,7 @@ export const Header: React.FC = () => {
       {/* Thin Announcement Bar Above Header */}
       <div className="bg-[#14211a] text-[#f7f3eb] text-xs border-b border-[#2e4a3b]/70">
         <div className="wrap py-2 flex items-center justify-between gap-3">
-          <p className="text-[#ece6da] truncate">
+          <p className="text-[#ece6da] line-clamp-2 sm:truncate leading-snug">
             <span className="text-[#d6c298] font-semibold mr-2">
               {isFr ? "Déc. 2026 | Règles financières :" : "Dec 2026 Money Rules:"}
             </span>
@@ -237,8 +261,9 @@ export const Header: React.FC = () => {
 
             {/* Grouped Desktop Navigation: How I Help | Learn | Tools | About */}
             <nav
+              ref={desktopNavRef}
               aria-label={isFr ? "Navigation principale" : "Primary navigation"}
-              className="hidden xl:flex items-center gap-7 text-[0.9375rem] font-medium text-[#46423a]"
+              className="hidden lg:flex items-center gap-5 xl:gap-7 text-[0.9375rem] font-medium text-[#46423a]"
             >
               <Link
                 to={`${prefix}/how-i-help`}
@@ -273,7 +298,7 @@ export const Header: React.FC = () => {
                     aria-label={isFr ? "Afficher les liens Apprendre" : "Toggle Learn submenu"}
                     aria-expanded={openDropdown === "learn"}
                     onClick={() => setOpenDropdown(openDropdown === "learn" ? null : "learn")}
-                    className="p-0.5 text-[#625d52] hover:text-[#1c1b18] transition-colors cursor-pointer"
+                    className="p-2 -m-1.5 inline-flex items-center justify-center rounded-[2px] text-[#625d52] hover:text-[#1c1b18] transition-colors cursor-pointer"
                   >
                     <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -318,7 +343,7 @@ export const Header: React.FC = () => {
                     aria-label={isFr ? "Afficher les outils" : "Toggle Tools submenu"}
                     aria-expanded={openDropdown === "tools"}
                     onClick={() => setOpenDropdown(openDropdown === "tools" ? null : "tools")}
-                    className="p-0.5 text-[#625d52] hover:text-[#1c1b18] transition-colors cursor-pointer"
+                    className="p-2 -m-1.5 inline-flex items-center justify-center rounded-[2px] text-[#625d52] hover:text-[#1c1b18] transition-colors cursor-pointer"
                   >
                     <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -371,12 +396,12 @@ export const Header: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackBookingClick("header")}
-                className="hidden sm:inline-flex btn btn-primary text-sm whitespace-nowrap px-4 py-2"
+                className="hidden sm:inline-flex btn btn-primary text-sm whitespace-nowrap px-3.5 xl:px-4 py-2"
               >
                 {ctaLabel}
               </a>
 
-              {/* Mobile Menu Trigger (< 1280px) */}
+              {/* Mobile Menu Trigger (< 1024px) */}
               <button
                 ref={triggerRef}
                 type="button"
@@ -384,7 +409,7 @@ export const Header: React.FC = () => {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation-menu"
                 aria-label={isFr ? "Ouvrir le menu" : "Open main navigation menu"}
-                className="xl:hidden p-2.5 text-[#1c1b18] hover:text-[#2e4a3b] rounded-[2px] transition-colors cursor-pointer"
+                className="lg:hidden p-2.5 text-[#1c1b18] hover:text-[#2e4a3b] rounded-[2px] transition-colors cursor-pointer"
               >
                 <Menu className="w-6 h-6" aria-hidden="true" />
               </button>
@@ -393,7 +418,7 @@ export const Header: React.FC = () => {
         </div>
       </header>
 
-      {/* Full-screen Mobile Menu Drawer (< 1280px) */}
+      {/* Full-screen Mobile Menu Drawer (< 1024px) */}
       {isMenuMounted && (
         <div
           ref={menuRef}
@@ -401,7 +426,7 @@ export const Header: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label={isFr ? "Menu mobile" : "Mobile Navigation"}
-          className={`xl:hidden fixed inset-0 z-50 bg-[#f7f3eb] overflow-y-auto transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+          className={`lg:hidden fixed inset-0 z-50 bg-[#f7f3eb] overflow-y-auto transition-opacity duration-200 ease-out motion-reduce:transition-none ${
             isMenuVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >

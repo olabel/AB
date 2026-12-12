@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { articles } from "../content/data.ts";
+import { articleSummaries as articles } from "../content/articleSummaries.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { NewsletterSignup } from "../components/NewsletterSignup.tsx";
 import { SEO } from "../components/SEO.tsx";
-import { ARTICLE_FR_SEO } from "../config/seoMetadata.ts";
+import { ARTICLE_FR_SEO, isFrenchArticleTranslated } from "../config/seoMetadata.ts";
 import { buildRouteJsonLd } from "../config/schema.ts";
 import { siteConfig, getCtaLabel, getSecondaryCtaLabel } from "../config/site.ts";
 import { trackCtaClick, trackBookingClick } from "../lib/track.ts";
@@ -460,6 +460,11 @@ export const InsightsPage: React.FC = () => {
                         {essay.tags.join(" · ")}
                       </p>
                     )}
+                    {isFr && !isFrenchArticleTranslated(essay.slug) && (
+                      <p className="text-[11px] font-medium text-[#75581f]">
+                        Texte complet en anglais
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-4 border-t border-[#ece6da] flex items-center justify-between">
@@ -468,7 +473,7 @@ export const InsightsPage: React.FC = () => {
                     </Link>
                     <span className="text-[0.7rem] text-[#625d52] inline-flex items-center gap-1">
                       <BadgeCheck className="w-3.5 h-3.5 text-[#2e4a3b]" />
-                      <span>{essay.sources?.length || 3} {isFr ? "sources officielles" : "official sources"}</span>
+                      <span>{essay.sourcesCount || 3} {isFr ? "sources officielles" : "official sources"}</span>
                     </span>
                   </div>
                 </div>

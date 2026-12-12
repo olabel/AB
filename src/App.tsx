@@ -17,44 +17,150 @@ import {
   termsDataFr,
 } from "./content/legal.ts";
 
+import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
+import { loadArticleBySlug } from "./content/articleLoader.ts";
+
 // Keep HomePage and NotFoundPage eager for instant first paint; lazy-split all secondary & tool routes
 import { HomePage } from "./pages/HomePage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
-const HowIHelpPage = lazy(() => import("./pages/HowIHelpPage.tsx").then((m) => ({ default: m.HowIHelpPage })));
-const EducationLibraryPage = lazy(() =>
-  import("./pages/EducationLibraryPage.tsx").then((m) => ({ default: m.EducationLibraryPage }))
-);
-const ArticlePage = lazy(() => import("./pages/ArticlePage.tsx").then((m) => ({ default: m.ArticlePage })));
-const InsightsPage = lazy(() => import("./pages/InsightsPage.tsx").then((m) => ({ default: m.InsightsPage })));
-const WhatChangedPage = lazy(() => import("./pages/WhatChangedPage.tsx").then((m) => ({ default: m.WhatChangedPage })));
-const AboutPage = lazy(() => import("./pages/AboutPage.tsx").then((m) => ({ default: m.AboutPage })));
-const CareersPage = lazy(() => import("./pages/CareersPage.tsx").then((m) => ({ default: m.CareersPage })));
-const AudienceHubPage = lazy(() => import("./pages/AudienceHubPage.tsx").then((m) => ({ default: m.AudienceHubPage })));
-const IslamicInvestingPage = lazy(() =>
-  import("./pages/IslamicInvestingPage.tsx").then((m) => ({ default: m.IslamicInvestingPage }))
-);
-const AtlanticCanadaPage = lazy(() =>
-  import("./pages/AtlanticCanadaPage.tsx").then((m) => ({ default: m.AtlanticCanadaPage }))
-);
-const OntarioPage = lazy(() =>
-  import("./pages/OntarioPage.tsx").then((m) => ({ default: m.OntarioPage }))
-);
-const ContactPage = lazy(() => import("./pages/ContactPage.tsx").then((m) => ({ default: m.ContactPage })));
-const ConfirmSubscriptionPage = lazy(() =>
-  import("./pages/ConfirmSubscriptionPage.tsx").then((m) => ({ default: m.ConfirmSubscriptionPage }))
-);
-const LegalPage = lazy(() => import("./pages/LegalPage.tsx").then((m) => ({ default: m.LegalPage })));
-const CalculatorsPage = lazy(() => import("./pages/CalculatorsPage.tsx").then((m) => ({ default: m.CalculatorsPage })));
-const AmtCalculatorPage = lazy(() =>
-  import("./pages/AmtCalculatorPage.tsx").then((m) => ({ default: m.AmtCalculatorPage }))
-);
-const CostlyBlindspotsPage = lazy(() =>
-  import("./pages/CostlyBlindspotsPage.tsx").then((m) => ({ default: m.CostlyBlindspotsPage }))
-);
-const DocumentSigningPage = lazy(() =>
-  import("./pages/DocumentSigningPage.tsx").then((m) => ({ default: m.DocumentSigningPage }))
-);
+const importHowIHelpPage = () =>
+  import("./pages/HowIHelpPage.tsx").then((m) => ({ default: m.HowIHelpPage }));
+const importEducationLibraryPage = () =>
+  import("./pages/EducationLibraryPage.tsx").then((m) => ({ default: m.EducationLibraryPage }));
+const importArticlePage = () =>
+  import("./pages/ArticlePage.tsx").then((m) => ({ default: m.ArticlePage }));
+const importInsightsPage = () =>
+  import("./pages/InsightsPage.tsx").then((m) => ({ default: m.InsightsPage }));
+const importWhatChangedPage = () =>
+  import("./pages/WhatChangedPage.tsx").then((m) => ({ default: m.WhatChangedPage }));
+const importAboutPage = () =>
+  import("./pages/AboutPage.tsx").then((m) => ({ default: m.AboutPage }));
+const importCareersPage = () =>
+  import("./pages/CareersPage.tsx").then((m) => ({ default: m.CareersPage }));
+const importAudienceHubPage = () =>
+  import("./pages/AudienceHubPage.tsx").then((m) => ({ default: m.AudienceHubPage }));
+const importIslamicInvestingPage = () =>
+  import("./pages/IslamicInvestingPage.tsx").then((m) => ({ default: m.IslamicInvestingPage }));
+const importAtlanticCanadaPage = () =>
+  import("./pages/AtlanticCanadaPage.tsx").then((m) => ({ default: m.AtlanticCanadaPage }));
+const importOntarioPage = () =>
+  import("./pages/OntarioPage.tsx").then((m) => ({ default: m.OntarioPage }));
+const importContactPage = () =>
+  import("./pages/ContactPage.tsx").then((m) => ({ default: m.ContactPage }));
+const importConfirmSubscriptionPage = () =>
+  import("./pages/ConfirmSubscriptionPage.tsx").then((m) => ({ default: m.ConfirmSubscriptionPage }));
+const importLegalPage = () =>
+  import("./pages/LegalPage.tsx").then((m) => ({ default: m.LegalPage }));
+const importCalculatorsPage = () =>
+  import("./pages/CalculatorsPage.tsx").then((m) => ({ default: m.CalculatorsPage }));
+const importAmtCalculatorPage = () =>
+  import("./pages/AmtCalculatorPage.tsx").then((m) => ({ default: m.AmtCalculatorPage }));
+const importCostlyBlindspotsPage = () =>
+  import("./pages/CostlyBlindspotsPage.tsx").then((m) => ({ default: m.CostlyBlindspotsPage }));
+const importDocumentSigningPage = () =>
+  import("./pages/DocumentSigningPage.tsx").then((m) => ({ default: m.DocumentSigningPage }));
+
+const HowIHelpPage = lazy(importHowIHelpPage);
+const EducationLibraryPage = lazy(importEducationLibraryPage);
+const ArticlePage = lazy(importArticlePage);
+const InsightsPage = lazy(importInsightsPage);
+const WhatChangedPage = lazy(importWhatChangedPage);
+const AboutPage = lazy(importAboutPage);
+const CareersPage = lazy(importCareersPage);
+const AudienceHubPage = lazy(importAudienceHubPage);
+const IslamicInvestingPage = lazy(importIslamicInvestingPage);
+const AtlanticCanadaPage = lazy(importAtlanticCanadaPage);
+const OntarioPage = lazy(importOntarioPage);
+const ContactPage = lazy(importContactPage);
+const ConfirmSubscriptionPage = lazy(importConfirmSubscriptionPage);
+const LegalPage = lazy(importLegalPage);
+const CalculatorsPage = lazy(importCalculatorsPage);
+const AmtCalculatorPage = lazy(importAmtCalculatorPage);
+const CostlyBlindspotsPage = lazy(importCostlyBlindspotsPage);
+const DocumentSigningPage = lazy(importDocumentSigningPage);
+
+export async function preloadRoute(rawPathname: string): Promise<void> {
+  const normalized = (rawPathname.replace(/^\/fr(?=\/|$)/, "") || "/").replace(/\/+$/, "") || "/";
+  if (normalized === "/") return;
+  if (normalized === "/how-i-help") {
+    await importHowIHelpPage();
+    return;
+  }
+  if (normalized === "/education") {
+    await importEducationLibraryPage();
+    return;
+  }
+  if (normalized.startsWith("/education/") || normalized.startsWith("/insights/")) {
+    const slug = normalized.split("/")[2];
+    await Promise.all([importArticlePage(), loadArticleBySlug(slug)]);
+    return;
+  }
+  if (normalized === "/insights") {
+    await importInsightsPage();
+    return;
+  }
+  if (normalized === "/what-changed") {
+    await importWhatChangedPage();
+    return;
+  }
+  if (normalized === "/costly-blindspots") {
+    await importCostlyBlindspotsPage();
+    return;
+  }
+  if (normalized === "/calculators") {
+    await importCalculatorsPage();
+    return;
+  }
+  if (normalized === "/calculators/amt") {
+    await importAmtCalculatorPage();
+    return;
+  }
+  if (normalized === "/investing/islamic-equity") {
+    await importIslamicInvestingPage();
+    return;
+  }
+  if (normalized === "/atlantic-canada") {
+    await importAtlanticCanadaPage();
+    return;
+  }
+  if (normalized === "/ontario") {
+    await importOntarioPage();
+    return;
+  }
+  if (normalized === "/about") {
+    await importAboutPage();
+    return;
+  }
+  if (normalized === "/careers") {
+    await importCareersPage();
+    return;
+  }
+  if (normalized.startsWith("/for/")) {
+    await importAudienceHubPage();
+    return;
+  }
+  if (normalized === "/contact") {
+    await importContactPage();
+    return;
+  }
+  if (normalized === "/confirm-subscription") {
+    await importConfirmSubscriptionPage();
+    return;
+  }
+  if (normalized === "/sign" || normalized === "/client-signature") {
+    await importDocumentSigningPage();
+    return;
+  }
+  if (
+    normalized === "/disclosures" ||
+    normalized === "/privacy" ||
+    normalized === "/standards" ||
+    normalized === "/terms"
+  ) {
+    await importLegalPage();
+  }
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -302,6 +408,35 @@ function AppShell() {
   );
 }
 
+function analyticsBeforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
+  if (typeof navigator !== "undefined") {
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
+    if (nav.globalPrivacyControl === true || nav.doNotTrack === "1" || nav.msDoNotTrack === "1") {
+      return null;
+    }
+  }
+  try {
+    const parsed = new URL(event.url, "https://ahmedbello.com");
+    if (parsed.hostname.toLowerCase() === "intake.ahmedbello.com") {
+      return null;
+    }
+    if (
+      parsed.pathname === "/sign" ||
+      parsed.pathname === "/fr/sign" ||
+      parsed.pathname === "/client-signature" ||
+      parsed.pathname === "/fr/client-signature"
+    ) {
+      return null;
+    }
+    // Strip confirmation/envelope/email tokens from tracked URLs
+    parsed.searchParams.delete("token");
+    parsed.searchParams.delete("email");
+    return { ...event, url: parsed.toString() };
+  } catch {
+    return event;
+  }
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
@@ -310,6 +445,7 @@ export default function App() {
           <ScrollToTop />
           <LanguageRouteSync />
           <AppShell />
+          <Analytics beforeSend={analyticsBeforeSend} />
         </BrowserRouter>
       </LanguageProvider>
     </AppErrorBoundary>

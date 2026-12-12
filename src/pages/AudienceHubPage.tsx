@@ -1,6 +1,7 @@
 import React from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
-import { articles, categories } from "../content/data.ts";
+import { articleSummaries as articles } from "../content/articleSummaries.ts";
+import { categories } from "../content/practiceData.ts";
 import { siteConfig, getCtaLabel, getSecondaryCtaLabel } from "../config/site.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
 import { NewcomerPlanningCalculator } from "../components/NewcomerPlanningCalculator.tsx";
@@ -655,7 +656,7 @@ export const AudienceHubPage: React.FC = () => {
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                     <span className="text-xs text-[#625d52]">
-                      {art.sources.length} {isFr ? "sources officielles" : "sources"}
+                      {art.sourcesCount} {isFr ? "sources officielles" : "sources"}
                     </span>
                   </div>
                 </article>

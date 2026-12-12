@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { howIHelpTopics } from "../content/data.ts";
+import { howIHelpTopics } from "../content/practiceData.ts";
 import { howIHelpTopicsFr } from "../content/howIHelpFr.ts";
 import { Tbc } from "../components/Tbc.tsx";
 import { MoneyStructureStudio } from "../components/MoneyStructureStudio.tsx";

@@ -323,7 +323,7 @@ export const CostlyBlindspotsPage: React.FC = () => {
                     ? "Rechercher (ex. REEE, CELIAPP, SCHL, TPS, invalidité, FERR, succession)..."
                     : "Search by topic (e.g. RESP, FHSA, CMHC, GST, disability, OAS, will)..."
                 }
-                className="w-full pl-9 pr-4 py-2 bg-white border border-[#d6cebd] rounded-[2px] text-xs text-[#1c1b18] placeholder-[#7d776a] focus:outline-hidden focus:border-[#2e4a3b] focus:ring-1 focus:ring-[#2e4a3b]"
+                className="w-full pl-9 pr-4 py-2 bg-white border border-[#d6cebd] rounded-[2px] text-base sm:text-xs text-[#1c1b18] placeholder-[#625d52] focus:outline-hidden focus:border-[#2e4a3b] focus:ring-1 focus:ring-[#2e4a3b]"
               />
               {searchQuery && (
                 <button

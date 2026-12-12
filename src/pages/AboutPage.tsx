@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { aboutData } from "../content/data.ts";
+import { aboutData } from "../content/practiceData.ts";
 import {
   siteConfig,
   getCtaLabel,

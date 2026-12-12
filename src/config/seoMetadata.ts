@@ -94,7 +94,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Ahmed Bello | Financial Planning in Dieppe, NB",
     description:
       "Tax-efficient wealth strategy, income protection, and registered account planning for Canadian families, CCPCs, healthcare pros, and newcomers.",
-    heading: "Ahmed Bello | Licensed Financial Solutions Professional",
+    heading: "Financial planning for families, business owners & healthcare professionals.",
     summary:
       "Plain-language Canadian financial education on registered accounts (TFSA, RRSP, FHSA), income protection, debt restructuring, and family money decisions.",
     priority: "1.0",
@@ -224,7 +224,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Canadian Financial Planning Calculators | Ahmed Bello",
     description:
       "Compare TFSA vs. RRSP vs. FHSA growth, newcomer financial runway, mortgage renewals, and CCPC passive income in real time.",
-    heading: "Interactive Canadian Financial Calculators",
+    heading: "Stress-test your financial choices before taking action.",
     summary:
       "Model real Canadian financial scenarios using current CRA contribution limits, tax rules, and compound growth formulas.",
     priority: "0.9",
@@ -250,7 +250,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Islamic Equity Investing in Canada | Ahmed Bello",
     description:
       "Educational guide on Shari'ah-compliant global equity investing under AAOIFI standards and Canadian TFSA, RRSP, FHSA, and RESP accounts.",
-    heading: "Islamic Equity Investing in Canada: Educational Guide",
+    heading: "Shari'ah-Compliant Global Equity Index Investing in Canada: Principles, Benchmarks & Tax Shelters.",
     summary:
       "Understand Shari'ah equity screening, benchmark index tracking (MSCI ACWI Islamic Index), and Canadian registered account options.",
     priority: "0.95",
@@ -263,7 +263,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Financial Planning Dieppe, Moncton & NB | Ahmed Bello",
     description:
       "Financial planning in Dieppe, Moncton, NB and Atlantic Canada: 2.5% NB CCPC tax, transfer taxes, probate fees, AIP settlement, and TFSA/RRSP strategy.",
-    heading: "Financial Planning in Dieppe, Moncton & Atlantic Canada",
+    heading: "Financial planning built around New Brunswick and Atlantic Canada rules.",
     summary:
       "Provincial corporate tax, 1.0% New Brunswick Real Property Transfer Tax, probate rules across NB/NS/PEI/NL, and Atlantic Immigration Program planning.",
     priority: "0.95",
@@ -276,7 +276,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Ontario Wealth & Tax-Sheltered Investing | Ahmed Bello",
     description:
       "Ontario investing & tax planning: 53.53% surtax brackets, 1.5% Estate Administration Tax, 11.2% CCPC rate, LTT rebates, TFSA, RRSP & FHSA.",
-    heading: "Wealth & Tax-Sheltered Investing in Ontario",
+    heading: "Tax-sheltered investing and estate clarity built around Ontario rules.",
     summary:
       "Ontario surtax brackets up to 53.53%, 1.5% Estate Administration Tax (probate), July 2026 11.2% CCPC rate vs. 50.17% passive tax, and LTT rebates.",
     priority: "0.95",
@@ -289,7 +289,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "About Ahmed Bello | Financial Solutions Canada",
     description:
       "Independent Canadian financial educator helping families understand registered accounts (TFSA, RRSP, FHSA), insurance, and money decisions.",
-    heading: "About Ahmed Bello | Financial Educator",
+    heading: "I would rather you understand than agree.",
     summary:
       "Independent financial professional helping individuals and families across Canada make intentional, informed money decisions through education.",
     priority: "0.75",
@@ -419,7 +419,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Ahmed Bello | Planification financière à Dieppe, NB",
     description:
       "Stratégie patrimoniale fiscalement efficiente et protection du revenu pour familles canadiennes, SPCC, professionnels de santé et nouveaux arrivants.",
-    heading: "Ahmed Bello | Professionnel en Solutions Financières Agréé",
+    heading: "Planification financière pour familles, entrepreneurs et soignants au Canada.",
     summary:
       "Éducation financière claire au Canada : régimes enregistrés (CELI, REER, CELIAPP), protection du revenu familial et décisions patrimoniales.",
     priority: "0.95",
@@ -509,7 +509,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     lang: "fr-CA",
     title: "Efficience Fiscale SPCC & DPE | Ahmed Bello",
     description:
-      "Optimisez la fiscalité de votre société, gérez le seuil de 50 000 $ de revenus passifs de la DPE et structurez le CDC.",
+      "Optimisez la fiscalité de votre société au Canada : gérez le seuil de 50 000 $ de revenus passifs (DPE), structurez le CDC et planifiez la relève.",
     heading: "Stratégie Financière pour Propriétaires de SPCC",
     summary:
       "Gestion des revenus passifs de société, seuil de la DPE, compte de dividendes en capital (CDC) et relève.",
@@ -549,7 +549,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Simulateurs Financiers Canadiens | Ahmed Bello",
     description:
       "Comparez CELI, REER et CELIAPP, calculez votre coussin d'arrivée, simulez votre hypothèque et évaluez la DPE en temps réel.",
-    heading: "Simulateurs Financiers Canadiens Interactifs",
+    heading: "Modélisez vos décisions financières avec rigueur.",
     summary:
       "Modélisez vos décisions financières canadiennes selon les plafonds et taux fiscaux officiels de l'ARC.",
     priority: "0.86",
@@ -575,7 +575,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Investissement Islamique Canada | Ahmed Bello",
     description:
       "Guide éducatif sur les actions mondiales conformes à la charia selon les normes AAOIFI dans vos comptes CELI, REER, CELIAPP et REEE.",
-    heading: "Investissement Islamique au Canada : Cadre Éducatif",
+    heading: "Investissement en Actions Islamiques au Canada : Comprendre les Règles, Indices & Abris Fiscaux.",
     summary:
       "Comprendre le filtrage éthique islamique, les indices de référence et les comptes enregistrés canadiens.",
     priority: "0.90",
@@ -588,7 +588,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Planification Financière Dieppe & N.-B. | Ahmed Bello",
     description:
       "Planification financière à Dieppe, Moncton et en Atlantique : impôt SPCC N.-B. (2,5 %), droits immobiliers, homologation, AIP et comptes CELI/REER.",
-    heading: "Planification financière à Dieppe, Moncton et au Canada atlantique",
+    heading: "Planification financière adaptée aux réalités du Nouveau-Brunswick et du Canada atlantique.",
     summary:
       "Impôt des sociétés en Atlantique, droit de transfert foncier au N.-B. (1,0 %), frais d'homologation et préparation financière PICA.",
     priority: "0.90",
@@ -601,7 +601,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "Investissement & Fiscalité Ontario | Ahmed Bello",
     description:
       "Stratégies pour l'Ontario : surtaxe (53,53 %), homologation (1,5 %), taux SPCC 11,2 %, rabais cession immobilière, CELI, REER et CELIAPP.",
-    heading: "Planification patrimoniale et placements fiscalement efficients en Ontario",
+    heading: "Stratégies d'investissement et de fiscalité conçues pour les règles de l'Ontario.",
     summary:
       "Surtaxes de l'Ontario jusqu'à 53,53 %, impôt successoral de 1,5 %, taux SPCC de 11,2 % contre 50,17 % passif et rabais immobiliers à Toronto.",
     priority: "0.90",
@@ -614,7 +614,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     title: "À Propos d'Ahmed Bello | Solutions Canada",
     description:
       "Éducateur financier indépendant aidant les familles au Canada à comprendre les régimes enregistrés (CELI, REER) et la protection.",
-    heading: "À Propos d'Ahmed Bello | Éducateur Financier",
+    heading: "Je préfère que vous compreniez plutôt que vous approuviez d'emblée.",
     summary:
       "Pratique financière indépendante axée sur l'éducation et la transparence partout au Canada.",
     priority: "0.71",
@@ -678,7 +678,7 @@ export const CORE_ROUTES_SEO: RouteSeoEntry[] = [
     lang: "fr-CA",
     title: "Avis de Confidentialité & LPRPDE | Ahmed Bello",
     description:
-      "Traitement, sécurisation et confidentialité des renseignements personnels selon les lois canadiennes LPRPDE et LCAP.",
+      "Comment vos renseignements personnels sont recueillis, protégés et gérés selon les lois canadiennes LPRPDE et LCAP sur ce site éducatif.",
     heading: "Avis de Confidentialité & Protection des Données",
     summary:
       "Politique conforme à la LPRPDE encadrant la collecte et la protection des renseignements personnels.",
@@ -925,7 +925,7 @@ export const ARTICLE_FR_SEO: Record<string, ArticleFrSeoEntry> = {
     seoTitle: "Gains à 50 %, ICE et réforme de l'IMR",
     title: "Gains en capital à 50 %, ECGC à 1,275 M$ et réforme IMR",
     description:
-      "Bilan fiscal canadien à jour : maintien à 50 % des gains, ECGC indexée à 1,275 M$, Incitatif aux entrepreneurs et IMR.",
+      "Bilan fiscal canadien à jour : maintien à 50 % des gains en capital, ECGC indexée à 1,275 M$, Incitatif aux entrepreneurs et réforme IMR.",
   },
   "prescribed-rate-spousal-loans-tax-arbitrage-guide": {
     seoTitle: "Prêts au taux prescrit et date du 30 janv.",

@@ -333,7 +333,7 @@ ${unmodelledDisclaimer}`;
                     placeholder="0"
                     value={employmentIncome === 0 ? "" : employmentIncome}
                     onChange={(e) => setEmploymentIncome(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] tabular-nums text-xs"
+                    className="w-full p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] tabular-nums text-base sm:text-xs"
                   />
                   <p className="text-[11px] text-[#625d52] mt-0.5">
                     {isFr ? "Traitements, salaires, commissions imposables réguliers." : "Regular salary, wages, and bonuses."}
@@ -359,7 +359,7 @@ ${unmodelledDisclaimer}`;
                     placeholder="0"
                     value={realizedCapitalGains === 0 ? "" : realizedCapitalGains}
                     onChange={(e) => setRealizedCapitalGains(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] tabular-nums text-xs"
+                    className="w-full p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b] tabular-nums text-base sm:text-xs"
                   />
                   <p className="text-[11px] text-[#625d52]">
                     {isFr
@@ -382,7 +382,7 @@ ${unmodelledDisclaimer}`;
                       placeholder="0"
                       value={eligibleDividends === 0 ? "" : eligibleDividends}
                       onChange={(e) => setEligibleDividends(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                     />
                     <p className="text-[10px] text-[#625d52] mt-0.5">
                       {isFr ? "Montant net reçu (0 % majoration sous IMR)." : "Cash amount (no gross-up under AMT)."}
@@ -401,7 +401,7 @@ ${unmodelledDisclaimer}`;
                       placeholder="0"
                       value={nonEligibleDividends === 0 ? "" : nonEligibleDividends}
                       onChange={(e) => setNonEligibleDividends(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                     />
                     <p className="text-[10px] text-[#625d52] mt-0.5">
                       {isFr ? "SPCC / PME canadiennes." : "Small business CCPC dividends."}
@@ -423,7 +423,7 @@ ${unmodelledDisclaimer}`;
                       placeholder="0"
                       value={otherIncome === 0 ? "" : otherIncome}
                       onChange={(e) => setOtherIncome(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                     />
                     <p className="text-[10px] text-[#625d52] mt-0.5">
                       {isFr ? "Intérêts, pensions, loyers nets." : "Interest, pension, net rentals."}
@@ -442,7 +442,7 @@ ${unmodelledDisclaimer}`;
                       placeholder="0"
                       value={deductions === 0 ? "" : deductions}
                       onChange={(e) => setDeductions(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                      className="w-full p-2 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                     />
                     <p className="text-[10px] text-[#625d52] mt-0.5">
                       {isFr ? "Cotisations REER et déductions admissibles." : "RRSP and eligible income deductions."}
@@ -469,7 +469,7 @@ ${unmodelledDisclaimer}`;
                     placeholder="0"
                     value={donations === 0 ? "" : donations}
                     onChange={(e) => setDonations(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full p-2.5 bg-white border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                    className="w-full p-2.5 bg-white border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                   />
                   <p className="text-[11px] text-[#625d52] mt-0.5">
                     {isFr
@@ -497,7 +497,7 @@ ${unmodelledDisclaimer}`;
                     placeholder="0"
                     value={priorYearAmtCarryForward === 0 ? "" : priorYearAmtCarryForward}
                     onChange={(e) => setPriorYearAmtCarryForward(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-xs"
+                    className="w-full p-2.5 bg-[#fcfaf5] border border-[#d6cebd] rounded-[2px] tabular-nums text-base sm:text-xs"
                   />
                   <p className="text-[11px] text-[#625d52] mt-0.5">
                     {isFr

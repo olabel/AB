@@ -239,7 +239,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder={isFr ? "ex. Sarah" : "e.g., Sarah"}
-                className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
               />
             </div>
 
@@ -258,7 +258,7 @@ export const CalculatorLeadCapture: React.FC<CalculatorLeadCaptureProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isFr ? "sarah@exemple.ca" : "sarah@example.ca"}
-                className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
               />
             </div>
           </div>

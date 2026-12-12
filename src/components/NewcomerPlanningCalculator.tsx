@@ -213,7 +213,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                     type="number"
                     value={monthlyRent}
                     onChange={(e) => setMonthlyRent(Number(e.target.value) || 0)}
-                    className="w-full text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                    className="w-full text-base sm:text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                   />
                 </div>
               </div>
@@ -229,7 +229,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                     type="number"
                     value={monthlyLiving}
                     onChange={(e) => setMonthlyLiving(Number(e.target.value) || 0)}
-                    className="w-full text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                    className="w-full text-base sm:text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                   />
                 </div>
               </div>
@@ -248,7 +248,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                   type="number"
                   value={interimMonthlyIncome}
                   onChange={(e) => setInterimMonthlyIncome(Number(e.target.value) || 0)}
-                  className="w-full text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                  className="w-full text-base sm:text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                 />
               </div>
               <p className="text-[0.68rem] text-[#625d52] mt-1 italic">
@@ -282,7 +282,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                     type="number"
                     value={licensingFees}
                     onChange={(e) => setLicensingFees(Number(e.target.value) || 0)}
-                    className="w-full text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                    className="w-full text-base sm:text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                   />
                 </div>
               </div>
@@ -298,7 +298,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                     type="number"
                     value={setupCosts}
                     onChange={(e) => setSetupCosts(Number(e.target.value) || 0)}
-                    className="w-full text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                    className="w-full text-base sm:text-xs p-2 pl-7 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                   />
                 </div>
               </div>
@@ -325,7 +325,7 @@ export const NewcomerPlanningCalculator: React.FC<NewcomerPlanningCalculatorProp
                 type="number"
                 value={currentSavings}
                 onChange={(e) => setCurrentSavings(Number(e.target.value) || 0)}
-                className="w-full text-sm font-semibold p-2.5 pl-8 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                className="w-full text-base sm:text-sm font-semibold p-2.5 pl-8 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
               />
             </div>
           </div>

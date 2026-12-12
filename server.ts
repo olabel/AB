@@ -637,7 +637,8 @@ function getRouteMetadata(pathname: string): RouteMeta {
         frUrl,
         ogImage,
         lang,
-        noIndex: false,
+        noIndex: isUntranslatedFr,
+        robotsDirective: isUntranslatedFr ? "noindex, follow" : undefined,
         hasFrenchAlternate: hasTranslatedFrenchAlternate(articlePath),
         articlePublishedTime: article.datePublished || "2025-01-15T08:00:00-05:00",
         articleModifiedTime: article.dateModified || "2026-11-05T09:00:00-05:00",
@@ -647,7 +648,7 @@ function getRouteMetadata(pathname: string): RouteMeta {
           description,
           heading: headline,
           isFr: isFrench,
-          noIndex: false,
+          noIndex: isUntranslatedFr,
           article,
         }),
       };
@@ -823,6 +824,10 @@ function injectHeadMetadata(html: string, pathname: string): string {
   transformed = transformed.replace(/<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
 
   let extraTags = "";
+  const gscVerification = process.env.VITE_GSC_VERIFICATION?.trim();
+  if (gscVerification) {
+    extraTags += `\n    <meta name="google-site-verification" content="${escapeAttr(gscVerification)}" />`;
+  }
   if (meta.articlePublishedTime) {
     extraTags += `\n    <meta property="article:published_time" content="${escapeAttr(meta.articlePublishedTime)}" />`;
   }
@@ -904,11 +909,31 @@ async function setupServer() {
 
     app.use("*", (req: Request, res: Response) => {
       const url = req.originalUrl;
+      const cleanPath = (url.split("?")[0].split("#")[0] || "/").replace(/\/+$/, "") || "/";
       try {
-        const indexPath = path.resolve(clientDist, "index.html");
-        if (fs.existsSync(indexPath)) {
-          const template = fs.readFileSync(indexPath, "utf-8");
-          const meta = getRouteMetadata(url);
+        const prerenderedCandidate =
+          cleanPath === "/"
+            ? path.resolve(clientDist, "index.html")
+            : path.resolve(clientDist, cleanPath.replace(/^\//, ""), "index.html");
+
+        const isSafeCandidate =
+          prerenderedCandidate === path.resolve(clientDist, "index.html") ||
+          prerenderedCandidate.startsWith(clientDist + path.sep);
+
+        const meta = getRouteMetadata(url);
+
+        if (!DRAFT_MODE && !meta.isNotFound && isSafeCandidate && fs.existsSync(prerenderedCandidate)) {
+          const preHtml = fs.readFileSync(prerenderedCandidate, "utf-8");
+          return res.status(200).set({ "Content-Type": "text/html" }).end(preHtml);
+        }
+
+        const shellPath = path.resolve(clientDist, "_shell.html");
+        const fallbackPath = fs.existsSync(shellPath)
+          ? shellPath
+          : path.resolve(clientDist, "index.html");
+
+        if (fs.existsSync(fallbackPath)) {
+          const template = fs.readFileSync(fallbackPath, "utf-8");
           const html = injectHeadMetadata(template, url);
           const statusCode = meta.isNotFound ? 404 : 200;
           res.status(statusCode).set({ "Content-Type": "text/html" }).end(html);

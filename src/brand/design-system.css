@@ -96,6 +96,13 @@
   svg {
     max-width: 100%;
   }
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
 }
 
 @layer components {

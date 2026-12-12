@@ -96,9 +96,9 @@ const translations: Record<Language, Record<string, string>> = {
     newsletter_sub: "Monthly plain-language breakdowns of Canadian tax rules and family financial strategy. No spam.",
 
     // Footer
-    footer_role: "Independent financial professional providing education and financial solutions across Canada and the United States.",
+    footer_role: "Independent financial professional providing education and financial solutions across Canada.",
     footer_notice:
-      "This website is an educational resource providing general financial concepts, strategic frameworks, and professional mentorship across Canada and the United States. Content published here does not constitute individualized financial, investment, tax, or legal advice, nor an offer or solicitation to purchase any specific product or security. Regulated solutions, protection plans, and financial products are arranged exclusively through licensed professionals in their authorized provincial or state jurisdictions.",
+      "This website is an educational resource providing general financial concepts, strategic frameworks, and professional mentorship across Canada. Content published here does not constitute individualized financial, investment, tax, or legal advice, nor an offer or solicitation to purchase any specific product or security. Regulated solutions, protection plans, and financial products are arranged exclusively through duly licensed professionals in their authorized Canadian provinces or territories.",
   },
   fr: {
     // Navigation
@@ -184,9 +184,9 @@ const translations: Record<Language, Record<string, string>> = {
     newsletter_sub: "Analyses mensuelles en langage clair sur les règles fiscales canadiennes et la stratégie familiale. Zéro pourriel.",
 
     // Footer
-    footer_role: "Professionnel indépendant offrant de l'éducation financière partout au Canada et aux États-Unis.",
+    footer_role: "Professionnel indépendant offrant de l'éducation financière partout au Canada.",
     footer_notice:
-      "Ce site web est une ressource éducative fournissant des concepts financiers généraux, des cadres stratégiques et du mentorat professionnel au Canada et aux États-Unis. Le contenu publié ici ne constitue pas un conseil financier, d'investissement, fiscal ou juridique personnalisé, ni une offre ou sollicitation pour acheter un produit ou titre spécifique. Les solutions réglementées et plans de protection sont organisés exclusivement par des professionnels dûment autorisés dans leur province ou état.",
+      "Ce site web est une ressource éducative fournissant des concepts financiers généraux, des cadres stratégiques et du mentorat professionnel au Canada. Le contenu publié ici ne constitue pas un conseil financier, d'investissement, fiscal ou juridique personnalisé, ni une offre ou sollicitation pour acheter un produit ou titre spécifique. Les solutions réglementées et plans de protection sont organisés exclusivement par des professionnels dûment autorisés dans leur province ou territoire.",
   },
 };
 

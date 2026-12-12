@@ -161,7 +161,7 @@ export const ContactPage: React.FC = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          firstName: sanitizeInput(firstName) || "Reader",
+          firstName: sanitizeInput(firstName) || "Prospective Client",
           email: sanitizeInput(email),
           phone: sanitizeInput(phone),
           province: province || "National (Canada & US)",
@@ -562,10 +562,11 @@ export const ContactPage: React.FC = () => {
                       id="field-email"
                       type="email"
                       required
+                      aria-invalid={Boolean(fieldErrors.email)}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={isFr ? "nom@exemple.ca" : "name@example.ca"}
-                      className={`w-full text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
+                      className={`w-full text-base sm:text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
                         fieldErrors.email ? "border-[#8f2a1d]" : "border-[#d6cebd] focus:border-[#2e4a3b]"
                       }`}
                     />
@@ -578,10 +579,11 @@ export const ContactPage: React.FC = () => {
                     <input
                       id="field-firstName"
                       type="text"
+                      aria-invalid={Boolean(fieldErrors.firstName)}
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       placeholder={isFr ? "ex. Sarah ou Jean" : "e.g. Sarah or Michael"}
-                      className={`w-full text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
+                      className={`w-full text-base sm:text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
                         fieldErrors.firstName ? "border-[#8f2a1d]" : "border-[#d6cebd] focus:border-[#2e4a3b]"
                       }`}
                     />
@@ -594,13 +596,14 @@ export const ContactPage: React.FC = () => {
                     <label htmlFor="field-message" className="text-xs font-semibold text-[#1c1b18]">
                       {isFr ? "Votre question ou message" : "Your question or message"}
                     </label>
-                    <span className="text-[0.7rem] text-[#625d52]">
+                    <span className={`text-[0.7rem] ${message.length > 1500 ? "text-[#8f2a1d] font-semibold" : "text-[#625d52]"}`}>
                       {message.length} / 1500
                     </span>
                   </div>
                   <textarea
                     id="field-message"
                     rows={4}
+                    aria-invalid={Boolean(fieldErrors.message)}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={
@@ -608,7 +611,9 @@ export const ContactPage: React.FC = () => {
                         ? "Décrivez brièvement ce que vous souhaitez éclaircir..."
                         : "Describe what you are trying to figure out or understand..."
                     }
-                    className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                    className={`w-full text-base sm:text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
+                      fieldErrors.message ? "border-[#8f2a1d]" : "border-[#d6cebd] focus:border-[#2e4a3b]"
+                    }`}
                   />
                 </div>
 
@@ -622,7 +627,7 @@ export const ContactPage: React.FC = () => {
                       id="field-topic"
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
-                      className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
+                      className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] focus:outline-none focus:border-[#2e4a3b]"
                     >
                       {TOPIC_OPTIONS.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -638,9 +643,10 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <select
                       id="field-province"
+                      aria-invalid={Boolean(fieldErrors.province)}
                       value={province}
                       onChange={(e) => setProvince(e.target.value)}
-                      className={`w-full text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
+                      className={`w-full text-base sm:text-xs p-2.5 bg-white border rounded-[2px] focus:outline-none ${
                         fieldErrors.province ? "border-[#8f2a1d]" : "border-[#d6cebd] focus:border-[#2e4a3b]"
                       }`}
                     >
@@ -660,11 +666,12 @@ export const ContactPage: React.FC = () => {
                     <input
                       id="field-phone"
                       type="tel"
+                      aria-invalid={Boolean(fieldErrors.phone)}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1-506-000-0000"
-                      className={`w-full text-xs p-2.5 bg-white border ${
-                        fieldErrors.phone ? "border-[#8b261d]" : "border-[#d6cebd]"
+                      className={`w-full text-base sm:text-xs p-2.5 bg-white border ${
+                        fieldErrors.phone ? "border-[#8f2a1d]" : "border-[#d6cebd]"
                       } rounded-[2px] focus:outline-none focus:border-[#2e4a3b]`}
                     />
                   </div>

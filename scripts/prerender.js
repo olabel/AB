@@ -93,18 +93,53 @@ function renderSiteNav(isFr, altPath) {
 function renderArticleBody(art, isFr) {
   const prefix = isFr ? "/fr" : "";
   const sectionsHtml = (art.sections || [])
-    .map(
-      (sec) => `
-      <section>
+    .map((sec) => {
+      const paras = (sec.paragraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("\n        ");
+      const bullets =
+        Array.isArray(sec.bullets) && sec.bullets.length > 0
+          ? `<ul>${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
+          : "";
+      const table = sec.table
+        ? `<table><thead><tr>${sec.table.head.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${sec.table.rows
+            .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+            .join("")}</tbody></table>`
+        : "";
+      const subsections =
+        Array.isArray(sec.subsections) && sec.subsections.length > 0
+          ? sec.subsections
+              .map(
+                (sub) => `
+        <div>
+          <h3>${escapeHtml(sub.h3)}</h3>
+          ${(sub.paragraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+          ${
+            Array.isArray(sub.bullets) && sub.bullets.length > 0
+              ? `<ul>${sub.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
+              : ""
+          }
+        </div>`
+              )
+              .join("")
+          : "";
+      const callout = sec.callout
+        ? `<blockquote>${sec.callout.label ? `<strong>${escapeHtml(sec.callout.label)}:</strong> ` : ""}${escapeHtml(sec.callout.quote)}${sec.callout.note ? `<p>${escapeHtml(sec.callout.note)}</p>` : ""}</blockquote>`
+        : "";
+
+      return `
+      <section id="${escapeAttr(sec.id || "")}">
         <h2>${escapeHtml(sec.h2)}</h2>
-        ${sec.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("\n        ")}
-      </section>`
-    )
+        ${paras}
+        ${bullets}
+        ${table}
+        ${subsections}
+        ${callout}
+      </section>`;
+    })
     .join("\n");
 
   const checklistHtml = art.checklist
     ? `
-      <section>
+      <section id="checklist">
         <h2>${escapeHtml(art.checklist.title)}</h2>
         <ul>
           ${art.checklist.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n          ")}
@@ -115,7 +150,7 @@ function renderArticleBody(art, isFr) {
   const faqsHtml =
     Array.isArray(art.faqs) && art.faqs.length > 0
       ? `
-      <section>
+      <section id="faqs">
         <h2>${isFr ? "Questions fréquentes" : "Frequently Asked Questions"}</h2>
         ${art.faqs
           .map(
@@ -129,10 +164,31 @@ function renderArticleBody(art, isFr) {
       </section>`
       : "";
 
+  const exampleHtml = art.example
+    ? `
+      <section id="example">
+        <h2>${escapeHtml(art.example.title)}</h2>
+        <p>${escapeHtml(art.example.intro)}</p>
+        ${
+          art.example.table
+            ? `<table><thead><tr>${art.example.table.head.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${art.example.table.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+                .join("")}</tbody></table>`
+            : ""
+        }
+        ${
+          Array.isArray(art.example.notes) && art.example.notes.length > 0
+            ? `<ul>${art.example.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`
+            : ""
+        }
+        ${art.example.conclusion ? `<p>${escapeHtml(art.example.conclusion)}</p>` : ""}
+      </section>`
+    : "";
+
   const misunderstandingsHtml =
     Array.isArray(art.misunderstandings) && art.misunderstandings.length > 0
       ? `
-      <section>
+      <section id="misunderstandings">
         <h2>${isFr ? "Idées reçues fréquentes" : "Common Misunderstandings"}</h2>
         ${art.misunderstandings
           .map(
@@ -149,7 +205,7 @@ function renderArticleBody(art, isFr) {
   const tradeoffsHtml =
     Array.isArray(art.tradeoffs) && art.tradeoffs.length > 0
       ? `
-      <section>
+      <section id="tradeoffs">
         <h2>${isFr ? "Compromis et limites" : "Trade-offs and Limitations"}</h2>
         <ul>
           ${art.tradeoffs.map((t) => `<li>${escapeHtml(t)}</li>`).join("\n          ")}
@@ -157,10 +213,21 @@ function renderArticleBody(art, isFr) {
       </section>`
       : "";
 
+  const questionsHtml =
+    Array.isArray(art.questions) && art.questions.length > 0
+      ? `
+      <section id="questions">
+        <h2>${isFr ? "Questions à considérer" : "Questions to Consider"}</h2>
+        <ul>
+          ${art.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join("\n          ")}
+        </ul>
+      </section>`
+      : "";
+
   const sourcesHtml =
     Array.isArray(art.sources) && art.sources.length > 0
       ? `
-      <section>
+      <section id="sources">
         <h2>${isFr ? "Sources officielles" : "Official Sources"}</h2>
         <ul>
           ${art.sources
@@ -203,15 +270,17 @@ function renderArticleBody(art, isFr) {
       <p><strong>${isFr ? "La question :" : "The Question:"}</strong> ${escapeHtml(art.question)}</p>
       ${tagsHtml}
       <p>${escapeHtml(art.problem)}</p>
-      <section>
+      <section id="overview">
         <h2>${isFr ? "Vue d'ensemble" : "Overview"}</h2>
         ${art.overview.map((p) => `<p>${escapeHtml(p)}</p>`).join("\n        ")}
       </section>
       ${sectionsHtml}
       ${checklistHtml}
       ${faqsHtml}
+      ${exampleHtml}
       ${misunderstandingsHtml}
       ${tradeoffsHtml}
+      ${questionsHtml}
       ${sourcesHtml}
       ${relatedHtml}
     </article>
@@ -377,12 +446,88 @@ function renderCoreBody(r, isFr) {
             ? "Accompagnement structuré pour les candidats qui souhaitent préparer l'examen provincial du PQAP (LLQP), co-analyser des dossiers réels (CELI, REER, CELIAPP, assurance) et bâtir une pratique financière indépendante au Canada."
             : "Structured mentorship for aspiring Canadian financial professionals preparing for provincial LLQP licensing, case co-planning across registered accounts and income protection, and independent client practice management."
         }</p>
-        <p><a href="${prefix}/contact">${isFr ? "Poser une question sur le parcours" : "Send a Career or Mentorship Enquiry"}</a></p>
+        <ul>
+          <li>${isFr ? "Orientation complète sur le parcours réglementaire provincial (PQAP / LLQP)" : "End-to-end provincial LLQP examination preparation and licensing roadmap"}</li>
+          <li>${isFr ? "Co-planification pratique : analyse de bilan familial, besoins d'assurance et comptes enregistrés" : "Live case co-planning on household protection, TFSA/RRSP/FHSA integration, and corporate solutions"}</li>
+          <li>${isFr ? "Normes déontologiques canadiennes axées sur l'éducation financière" : "Education-first Canadian compliance and transparent practice standards"}</li>
+        </ul>
+        <p><a href="${prefix}/contact?topic=mentorship">${isFr ? "Poser une question sur le parcours" : "Send a Career or Mentorship Enquiry"}</a></p>
       </section>
     `;
   }
 
-  if (basePath === "/calculators" || basePath === "/calculators/amt") {
+  if (basePath === "/calculators/amt") {
+    const amtFaqs = isFr
+      ? [
+          {
+            question: "Qu'est-ce que l'impôt minimum de remplacement (IMR) au Canada ?",
+            answer: "L'impôt minimum de remplacement (IMR), prévu aux articles 127.5 à 127.55 de la Loi de l'impôt sur le revenu, est un calcul fiscal parallèle au régime d'imposition ordinaire. Le contribuable paie le montant le plus élevé des deux régimes.",
+          },
+          {
+            question: "Quels changements majeurs les lois C-59 et C-69 ont-elles apportés à l'IMR ?",
+            answer: "Le taux fédéral fixe est passé de 15 % à 20,5 %, l'exemption de base est indexée au 4e palier fédéral (173 205 $ en 2024, 177 882 $ en 2025, 181 440 $ en 2026) et l'inclusion des gains en capital est de 100 %, avec un crédit de dons à 80 % (C-69).",
+          },
+          {
+            question: "Puis-je récupérer l'IMR payé au cours des années d'imposition futures ?",
+            answer: "Oui. En vertu de l'article 120.2 de la LIR, l'IMR fédéral payé constitue un crédit reportable sur les 7 années d'imposition subséquentes lorsque votre impôt régulier dépasse votre IMR.",
+          },
+          {
+            question: "Pourquoi ce simulateur n'inclut-il pas l'IMR provincial ?",
+            answer: "La plupart des provinces ajoutent une quote-part de l'IMR fédéral (environ 33,67 % en Ontario ou 33,7 % en Colombie-Britannique), tandis que le Québec applique ses propres barèmes. Ce simulateur modélise le calcul fédéral officiel.",
+          },
+          {
+            question: "Comment la planification financière peut-elle atténuer ou éviter l'IMR ?",
+            answer: "Échelonnez les gains en capital sur plusieurs années, utilisez des réserves pour gains en capital (art. 40(1)a)(iii)), coordonnez les dons avec des années à revenu ordinaire élevé ou utilisez les déductions REER.",
+          },
+        ]
+      : [
+          {
+            question: "What is the Alternative Minimum Tax (AMT) in Canada?",
+            answer: "The Alternative Minimum Tax (AMT), codified under Sections 127.5 to 127.55 of the Income Tax Act, is a parallel tax system that runs alongside regular Canadian Part I tax. Taxpayers pay whichever amount is higher.",
+          },
+          {
+            question: "What major changes took effect under Bills C-59 and C-69?",
+            answer: "Bill C-59 raised the federal AMT rate from 15.0% to 20.5%, indexed the basic exemption to the 4th federal bracket ($173,205 in 2024, $177,882 in 2025, $181,440 in 2026), and lifted capital gains inclusion to 100%, while Bill C-69 preserved 80% charitable donation tax credits.",
+          },
+          {
+            question: "Can I recover the AMT I pay in future tax years?",
+            answer: "Yes. Under Section 120.2 of the Income Tax Act, federal AMT paid generates a carry-forward credit deductible against excess regular federal Part I tax over the next 7 taxation years.",
+          },
+          {
+            question: "Why doesn't this calculator include provincial AMT?",
+            answer: "Most provinces apply an additional percentage of federal AMT (such as ~33.67% in Ontario and ~33.7% in BC), while Quebec runs a separate schedule. This tool models the official CRA federal formula.",
+          },
+          {
+            question: "How can tax planning help prevent or mitigate AMT exposure?",
+            answer: "Multi-year capital gains staging, capital gains reserves under Section 40(1)(a)(iii), pairing charitable gifts with higher ordinary income years, and RRSP deductions can materially reduce AMT triggers.",
+          },
+        ];
+    return `
+      <section>
+        <h2>${isFr ? "Paramètres fédéraux de l'IMR (2024–2026)" : "Federal AMT Statutory Parameters (2024–2026)"}</h2>
+        <p>${
+          isFr
+            ? "Modélise la formule fédérale officielle issue des projets de loi C-59 et C-69 : taux de 20,5 %, exemption indexée à 181 440 $ (2026), inclusion des gains en capital à 100 % et récupération sur 7 ans en vertu de l'art. 120.2 LIR."
+            : "Models the official federal Income Tax Act formula enacted via Bills C-59 and C-69: 20.5% minimum rate, $181,440 indexed 2026 exemption, 100% AMT capital gains inclusion, 80% charitable credit allowance, and 7-year recovery under Section 120.2."
+        }</p>
+        <p><a href="${prefix}/education/canadian-alternative-minimum-tax-amt-high-earners-guide">${isFr ? "Lire le guide complet sur l'IMR au Canada →" : "Read the complete Canadian AMT guide →"}</a></p>
+      </section>
+      <section id="faqs">
+        <h2>${isFr ? "Questions fréquentes sur l'IMR" : "Frequently Asked Questions on Canadian AMT"}</h2>
+        ${amtFaqs
+          .map(
+            (faq) => `
+        <div>
+          <h3>${escapeHtml(faq.question)}</h3>
+          <p>${escapeHtml(faq.answer)}</p>
+        </div>`
+          )
+          .join("")}
+      </section>
+    `;
+  }
+
+  if (basePath === "/calculators") {
     return `
       <section>
         <h2>${isFr ? "Outils de planification canadiens" : "Canadian Planning Simulators"}</h2>
@@ -413,9 +558,13 @@ function renderCoreBody(r, isFr) {
         }</p>
         <p>${
           isFr
-            ? "Admissible dans vos comptes enregistrés canadiens : CELI, REER, CELIAPP, REEE et sociétés par actions (SPCC)."
-            : "Eligible inside Canadian registered accounts: TFSA, RRSP, FHSA, RESP, and corporate CCPC holding structures."
+            ? "Admissible dans vos comptes enregistrés canadiens : CELI, REER, CELIAPP, REEE et sociétés par actions (SPCC), avec comparaison par rapport à l'indice MSCI ACWI Islamic Index."
+            : "Eligible inside Canadian registered accounts: TFSA, RRSP, FHSA, RESP, and corporate CCPC holding structures, benchmarked against the MSCI ACWI Islamic Index."
         }</p>
+        <ul>
+          <li><a href="${prefix}/education/halal-tfsa-rrsp-fhsa-investing-canada">${isFr ? "Investir sans intérêt (Halal) dans vos comptes CELI, REER et CELIAPP" : "Halal Investing Inside Canadian TFSA, RRSP & FHSA Accounts"}</a></li>
+          <li><a href="${prefix}/calculators?tab=tfsa-rrsp">${isFr ? "Comparer croissance enregistrée vs imposable" : "Compare Tax-Sheltered vs. Taxable Growth"}</a></li>
+        </ul>
       </section>
     `;
   }
@@ -552,7 +701,8 @@ for (const art of articles) {
     summary: frSeo?.description || art.description,
     faqs: art.faqs,
     article: art,
-    noIndex: false,
+    noIndex: !isFrTranslated,
+    robotsDirective: isFrTranslated ? undefined : "noindex, follow",
     canonicalOverride: isFrTranslated ? undefined : `${SITE_URL}${enUrl}`,
   });
 }
@@ -695,6 +845,52 @@ function renderRouteHtml(r) {
             answer: "Ontario exempts the first $50,000 and assesses $15 per $1,000 (1.5%) above $50,000. Naming valid beneficiaries on TFSA, RRSP, life insurance, and segregated funds bypasses probate.",
           },
         ];
+  } else if (basePath === "/calculators/amt") {
+    r.faqs = isFrench
+      ? [
+          {
+            question: "Qu'est-ce que l'impôt minimum de remplacement (IMR) au Canada ?",
+            answer: "L'impôt minimum de remplacement (IMR), prévu aux articles 127.5 à 127.55 de la Loi de l'impôt sur le revenu, est un calcul fiscal parallèle au régime d'imposition ordinaire.",
+          },
+          {
+            question: "Quels changements majeurs les lois C-59 et C-69 ont-elles apportés à l'IMR ?",
+            answer: "Le taux fédéral fixe est passé à 20,5 %, l'exemption de base est indexée (181 440 $ en 2026) et l'inclusion des gains en capital est de 100 % sous l'IMR, avec crédit de dons à 80 %.",
+          },
+          {
+            question: "Puis-je récupérer l'IMR payé au cours des années d'imposition futures ?",
+            answer: "Oui. En vertu de l'article 120.2 de la LIR, l'IMR fédéral payé constitue un crédit reportable sur les 7 années d'imposition subséquentes.",
+          },
+          {
+            question: "Pourquoi ce simulateur n'inclut-il pas l'IMR provincial ?",
+            answer: "La plupart des provinces ajoutent une quote-part de l'IMR fédéral (environ 33,67 % en Ontario ou 33,7 % en C.-B.), tandis que le Québec applique ses propres barèmes. Ce calculateur modélise la formule fédérale officielle.",
+          },
+          {
+            question: "Comment la planification financière peut-elle atténuer ou éviter l'IMR ?",
+            answer: "Échelonnez les gains en capital sur plusieurs années, utilisez des réserves pour gains en capital (art. 40(1)a)(iii)) et coordonnez les dons avec des revenus ordinaires élevés.",
+          },
+        ]
+      : [
+          {
+            question: "What is the Alternative Minimum Tax (AMT) in Canada?",
+            answer: "The Alternative Minimum Tax (AMT), codified under Sections 127.5 to 127.55 of the Income Tax Act, is a parallel tax system that runs alongside regular Canadian Part I tax. Taxpayers pay whichever amount is higher.",
+          },
+          {
+            question: "What major changes took effect under Bills C-59 and C-69?",
+            answer: "Bill C-59 raised the federal AMT rate from 15.0% to 20.5%, indexed the basic exemption ($181,440 in 2026), and set AMT capital gains inclusion to 100%, while Bill C-69 restored 80% charitable donation tax credits.",
+          },
+          {
+            question: "Can I recover the AMT I pay in future tax years?",
+            answer: "Yes. Under Section 120.2 of the Income Tax Act, federal AMT paid can be carried forward for up to 7 subsequent taxation years to offset regular Part I tax exceeding AMT.",
+          },
+          {
+            question: "Why doesn't this calculator include provincial AMT?",
+            answer: "Most provinces add a share of federal AMT (such as ~33.67% in Ontario and ~33.7% in BC), while Quebec runs its own schedule. This calculator models the official CRA federal formula.",
+          },
+          {
+            question: "How can tax planning help prevent or mitigate AMT exposure?",
+            answer: "Staging capital gains across calendar years, claiming Section 40(1)(a)(iii) reserves, timing major donations, and maximizing RRSP deductions help reduce AMT exposure.",
+          },
+        ];
   }
 
   const routeJsonLd = buildRouteJsonLd({
@@ -790,6 +986,10 @@ function renderRouteHtml(r) {
   html = html.replace(/<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
 
   let extraHead = "";
+  const gscVerification = process.env.VITE_GSC_VERIFICATION?.trim();
+  if (gscVerification) {
+    extraHead += `\n    <meta name="google-site-verification" content="${escapeAttr(gscVerification)}" />`;
+  }
   if (r.article) {
     extraHead += `\n    <meta property="article:published_time" content="${escapeAttr(r.article.datePublished || "2025-01-15T08:00:00-05:00")}" />`;
     extraHead += `\n    <meta property="article:modified_time" content="${escapeAttr(r.article.dateModified || "2026-11-05T09:00:00-05:00")}" />`;
@@ -800,6 +1000,9 @@ function renderRouteHtml(r) {
   html = html.replace('<div id="root"></div>', `<div id="root">${semanticBody}</div>`);
   return html;
 }
+
+// Preserve untouched clean template shell before dist/index.html receives homepage fallback HTML
+fs.writeFileSync(path.join(distDir, "_shell.html"), template, "utf-8");
 
 let count = 0;
 for (const r of allRoutes) {

@@ -148,6 +148,7 @@ export function buildRouteJsonLd({
     image: `${SITE_URL}${siteConfig.portrait}`,
     telephone: siteConfig.publicPhone,
     email: siteConfig.publicEmail,
+    priceRange: "Free initial educational consultation",
     description:
       "Tax-efficient wealth accumulation, family capital preservation, and financial strategy for Canadian families, CCPC business owners, and newcomers.",
     address: {
@@ -261,7 +262,7 @@ export function buildRouteJsonLd({
         : {}),
       speakable: {
         "@type": "SpeakableSpecification",
-        cssSelector: ["h1", ".lede", "#overview"],
+        cssSelector: ["h1", "#overview", "#article-overview"],
       },
     });
 

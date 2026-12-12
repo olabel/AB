@@ -468,7 +468,7 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                     type="text"
                     readOnly
                     value={dispatchResult.signingUrl}
-                    className="flex-1 min-h-[42px] px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-md text-slate-900 select-all"
+                    className="flex-1 min-h-[42px] px-3 py-2 text-base sm:text-xs font-mono bg-slate-50 border border-slate-300 rounded-md text-slate-900 select-all"
                   />
                   <button
                     type="button"
@@ -698,7 +698,7 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                                     : `Signatory ${sig.order} Name`
                                   : "e.g. Alexandria Martin"
                               }
-                              className="w-full min-h-[40px] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                              className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                             />
                           </div>
 
@@ -723,7 +723,7 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                                   handleUpdateSignatory(sig.order, { email: e.target.value })
                                 }
                                 placeholder="client@example.com"
-                                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                               />
                             </div>
                           </div>
@@ -781,7 +781,7 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                         ? "ex. Veuillez vérifier les bénéficiaires à la page 2 puis signer."
                         : "e.g. Please review beneficiary details on page 2 and sign inside your boxes."
                     }
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                    className="w-full px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                   />
                 </div>
 
@@ -793,7 +793,7 @@ export const RemoteDispatchModal: React.FC<RemoteDispatchModalProps> = ({
                     id="dispatch-expiry"
                     value={expiryDays}
                     onChange={(e) => setExpiryDays(Number(e.target.value))}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
                   >
                     <option value={3}>{isFr ? "3 jours" : "3 days"}</option>
                     <option value={7}>{isFr ? "7 jours" : "7 days"}</option>

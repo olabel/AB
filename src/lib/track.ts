@@ -1,22 +1,85 @@
-/**
- * Privacy-first no-op analytics stub.
- * External analytics, ad pixels, and session-replay scripts are intentionally omitted.
- */
-export function safeTrack(
-  _eventName: string,
-  _properties?: Record<string, string | number | boolean | null | undefined>
-): void {
-  // Intentionally no-op: zero third-party tracking or telemetry payloads emitted.
+import { track as vercelTrack } from "@vercel/analytics";
+
+type TrackProps = Record<string, string | number | boolean | null | undefined>;
+
+function isTrackingOptedOut(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
+  if (nav.globalPrivacyControl === true) return true;
+  if (nav.doNotTrack === "1" || nav.msDoNotTrack === "1") return true;
+  return false;
 }
 
-export function trackCtaClick(_location: string, _label: string): void {}
+function sanitizeProperties(properties?: TrackProps): Record<string, string | number | boolean | null> | undefined {
+  if (!properties) return undefined;
+  const clean: Record<string, string | number | boolean | null> = {};
+  for (const [key, val] of Object.entries(properties)) {
+    if (val === undefined) continue;
+    // Strip any potential email/PII keys or values defensively
+    const lowerKey = key.toLowerCase();
+    if (lowerKey.includes("email") || lowerKey.includes("phone") || lowerKey.includes("name")) {
+      continue;
+    }
+    if (typeof val === "string") {
+      if (val.includes("@")) continue;
+      clean[key] = val.slice(0, 120);
+    } else {
+      clean[key] = val;
+    }
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined;
+}
 
-export function trackBookingClick(_location: string = "direct"): void {}
+/**
+ * Privacy-first conversion & interaction analytics via cookie-free Vercel Web Analytics.
+ * Strips PII, skips tracking when Global Privacy Control / Do Not Track is enabled,
+ * and forwards safe aggregate event metadata if window.gtag is optionally configured.
+ */
+export function safeTrack(eventName: string, properties?: TrackProps): void {
+  if (typeof window === "undefined") return;
+  if (isTrackingOptedOut()) return;
 
-export function trackCalculatorCompleted(_name: string): void {}
+  const host = window.location.hostname?.toLowerCase() || "";
+  if (host === "intake.ahmedbello.com") return;
 
-export function trackLeadSubmit(_topic: string): void {}
+  const cleanProps = sanitizeProperties(properties);
 
-export function trackNewsletterSubmit(_source: string = "footer"): void {}
+  try {
+    vercelTrack(eventName, cleanProps);
+  } catch {
+    // Non-blocking in offline/ad-blocked contexts
+  }
 
-export function trackSubscriptionConfirmed(): void {}
+  try {
+    const win = window as Window & { gtag?: (...args: unknown[]) => void };
+    if (typeof win.gtag === "function") {
+      win.gtag("event", eventName, cleanProps || {});
+    }
+  } catch {
+    // Non-blocking
+  }
+}
+
+export function trackCtaClick(location: string, label: string): void {
+  safeTrack("cta_click", { location, label });
+}
+
+export function trackBookingClick(location: string = "direct"): void {
+  safeTrack("booking_click", { location });
+}
+
+export function trackCalculatorCompleted(name: string): void {
+  safeTrack("calculator_completed", { calculator: name });
+}
+
+export function trackLeadSubmit(topic: string): void {
+  safeTrack("lead_submit", { topic: topic || "general" });
+}
+
+export function trackNewsletterSubmit(source: string = "footer"): void {
+  safeTrack("newsletter_submit", { source });
+}
+
+export function trackSubscriptionConfirmed(): void {
+  safeTrack("subscription_confirmed");
+}

@@ -693,7 +693,7 @@ export const AdminEnvelopeModule: React.FC<AdminEnvelopeModuleProps> = ({
             placeholder={
               isFr ? "Rechercher client, courriel, formulaire..." : "Search client, email, form..."
             }
-            className="w-full min-h-[40px] pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
+            className="w-full min-h-[40px] pl-9 pr-3 py-1.5 text-base sm:text-xs bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0f2942]"
           />
         </div>
       </div>

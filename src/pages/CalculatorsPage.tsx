@@ -790,7 +790,7 @@ Net Tax Advantage: $${Math.abs(rrspArbitrageDelta).toLocaleString()} in favor of
                         id="ccpc-province"
                         value={ccpcProvince}
                         onChange={(e) => setCcpcProvince(e.target.value as "ON" | "NB" | "NS")}
-                        className="w-full text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] text-[#1c1b18] focus:outline-none focus:border-[#2e4a3b]"
+                        className="w-full text-base sm:text-xs p-2.5 bg-white border border-[#d6cebd] rounded-[2px] text-[#1c1b18] focus:outline-none focus:border-[#2e4a3b]"
                       >
                         {(["ON", "NB", "NS"] as const).map((code) => (
                           <option key={code} value={code}>

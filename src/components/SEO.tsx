@@ -138,6 +138,11 @@ export const SEO: React.FC<SEOProps> = ({
       window.location.hostname.toLowerCase() === "intake.ahmedbello.com";
     const hasFrAlt = hasTranslatedFrenchAlternate(path);
 
+    const gscToken = import.meta.env.VITE_GSC_VERIFICATION?.trim();
+    if (gscToken) {
+      setMetaTag("name", "google-site-verification", gscToken);
+    }
+
     setMetaTag("name", "description", finalDescription);
     setMetaTag(
       "name",
